@@ -692,7 +692,7 @@ body.animations-paused * {
 .sprite-leg-press .exercise-sprite-frame,
 .sprite-row-top .focus-sprite-frame {
   background-position: 0% 0%;
-  animation: playSpriteTop 2.5s linear infinite alternate;
+  animation: playSpriteTop 2.5s steps(1) infinite alternate;
 }
 
 .sprite-row-bottom .exercise-sprite-frame,
@@ -701,7 +701,7 @@ body.animations-paused * {
 .sprite-shoulder-press .exercise-sprite-frame,
 .sprite-row-bottom .focus-sprite-frame {
   background-position: 0% 100%;
-  animation: playSpriteBottom 2.5s linear infinite alternate;
+  animation: playSpriteBottom 2.5s steps(1) infinite alternate;
 }
 
 
@@ -4373,12 +4373,12 @@ body.animations-paused .warmup-sprite-frame {
 
 .sprite-row-top .focus-sprite-frame {
   background-position: 0% 0%;
-  animation: playSpriteTop 2.5s linear infinite alternate;
+  animation: playSpriteTop 2.5s steps(1) infinite alternate;
 }
 
 .sprite-row-bottom .focus-sprite-frame {
   background-position: 0% 100%;
-  animation: playSpriteBottom 2.5s linear infinite alternate;
+  animation: playSpriteBottom 2.5s steps(1) infinite alternate;
 }
 
 body.animations-paused .focus-sprite-frame {
@@ -9138,7 +9138,131 @@ body:not([data-active-screen="plan"]) #header-metrics-drawer {
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
+/* =========================================================================
+   CAPA DE INTERFAZ COMPACTA DEL PROTOTIPO (ZERO-NOISE UI · MINIMAL TEXT)
+   Mantiene el 100% de la lógica y DOM de GitHub con estética ultra-compacta
+   ========================================================================= */
+
+details.overview-accordion,
+details.header-metrics-drawer,
+details.warmup-checklist-card,
+details.corrective-therapy-collapsible {
+  interpolate-size: allow-keywords;
+}
+
+details.overview-accordion::details-content,
+details.header-metrics-drawer::details-content,
+details.warmup-checklist-card::details-content,
+details.corrective-therapy-collapsible::details-content {
+  block-size: 0;
+  opacity: 0;
+  transition: block-size 0.25s ease-out, opacity 0.25s ease-out, content-visibility 0.25s ease-out allow-discrete;
+}
+
+details.overview-accordion[open]::details-content,
+details.header-metrics-drawer[open]::details-content,
+details.warmup-checklist-card[open]::details-content,
+details.corrective-therapy-collapsible[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* Reducción de densidad de párrafos largos en pantalla (Diseño Compacto) */
+.overview-intro,
+.dialog-lead,
+.setmode-dialog-lead,
+.swap-dialog-desc,
+.restore-dialog-lead {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  margin-bottom: 8px;
+  color: #94a3b8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tarjetas y contenedores uniformes estilo Prototipo */
+.day-hero-card,
+.overview-accordion,
+.warmup-checklist-card,
+.corrective-therapy-collapsible,
+.profile-fullscreen-card {
+  border-radius: 14px;
+}
+
+.screen-top-nav-bar {
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
 
 
 
 
+
+
+
+/* Las láminas verificadas tienen tres imágenes cuadradas en una sola fila. */
+.sprite-unavailable::after {
+  content: 'Sin referencia visual para esta variante';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: #0b0f19;
+}
+.sprite-single-row .exercise-sprite-frame,
+.sprite-single-row .focus-sprite-frame,
+.sprite-single-row .swap-card-preview-frame,
+.sprite-viewer-stage.sprite-single-row .sprite-viewer-frame {
+  background-size: 300% 100%;
+  background-position-y: 0%;
+  animation: playWarmupSprite 2.4s steps(1) infinite alternate;
+}
+.exercise-sprite-box.sprite-single-row,
+.focus-sprite-box.sprite-single-row,
+.swap-card-preview-box.sprite-single-row {
+  aspect-ratio: 1;
+  height: auto;
+  max-height: none;
+}
+.sprite-viewer-stage.sprite-single-row {
+  aspect-ratio: 1;
+  height: auto;
+  max-width: 400px;
+  margin-inline: auto;
+}
+.sprite-viewer-stage.sprite-single-row.mode-full-strip {
+  aspect-ratio: 3;
+  max-width: none;
+}
+.sprite-viewer-stage.sprite-single-row.mode-full-strip .sprite-viewer-frame {
+  background-size: 100% 100% !important;
+}
+.warmup-preview-frame {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  height: auto;
+  overflow: hidden;
+}
+.warmup-preview-frame > .warmup-sprite-frame { aspect-ratio: 1; }
+.warmup-animated-frame.warmup-sprite-box { aspect-ratio: 1; height: auto; max-height: none; }
+@media (prefers-reduced-motion: reduce) {
+  .exercise-sprite-frame, .focus-sprite-frame, .swap-card-preview-frame,
+  .sprite-viewer-frame, .warmup-sprite-frame { animation: none !important; }
+}
+
+/* Selector del catálogo con vista previa del movimiento elegido. */
+.exercise-library-preview { display: grid; place-items: center; margin-block: 8px; }
+.exercise-library-preview .exercise-sprite-box { width: min(100%, 280px); min-height: 0; }
+#exercise-dialog .form-field { min-width: 0; }
+#exercise-dialog input,
+#exercise-dialog select,
+#exercise-dialog textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }

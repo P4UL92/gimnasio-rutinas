@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Rutinas Pro — Prototipo Compacto con Lógica Completa Integrada (0% SVG)</title>
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <style>
+    :root {
+      --bg-studio: #060911;
+      --bg-panel: #0c1220;
+      --bg-device: #0b0f17;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-emerald: rgba(16, 185, 129, 0.5);
+      --accent-emerald: #10b981;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-studio);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Barra Superior del Estudio (Interfaz del Prototipo) */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: rgba(12, 18, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .studio-brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--accent-emerald);
+    }
+
+    .studio-brand-text h1 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .studio-brand-text span {
+      font-size: 0.68rem;
+      color: var(--accent-emerald);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .studio-mode-tabs {
+      display: inline-flex;
+      background: rgba(6, 9, 17, 0.9);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .studio-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .studio-tab-btn.is-active {
+      background: var(--accent-emerald);
+      color: #04130e;
+    }
+
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .studio-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.78);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .studio-btn:hover {
+      border-color: var(--accent-emerald);
+      transform: translateY(-1px);
+    }
+
+    .studio-btn.primary {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    /* Layout Principal: Lienzo + Inspector de Lógica en Tiempo Real */
+    .studio-workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      min-height: calc(100vh - 58px);
+    }
+
+    @media (max-width: 1060px) {
+      .studio-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .studio-canvas {
+      padding: 20px;
+      background-color: #070b14;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: auto;
+    }
+
+    .canvas-flow-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+    }
+
+    .legend-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Cuadrícula de las 6 Pantallas Móviles */
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(335px, 1fr));
+      gap: 20px;
+      align-items: start;
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+
+    .device-frame {
+      background: var(--bg-device);
+      border: 2px solid rgba(148, 163, 184, 0.24);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .device-frame:hover,
+    .device-frame.is-selected {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 18px 42px rgba(0, 0, 0, 0.68);
+    }
+
+    .frame-caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #111c32;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .frame-caption-bar strong {
+      color: #6ee7b7;
+      font-family: monospace;
+    }
+
+    .frame-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 490px;
+      justify-content: space-between;
+    }
+
+    .frame-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Componentes Compactos del Prototipo Conectados al Motor */
+    .proto-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 0.72rem;
+    }
+
+    .proto-avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .proto-avatar-chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #38bdf8;
+    }
+
+    .proto-pill-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .proto-pill-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .proto-hero-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(17, 24, 39, 0.94);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .proto-hero-btn:hover {
+      border-color: var(--accent-emerald);
+      transform: translateY(-1px);
+    }
+
+    .proto-hero-btn.emerald {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.96));
+    }
+
+    .proto-hero-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+
+    .proto-hero-btn strong {
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    .proto-hero-btn small {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+    }
+
+    .proto-day-pills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .proto-day-pill {
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 0.64rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .proto-day-pill.active {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--accent-emerald);
+      color: #fff;
+    }
+
+    .proto-day-pill.completed {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--accent-red);
+      color: #fecaca;
+    }
+
+    .proto-day-pill.rest {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .proto-accordion {
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.68);
+      font-size: 0.72rem;
+      overflow: hidden;
+    }
+
+    .proto-accordion summary {
+      padding: 7px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+
+    .proto-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .proto-accordion-body {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proto-card {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proto-sprite-window {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background-color: #070b14;
+      background-repeat: no-repeat;
+      background-size: 300% 100%;
+      animation: protoSprite3Phase 2.4s steps(1) infinite alternate;
+    }
+
+    .proto-sprite-window.row-top {
+      background-size: 300% 200%;
+    }
+
+    .proto-sprite-window.row-bottom {
+      background-size: 300% 200%;
+      animation-name: protoSprite3PhaseBottom;
+    }
+
+    @keyframes protoSprite3Phase {
+      0%, 100% { background-position: 0% 0%; }
+      33.33% { background-position: 50% 0%; }
+      66.66% { background-position: 100% 0%; }
+    }
+
+    @keyframes protoSprite3PhaseBottom {
+      0%, 100% { background-position: 0% 100%; }
+      33.33% { background-position: 50% 100%; }
+      66.66% { background-position: 100% 100%; }
+    }
+
+    .proto-sets-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .proto-set-chip {
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #d1fae5;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .proto-set-chip.done {
+      background: var(--accent-emerald);
+      color: #04130e;
+    }
+
+    .proto-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .proto-kpi-box {
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .proto-kpi-box span {
+      display: block;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .proto-kpi-box strong {
+      font-size: 0.85rem;
+      color: #6ee7b7;
+    }
+
+    .proto-stage-dots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .proto-stage-dot {
+      padding: 4px 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-secondary);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .proto-stage-dot.active {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+
+    /* Simulador En Vivo (Motor Completo de index.html + app.js) */
+    .live-simulator-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-simulator-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .live-iframe-shell {
+      width: 404px;
+      max-width: 100%;
+      height: 820px;
+      border-radius: 30px;
+      border: 3px solid var(--accent-emerald);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(16, 185, 129, 0.2);
+      overflow: hidden;
+      background: #0b0f17;
+    }
+
+    .live-iframe-shell iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Panel Inspector Derecho (Conectado a window.GymApp) */
+    .studio-inspector {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspector-section {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px;
+    }
+
+    .inspector-section h3 {
+      margin: 0 0 8px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-emerald);
+    }
+
+    .inspector-grid-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .inspector-prop-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.72rem;
+    }
+
+    .inspector-prop-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+    }
+
+    .inspector-prop-list code {
+      color: #7dd3fc;
+      font-size: 0.68rem;
+    }
+
+    @keyframes pendulumProto {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(18deg); }
+      75% { transform: rotate(-18deg); }
+    }
+
+    .pendulum-badge {
+      display: inline-block;
+      animation: pendulumProto 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <img src="assets/icons/icon-192.png" alt="Gym Rutinas Pro" class="studio-brand-logo" width="34" height="34">
+      <div class="studio-brand-text">
+        <span>INTERFAZ DE PROTOTIPO COMPACTA + LÓGICA COMPLETA DE GITHUB (63 SUITES · 0% SVG)</span>
+        <h1>Gym Rutinas Pro — Estudio Interactivo &amp; Motor Biomecánico en Vivo</h1>
+      </div>
+    </div>
+
+    <div class="studio-mode-tabs" role="tablist" aria-label="Modos del prototipo">
+      <button type="button" class="studio-tab-btn is-active" data-proto-view="canvas" role="tab" aria-selected="true">
+        🖼️ Lienzo 6 Pantallas (Sincronizado)
+      </button>
+      <button type="button" class="studio-tab-btn" data-proto-view="simulator" role="tab" aria-selected="false">
+        📱 Simulador Motor Real (390×844)
+      </button>
+      <button type="button" class="studio-tab-btn" data-proto-view="modals" role="tab" aria-selected="false">
+        🪟 Modales y Motores Internos
+      </button>
+    </div>
+
+    <div class="studio-actions">
+      <button type="button" class="studio-btn" id="btn-sync-from-engine" title="Sincronizar todas las tarjetas con el estado en vivo de GymApp">🔄 Sincronizar Estado</button>
+      <button type="button" class="studio-btn" id="btn-zoom-90">🔍 90%</button>
+      <button type="button" class="studio-btn" id="btn-zoom-100">🔍 100%</button>
+      <a href="index.html" class="studio-btn primary">🚀 Pantalla Completa</a>
+    </div>
+  </header>
+
+  <div class="studio-workspace">
+    <main class="studio-canvas">
+      <div class="canvas-flow-legend">
+        <div>
+          <strong>Lógica Real de GitHub Integrada:</strong> Cada pantalla de abajo está conectada en vivo a <code>window.GymApp</code>, <code>window.GYM_VISUALS</code> y <code>window.GYM_DATA</code>.
+        </div>
+        <div class="legend-chips">
+          <span class="legend-chip" id="chip-live-athlete">👤 Atleta</span>
+          <span class="legend-chip" id="chip-live-condition">🩺 Pie Plano / Fascitis</span>
+          <span class="legend-chip" id="chip-live-trophy">🥉 Guerrero de Bronce</span>
+          <span class="legend-chip">🟣 0% &lt;svg&gt;</span>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           VISTA 1: LIENZO DE 6 PANTALLAS CONECTADO A LA LÓGICA DE GITHUB
+           ===================================================================== -->
+      <section id="view-canvas-grid" class="frames-grid">
+        <!-- PANTALLA 1: MENÚ PRINCIPAL (#screen-home) -->
+        <article class="device-frame is-selected" data-screen-id="home" data-screen-title="Pantalla 1: Menú Principal (#screen-home)" data-screen-dom="#screen-home, #home-user-avatar-badge, #home-trophy-badge, #btn-home-start-workout">
+          <div class="frame-caption-bar">
+            <span>01 · Menú Principal</span>
+            <strong>#screen-home</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-avatar-chip" data-engine-action="go-profile">
+                  <img id="proto-home-avatar-img" src="assets/avatars/avatar_male_stage1.jpg" alt="Avatar">
+                  <span id="proto-home-avatar-name">Atleta · Nv.1</span>
+                </button>
+                <strong>Gym Rutinas Pro</strong>
+                <button type="button" class="proto-pill-btn" data-engine-action="open-trophies">
+                  <span class="pendulum-badge" id="proto-home-trophy-icon">🥉</span>
+                  <span id="proto-home-trophy-label">0/24d</span>
+                </button>
+              </div>
+
+              <button type="button" class="proto-hero-btn emerald" data-engine-action="go-plan">
+                <img src="assets/icons/menu_icon_training.jpg" alt="Entrenamiento" class="proto-hero-thumb">
+                <div style="flex:1;">
+                  <span style="font-size:0.6rem; color:#6ee7b7; font-weight:800;">INICIAR ENTRENAMIENTO</span>
+                  <strong>ENTRENAMIENTO</strong>
+                  <small id="proto-home-day-desc">Lunes: Espalda y Bíceps · 6 ejercicios</small>
+                </div>
+                <span>➔</span>
+              </button>
+
+              <button type="button" class="proto-hero-btn" data-engine-action="go-stats">
+                <img src="assets/icons/menu_icon_stats.jpg" alt="Estadísticas" class="proto-hero-thumb">
+                <div style="flex:1;">
+                  <span style="font-size:0.6rem; color:#38bdf8; font-weight:800;">MÉTRICAS Y RÉCORDS</span>
+                  <strong>Estadísticas y Seguimiento</strong>
+                  <small>Volumen, mapa semanal y récords 1RM</small>
+                </div>
+                <span>➔</span>
+              </button>
+
+              <button type="button" class="proto-hero-btn" data-engine-action="go-hub">
+                <img src="assets/icons/menu_icon_extras.png" alt="Opciones Extras" class="proto-hero-thumb">
+                <div style="flex:1;">
+                  <span style="font-size:0.6rem; color:#f59e0b; font-weight:800;">SALUD Y CONFIGURACIÓN</span>
+                  <strong>Opciones Extras y Salud</strong>
+                  <small>Terapia podal/articular, 1RM, agua y CSV</small>
+                </div>
+                <span>➔</span>
+              </button>
+            </div>
+
+            <div class="proto-card" style="flex-direction:row; justify-content:space-between; align-items:center;">
+              <small style="color:var(--text-secondary);">Navegación exclusiva sin barra inferior</small>
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sim-home">📱 Abrir en Simulador</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANTALLA 2: PLANIFICADOR DEL DÍA (#screen-plan) -->
+        <article class="device-frame" data-screen-id="plan" data-screen-title="Pantalla 2: Planificador Semanal (#screen-plan)" data-screen-dom="#screen-plan, #header-metrics-drawer, #day-tabs-nav, #corrective-therapy-collapsible">
+          <div class="frame-caption-bar">
+            <span>02 · Ventana de Entrenamiento</span>
+            <strong>#screen-plan</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-pill-btn" data-engine-action="go-home">⬅ 🏠 Menú</button>
+                <span style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/icons/icon-192.png" alt="" width="16" height="16" style="border-radius:4px;"> <strong>Entrenamiento</strong></span>
+                <button type="button" class="proto-pill-btn" data-engine-action="switch-rest-today" title="Recálculo armónico de descanso hoy">🌿 Descanso Hoy</button>
+              </div>
+
+              <!-- Resumen Semanal contraído por defecto (Suite 60 y 62) -->
+              <details class="proto-accordion">
+                <summary><span>📊 Semana: <strong id="proto-plan-week-pct">0%</strong></span> <span>Resumen Semanal ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-plan-week-summary">
+                  Series: 0 / 144 · Volumen: 0 kg · Estándar 4 × 12 reps.
+                </div>
+              </details>
+
+              <!-- Pestañas Lun a Dom sincronizadas con GymApp -->
+              <div class="proto-day-pills" id="proto-day-pills-bar"></div>
+
+              <div class="proto-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong id="proto-plan-day-title">Lunes: Espalda y Bíceps</strong>
+                  <button type="button" class="proto-pill-btn" data-engine-action="start-workout-day">▶ Iniciar Día</button>
+                </div>
+                <small id="proto-plan-day-meta" style="color:var(--text-secondary);">0 / 24 series · ~55 min</small>
+              </div>
+
+              <!-- Calentamiento y Terapia Correctiva contraídos por defecto (Suite 62 y 63) -->
+              <details class="proto-accordion">
+                <summary><span>🔥 Calentamiento Articular (5 min)</span> <span>4 pasos ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-plan-warmup-list"></div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary>
+                  <span id="proto-therapy-summary-title">🩺 Terapia: Pie Plano y Fascitis</span>
+                  <span id="proto-therapy-pill">5 Ej. ▾</span>
+                </summary>
+                <div class="proto-accordion-body">
+                  <div id="proto-therapy-exercises-list"></div>
+                  <button type="button" class="proto-pill-btn" data-engine-action="apply-therapy-warmup" style="align-self:flex-start;">
+                    ➕ Integrar a mi Calentamiento de Hoy
+                  </button>
+                </div>
+              </details>
+
+              <!-- Primeros ejercicios del día con carga y series reales -->
+              <div id="proto-plan-exercises-preview" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sunday-recovery">🗓️ Recuperar en Dom</button>
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sim-plan">📱 Abrir en Simulador</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANTALLA 3: MODO ENFOQUE DE EJERCICIO (#workout-focus-screen) -->
+        <article class="device-frame" data-screen-id="workout" data-screen-title="Pantalla 3: Modo Enfoque Activo (#workout-focus-screen)" data-screen-dom="#workout-focus-screen, #focus-warmup-view, #focus-sprite-stage, #focus-active-set-card">
+          <div class="frame-caption-bar">
+            <span>03 · Modo Enfoque Inmersivo</span>
+            <strong>#workout-focus-screen</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-pill-btn" style="border-color:#f59e0b; color:#fde68a;" data-engine-action="open-truncate">⚠️ Truncar</button>
+                <span id="proto-focus-step-label" style="font-weight:800; color:#6ee7b7;">Ejercicio 1 de 6</span>
+                <button type="button" class="proto-pill-btn" data-engine-action="next-focus-ex">Siguiente ▶</button>
+              </div>
+
+              <div class="proto-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong id="proto-focus-ex-name" style="font-size:0.8rem;">Jalón al pecho en polea</strong>
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-swap">🔄 Ocupada</button>
+                </div>
+
+                <!-- Sprite Biomecánico Real de 3 Fases sin Texto Superpuesto -->
+                <div id="proto-focus-sprite-box" class="proto-sprite-window" title="Toca para abrir Visor Técnico de 3 Fases" data-engine-action="open-sprite-viewer"></div>
+
+                <!-- Controles Reales de Carga -->
+                <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:2px;">
+                  <button type="button" class="proto-pill-btn" data-engine-action="load-minus">−</button>
+                  <button type="button" class="proto-pill-btn" id="proto-focus-load-badge" data-engine-action="load-toggle-unit" style="font-size:0.82rem; padding:5px 12px;">Nivel 6</button>
+                  <button type="button" class="proto-pill-btn" data-engine-action="load-plus">+</button>
+                </div>
+              </div>
+
+              <!-- Módulo Ultra-Compacto de Serie Actual (Estructura exacta de origin/main) -->
+              <div class="proto-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.65rem; color:#6ee7b7; font-weight:800;" id="proto-focus-set-counter">SERIE 1 DE 4</span>
+                  <strong style="font-size:0.85rem; color:#fff;" id="proto-focus-reps-prescribed">12 reps</strong>
+                </div>
+                <div class="proto-sets-row" id="proto-focus-sets-grid"></div>
+              </div>
+
+              <!-- Menú Secundario Compacto (Modo Serie, RIR, TUT, 1RM) -->
+              <details class="proto-accordion">
+                <summary><span>⚙️ Opciones Secundarias</span> <span>Técnica / RIR / TUT ▾</span></summary>
+                <div class="proto-accordion-body" style="flex-direction:row; flex-wrap:wrap; gap:5px;">
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-setmode">⚡ Modo Serie</button>
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-rir">🎯 RIR</button>
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-tut">⏱️ TUT 3-1-1</button>
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-calc">🧮 1RM</button>
+                </div>
+              </details>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-warmup-phase">🔥 Calentamiento</button>
+              <button type="button" class="proto-pill-btn" style="background:#10b981; color:#04130e;" data-engine-action="finish-workout">🏆 Terminar Sesión</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANTALLA 4: ESTADÍSTICAS Y PROGRESO (#screen-stats) -->
+        <article class="device-frame" data-screen-id="stats" data-screen-title="Pantalla 4: Estadísticas y Gráficos (#screen-stats)" data-screen-dom="#screen-stats, #stats-analytics-drawer, #weekly-matrix-grid, #pr-history-list">
+          <div class="frame-caption-bar">
+            <span>04 · Estadísticas Compactas</span>
+            <strong>#screen-stats</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-pill-btn" data-engine-action="go-home">⬅ 🏠 Menú</button>
+                <span style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/icons/icon-192.png" alt="" width="16" height="16" style="border-radius:4px;"> <strong>Estadísticas</strong></span>
+                <button type="button" class="proto-pill-btn" data-engine-action="export-csv">📊 CSV</button>
+              </div>
+
+              <div class="proto-kpi-grid">
+                <div class="proto-kpi-box">
+                  <span>Volumen Movido</span>
+                  <strong id="proto-stats-vol">0 kg</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Series Hechas</span>
+                  <strong id="proto-stats-sets">0 / 144</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Gasto Estimado</span>
+                  <strong id="proto-stats-kcal">0 kcal</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Sesiones / PRs</span>
+                  <strong id="proto-stats-sessions">0 ses · 0 PR</strong>
+                </div>
+              </div>
+
+              <!-- Todos los paneles son collapse contraídos por defecto (Suite 62) -->
+              <details class="proto-accordion">
+                <summary><span>📊 Gráficos de Volumen y Tonelaje</span> <span>Ver ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-stats-bars-summary"></div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>📅 Mapa Semanal Lun–Sáb + Dom</span> <span>Ver ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-stats-matrix-summary"></div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>📈 Historial de Sobrecarga (PRs / 1RM)</span> <span>Ver ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-stats-pr-summary"></div>
+              </details>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sim-stats">📱 Abrir en Simulador</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANTALLA 5: CENTRO DE HERRAMIENTAS (#screen-hub) -->
+        <article class="device-frame" data-screen-id="hub" data-screen-title="Pantalla 5: Configuración y Herramientas (#screen-hub)" data-screen-dom="#screen-hub, #therapeutic-rehab-accordion, #tools-settings-accordion, #nutrition-accordion">
+          <div class="frame-caption-bar">
+            <span>05 · Configuración y Salud</span>
+            <strong>#screen-hub</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-pill-btn" data-engine-action="go-home">⬅ 🏠 Menú</button>
+                <span style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/icons/icon-192.png" alt="" width="16" height="16" style="border-radius:4px;"> <strong>Configuración</strong></span>
+              </div>
+
+              <details class="proto-accordion">
+                <summary><span>🩺 Centro de Terapia y Salud Articular</span> <span id="proto-hub-cond-badge">Activa ▾</span></summary>
+                <div class="proto-accordion-body">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;" id="proto-hub-cond-buttons"></div>
+                </div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>⚙️ Herramientas y Ajustes de Rutina</span> <span>1RM / Días ▾</span></summary>
+                <div class="proto-accordion-body" style="flex-direction:row; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-calc">🧮 Calc. Discos / 1RM</button>
+                  <button type="button" class="proto-pill-btn" data-engine-action="open-restore-days">🗓️ Restaurar Días</button>
+                </div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>🥗 Nutrición, Macros, Agua y Creatina</span> <span id="proto-hub-water-pill">0 ml ▾</span></summary>
+                <div class="proto-accordion-body">
+                  <span id="proto-hub-macros-line">2950 kcal · 164g Prot</span>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button type="button" class="proto-pill-btn" data-engine-action="water-250">+250ml</button>
+                    <button type="button" class="proto-pill-btn" data-engine-action="water-500">+500ml</button>
+                    <button type="button" class="proto-pill-btn" data-engine-action="toggle-creatine">⚡ Creatina</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>🔋 Semáforo Recuperación (24/48/72h)</span> <span>Readiness ▾</span></summary>
+                <div class="proto-accordion-body" id="proto-hub-readiness-line">
+                  Evaluación SNC, sueño y supercompensación muscular.
+                </div>
+              </details>
+
+              <details class="proto-accordion">
+                <summary><span>💾 Respaldo (.JSON) y Reporte (.CSV)</span> <span>Datos ▾</span></summary>
+                <div class="proto-accordion-body" style="flex-direction:row; gap:6px;">
+                  <button type="button" class="proto-pill-btn" data-engine-action="export-csv">📊 Exportar CSV</button>
+                </div>
+              </details>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sim-hub">📱 Abrir en Simulador</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- PANTALLA 6: MI PERFIL Y EVOLUCIÓN 9-BITS (#screen-profile) -->
+        <article class="device-frame" data-screen-id="profile" data-screen-title="Pantalla 6: Mi Perfil y Arte 9-Bits (#screen-profile)" data-screen-dom="#screen-profile, #profile-avatar-evolution-card, #avatar-stages-track, #profile-card-condition">
+          <div class="frame-caption-bar">
+            <span>06 · Mi Perfil &amp; Arte 9-Bits</span>
+            <strong>#screen-profile</strong>
+          </div>
+          <div class="frame-body">
+            <div class="frame-stack">
+              <div class="proto-topbar">
+                <button type="button" class="proto-pill-btn" data-engine-action="go-home">⬅ 🏠 Menú</button>
+                <span style="display:inline-flex; align-items:center; gap:4px;"><img src="assets/icons/icon-192.png" alt="" width="16" height="16" style="border-radius:4px;"> <strong>Mi Perfil</strong></span>
+                <button type="button" class="proto-pill-btn" data-engine-action="open-onboarding">✏️ Editar</button>
+              </div>
+
+              <!-- Tarjeta de Evolución 9-Bits con las imágenes reales de GitHub -->
+              <div class="proto-card" style="flex-direction:row; gap:10px; align-items:center; background:linear-gradient(135deg, rgba(56,189,248,0.16), rgba(15,23,42,0.95)); border-color:rgba(56,189,248,0.4);">
+                <img id="proto-profile-stage-img" src="assets/avatars/avatar_male_stage1.jpg" alt="Retrato 9-Bits" style="width:64px; height:64px; border-radius:12px; object-fit:cover; border:2px solid #38bdf8;">
+                <div style="flex:1;">
+                  <span style="font-size:0.58rem; color:#38bdf8; font-weight:800;">ARTE 9-BITS · EVOLUCIÓN</span>
+                  <strong id="proto-profile-name" style="display:block; font-size:0.86rem;">Atleta</strong>
+                  <small id="proto-profile-stage-title" style="color:#cbd5e1; display:block;">Etapa 1: Físico Base Inicial</small>
+                  <small id="proto-profile-perk" style="color:#6ee7b7; font-size:0.63rem;">💪 Tono inicial en deltoides</small>
+                </div>
+              </div>
+
+              <!-- Selector interactivo de las 5 Etapas (Suite 56) -->
+              <div class="proto-stage-dots" id="proto-profile-stage-dots">
+                <button type="button" class="proto-stage-dot active" data-stage-idx="0">Nv.1</button>
+                <button type="button" class="proto-stage-dot" data-stage-idx="1">Nv.2</button>
+                <button type="button" class="proto-stage-dot" data-stage-idx="2">Nv.3</button>
+                <button type="button" class="proto-stage-dot" data-stage-idx="3">Nv.4</button>
+                <button type="button" class="proto-stage-dot" data-stage-idx="4">Nv.5</button>
+              </div>
+
+              <div class="proto-kpi-grid">
+                <div class="proto-kpi-box">
+                  <span>Peso / Altura</span>
+                  <strong id="proto-prof-wh">75 kg · 175 cm</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Edad / IMC</span>
+                  <strong id="proto-prof-bmi">28a · IMC 24.5</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Objetivo &amp; Días</span>
+                  <strong id="proto-prof-goal">Hipertrofia (6d)</strong>
+                </div>
+                <div class="proto-kpi-box">
+                  <span>Condición Física</span>
+                  <strong id="proto-prof-cond">Pie Plano</strong>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-onboarding">⚙️ Recalibrar Biometría</button>
+              <button type="button" class="proto-pill-btn" data-engine-action="open-sim-profile">📱 Abrir en Simulador</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =====================================================================
+           VISTA 2: SIMULADOR INTERACTIVO CON EL MOTOR REAL DE GITHUB (index.html)
+           ===================================================================== -->
+      <section id="view-simulator-single" class="live-simulator-layout" hidden>
+        <div class="live-simulator-toolbar">
+          <button type="button" class="studio-btn primary" data-live-screen="home">1. Menú Principal</button>
+          <button type="button" class="studio-btn" data-live-screen="plan">2. Entrenamiento (Plan)</button>
+          <button type="button" class="studio-btn" data-live-screen="workout">3. Modo Enfoque Activo</button>
+          <button type="button" class="studio-btn" data-live-screen="stats">4. Estadísticas</button>
+          <button type="button" class="studio-btn" data-live-screen="hub">5. Configuración / Hub</button>
+          <button type="button" class="studio-btn" data-live-screen="profile">6. Mi Perfil 9-Bits</button>
+        </div>
+
+        <div class="live-iframe-shell">
+          <iframe id="live-app-iframe" src="index.html" title="Simulador en vivo de Gym Rutinas Pro"></iframe>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VISTA 3: CATÁLOGO DE MODALES NATIVOS Y MOTORES DE GITHUB (LANZADOR EN VIVO)
+           ===================================================================== -->
+      <section id="view-modals-grid" class="frames-grid" hidden>
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 01 · Onboarding + Condición Podal</span><strong>#profile-onboarding-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong>Calibración Biométrica y Terapia Inicial</strong>
+              <small>Incluye selector <code>#profile-conditions-select</code> (Pie Plano/Fascitis, Rodillas, Lumbar, Hombros, Muñecas) y vista previa interactiva.</small>
+            </div>
+            <button type="button" class="proto-pill-btn" data-engine-action="open-onboarding">🚀 Probar Modal en Vivo</button>
+          </div>
+        </article>
+
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 02 · Descanso Hoy y Recálculo Armónico</span><strong>#switch-rest-confirm-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong>Motor de Distribución Semanal Armónica</strong>
+              <small>Ejecuta <code>rebalanceWeeklyScheduleEngine()</code> evitando músculos duplicados consecutivos y dispara explosión de pesas CSS.</small>
+            </div>
+            <button type="button" class="proto-pill-btn" data-engine-action="switch-rest-today">🚀 Probar Modal en Vivo</button>
+          </div>
+        </article>
+
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 03 · Recuperación Dominical (48h Lock)</span><strong>#sunday-recovery-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong>Control Biomecánico de Descanso</strong>
+              <small>Evalúa las últimas 48h de recuperación muscular y bloquea rutinas con fatiga residual antes de cargar en Domingo.</small>
+            </div>
+            <button type="button" class="proto-pill-btn" data-engine-action="open-sunday-recovery">🚀 Probar Modal en Vivo</button>
+          </div>
+        </article>
+
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 04 · Vitrina y Celebración Pendular</span><strong>#trophy-cabinet-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong><span class="pendulum-badge">🏆</span> Sistema de Trofeos Progresivos</strong>
+              <small>Guerrero de Bronce (1m), Plata (3m), Oro (6m), Platino y Leyenda con animación de péndulo y halo luminoso.</small>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="proto-pill-btn" data-engine-action="open-trophies">🏆 Abrir Vitrina</button>
+              <button type="button" class="proto-pill-btn" data-engine-action="open-trophy-celebration">✨ Simular Desbloqueo</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 05 · Máquina Ocupada (3 Grupos)</span><strong>#exercise-swap-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong>Sustitución Biomecánica Equivalente</strong>
+              <small>Ofrece 3 alternativas inmediatas (Polea/Cable, Máquina Guiada y Peso Libre) conservando el estímulo muscular.</small>
+            </div>
+            <button type="button" class="proto-pill-btn" data-engine-action="open-swap">🚀 Probar Modal en Vivo</button>
+          </div>
+        </article>
+
+        <article class="device-frame">
+          <div class="frame-caption-bar"><span>Modal 06 · Resultados por Pasos (3 Pestañas)</span><strong>#workout-results-dialog</strong></div>
+          <div class="frame-body" style="min-height:210px;">
+            <div class="proto-card">
+              <strong>Métricas → Recuperación 72h → Sobrecarga</strong>
+              <small>Flujo paso a paso al culminar sesión con resaltado rojo de día completado y proyección de cargas al próximo día.</small>
+            </div>
+            <button type="button" class="proto-pill-btn" data-engine-action="finish-workout">🚀 Probar Modal en Vivo</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- INSPECTOR Y CONTROLADOR EN TIEMPO REAL DEL MOTOR DE GITHUB -->
+    <aside class="studio-inspector">
+      <div class="inspector-section">
+        <h3>🎯 Pantalla Seleccionada</h3>
+        <strong id="inspector-screen-title" style="display:block; font-size:0.82rem; margin-bottom:4px;">Pantalla 1: Menú Principal (#screen-home)</strong>
+        <p id="inspector-screen-dom" style="margin:0; font-size:0.68rem; color:#7dd3fc; font-family:monospace;">#screen-home, #home-user-avatar-badge, #home-trophy-badge</p>
+      </div>
+
+      <div class="inspector-section">
+        <h3>⚡ Control Directo del Motor (app.js)</h3>
+        <div class="inspector-grid-btns">
+          <button type="button" class="studio-btn" data-engine-action="open-onboarding">👤 Onboarding</button>
+          <button type="button" class="studio-btn" data-engine-action="open-trophies">🏆 Trofeos</button>
+          <button type="button" class="studio-btn" data-engine-action="switch-rest-today">🌿 Descanso Hoy</button>
+          <button type="button" class="studio-btn" data-engine-action="open-sunday-recovery">🗓️ Dom. Recovery</button>
+          <button type="button" class="studio-btn" data-engine-action="open-calc">🧮 Calc 1RM</button>
+          <button type="button" class="studio-btn" data-engine-action="open-restore-days">🔄 Restaurar Días</button>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h3>🩺 Cambiar Condición Clínica Activa</h3>
+        <div class="inspector-grid-btns">
+          <button type="button" class="studio-btn" data-set-cond="flat_feet_fasciitis">🦶 Pie Plano</button>
+          <button type="button" class="studio-btn" data-set-cond="knees">🦵 Rodillas</button>
+          <button type="button" class="studio-btn" data-set-cond="lower_back">🛡️ Lumbar</button>
+          <button type="button" class="studio-btn" data-set-cond="shoulders">💪 Hombros</button>
+          <button type="button" class="studio-btn" data-set-cond="wrists">✋ Muñecas</button>
+          <button type="button" class="studio-btn" data-set-cond="none">✨ Ninguna</button>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h3>📊 Estado Interno Sincronizado</h3>
+        <ul class="inspector-prop-list">
+          <li><span>Motor Activo</span> <code>window.GymApp (v2.5)</code></li>
+          <li><span>Suites Pasando</span> <code>63 / 63 (100%)</code></li>
+          <li><span>Día Seleccionado</span> <code id="insp-selected-day">lunes</code></li>
+          <li><span>Condición Activa</span> <code id="insp-active-cond">flat_feet_fasciitis</code></li>
+          <li><span>Etapa Avatar 9-Bit</span> <code id="insp-avatar-stage">Etapa 1 / 5</code></li>
+          <li><span>Etiquetas &lt;svg&gt;</span> <code>0 (Raster + CSS)</code></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Cargamos los motores de datos y visuales para renderizado instantáneo -->
+  <script src="routines-data.js"></script>
+  <script src="visual-engine.js"></script>
+  <script>
+    (function () {
+      const iframe = document.getElementById('live-app-iframe');
+      const viewButtons = document.querySelectorAll('[data-proto-view]');
+      const canvasGrid = document.getElementById('view-canvas-grid');
+      const simWrap = document.getElementById('view-simulator-single');
+      const modalsGrid = document.getElementById('view-modals-grid');
+      const frames = Array.from(document.querySelectorAll('#view-canvas-grid .device-frame'));
+      const inspectorTitle = document.getElementById('inspector-screen-title');
+      const inspectorDom = document.getElementById('inspector-screen-dom');
+
+      function getLiveApp() {
+        try {
+          return iframe && iframe.contentWindow && iframe.contentWindow.GymApp
+            ? iframe.contentWindow.GymApp
+            : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function switchProtoView(mode) {
+        viewButtons.forEach(btn => {
+          const active = btn.dataset.protoView === mode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        canvasGrid.hidden = mode !== 'canvas';
+        simWrap.hidden = mode !== 'simulator';
+        modalsGrid.hidden = mode !== 'modals';
+        syncCanvasFromLiveEngine();
+      }
+
+      function selectFrame(screenId) {
+        const target = frames.find(f => f.dataset.screenId === screenId) || frames[0];
+        frames.forEach(f => f.classList.toggle('is-selected', f === target));
+        if (inspectorTitle && target) inspectorTitle.textContent = target.dataset.screenTitle;
+        if (inspectorDom && target) inspectorDom.textContent = target.dataset.screenDom;
+      }
+
+      // Sincroniza los 6 Frames del Lienzo con la lógica real y estado de GymApp (app.js)
+      function syncCanvasFromLiveEngine() {
+        const app = getLiveApp();
+        if (!app) return;
+
+        const state = app.getState();
+        const profile = app.getUserProfile ? app.getUserProfile() : (state.userProfile || {});
+        const avatarStatus = app.getUserAvatarProgressionStatus ? app.getUserAvatarProgressionStatus() : null;
+        const trophyStatus = app.getTrophyProgressionStatus ? app.getTrophyProgressionStatus() : null;
+        const conditions = app.getTherapeuticConditions ? app.getTherapeuticConditions() : (app.THERAPEUTIC_CONDITIONS || {});
+        const condKey = profile.physicalCondition || profile.limitations || 'flat_feet_fasciitis';
+        const activeCond = conditions[condKey] || conditions.flat_feet_fasciitis || conditions.none;
+
+        // Chips de cabecera
+        const chipAthlete = document.getElementById('chip-live-athlete');
+        const chipCond = document.getElementById('chip-live-condition');
+        const chipTrophy = document.getElementById('chip-live-trophy');
+        if (chipAthlete) chipAthlete.textContent = `👤 ${profile.name || 'Atleta'} (${profile.weightKg || 75}kg)`;
+        if (chipCond && activeCond) chipCond.textContent = `${activeCond.icon || '🩺'} ${activeCond.shortTitle || activeCond.title || condKey}`;
+        if (chipTrophy && trophyStatus) chipTrophy.textContent = `${trophyStatus.currentTier.symbol} ${trophyStatus.currentTier.name}`;
+
+        // Inspector lateral
+        const inspDay = document.getElementById('insp-selected-day');
+        const inspCond = document.getElementById('insp-active-cond');
+        const inspStage = document.getElementById('insp-avatar-stage');
+        if (inspDay) inspDay.textContent = state.selectedDay;
+        if (inspCond) inspCond.textContent = condKey;
+        if (inspStage && avatarStatus) inspStage.textContent = `Etapa ${avatarStatus.stageIndex + 1} / 5 (${avatarStatus.currentStage.levelName})`;
+
+        // 1. FRAME HOME (#screen-home)
+        const homeAvatarImg = document.getElementById('proto-home-avatar-img');
+        const homeAvatarName = document.getElementById('proto-home-avatar-name');
+        const homeTrophyIcon = document.getElementById('proto-home-trophy-icon');
+        const homeTrophyLabel = document.getElementById('proto-home-trophy-label');
+        const homeDayDesc = document.getElementById('proto-home-day-desc');
+        if (homeAvatarImg && avatarStatus) homeAvatarImg.src = avatarStatus.avatarImgPath;
+        if (homeAvatarName && avatarStatus) homeAvatarName.textContent = `${profile.name || 'Atleta'} · Nv.${avatarStatus.stageIndex + 1}`;
+        if (homeTrophyIcon && trophyStatus) homeTrophyIcon.textContent = trophyStatus.currentTier.symbol;
+        if (homeTrophyLabel && trophyStatus) homeTrophyLabel.textContent = `${trophyStatus.totalCompletedDays}/${trophyStatus.nextTier ? trophyStatus.nextTier.requiredDays : trophyStatus.currentTier.requiredDays}d`;
+
+        const currentDayObj = state.schedule[state.selectedDay] || state.schedule.lunes;
+        if (homeDayDesc && currentDayObj) {
+          homeDayDesc.textContent = `${currentDayObj.dayName}: ${currentDayObj.title} (${(currentDayObj.exercises || []).length} ej.)`;
+        }
+
+        // 2. FRAME PLAN (#screen-plan)
+        const daysOrder = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+        const analytics = window.GYM_VISUALS ? window.GYM_VISUALS.computeAnalytics(state.schedule, daysOrder) : null;
+        const weekPctEl = document.getElementById('proto-plan-week-pct');
+        const weekSumEl = document.getElementById('proto-plan-week-summary');
+        if (weekPctEl && analytics) weekPctEl.textContent = `${analytics.completionPercent}%`;
+        if (weekSumEl && analytics) {
+          weekSumEl.textContent = `Series: ${analytics.completedSetsCount} / ${analytics.plannedSetsCount} · Volumen: ${analytics.completedWeeklyVolumeKg} kg`;
+        }
+
+        const pillsBar = document.getElementById('proto-day-pills-bar');
+        if (pillsBar) {
+          pillsBar.innerHTML = '';
+          daysOrder.forEach(dKey => {
+            const dObj = state.schedule[dKey];
+            if (!dObj) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isSel = state.selectedDay === dKey;
+            const isComp = app.isDayCompleted ? app.isDayCompleted(dKey) : false;
+            const isRest = Boolean(dObj.isRestDay || (dObj.exercises || []).length === 0);
+            btn.className = `proto-day-pill ${isSel ? 'active' : ''} ${isComp ? 'completed' : ''} ${isRest ? 'rest' : ''}`;
+            btn.textContent = isRest ? `${dObj.shortName}🌿` : dObj.shortName;
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              app.selectDay(dKey);
+              syncCanvasFromLiveEngine();
+            });
+            pillsBar.appendChild(btn);
+          });
+        }
+
+        const planDayTitle = document.getElementById('proto-plan-day-title');
+        const planDayMeta = document.getElementById('proto-plan-day-meta');
+        if (planDayTitle && currentDayObj) {
+          planDayTitle.textContent = `${currentDayObj.dayName}: ${currentDayObj.title}`;
+        }
+        if (planDayMeta && currentDayObj) {
+          const exCount = (currentDayObj.exercises || []).length;
+          planDayMeta.textContent = exCount > 0
+            ? `${exCount} ejercicios · ~${currentDayObj.estimatedMinutes || 55} min`
+            : '🌿 Día de Descanso y Supercompensación';
+        }
+
+        // Calentamiento en Frame Plan
+        const warmupListEl = document.getElementById('proto-plan-warmup-list');
+        if (warmupListEl && window.GYM_VISUALS) {
+          const steps = window.GYM_VISUALS.getWarmupRoutineForDay(currentDayObj);
+          warmupListEl.innerHTML = steps.map(st => `<div>• <strong>${st.label}</strong></div>`).join('');
+        }
+
+        // Terapia Correctiva en Frame Plan
+        const therapyTitleEl = document.getElementById('proto-therapy-summary-title');
+        const therapyPillEl = document.getElementById('proto-therapy-pill');
+        const therapyListEl = document.getElementById('proto-therapy-exercises-list');
+        if (activeCond) {
+          if (therapyTitleEl) therapyTitleEl.textContent = `${activeCond.icon || '🩺'} Terapia: ${activeCond.shortTitle || activeCond.title}`;
+          if (therapyPillEl) therapyPillEl.textContent = `${(activeCond.exercises || []).length} Ej. ▾`;
+          if (therapyListEl) {
+            therapyListEl.innerHTML = (activeCond.exercises || []).map((ex, idx) =>
+              `<div><strong>${idx + 1}. ${ex.name}</strong> <span style="color:#fbbf24;">(${ex.prescription})</span></div>`
+            ).join('');
+          }
+        }
+
+        // Preview de ejercicios del día en Frame Plan
+        const exPreviewEl = document.getElementById('proto-plan-exercises-preview');
+        if (exPreviewEl && currentDayObj) {
+          exPreviewEl.innerHTML = '';
+          (currentDayObj.exercises || []).slice(0, 2).forEach((ex, idx) => {
+            const card = document.createElement('div');
+            card.className = 'proto-card';
+            const loadStr = app.formatLoadBadge ? app.formatLoadBadge(ex) : `${ex.loadValue} ${ex.loadType}`;
+            const repsStr = app.formatExerciseRepsSummary ? app.formatExerciseRepsSummary(ex) : `${ex.reps} reps`;
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${idx + 1}. ${ex.name}</strong>
+                <span style="color:#6ee7b7; font-weight:800;">${loadStr}</span>
+              </div>
+              <small style="color:#7dd3fc;">🎯 ${ex.sets || 4} series · ${repsStr} · ${ex.equipment || 'Máquina'}</small>
+            `;
+            exPreviewEl.appendChild(card);
+          });
+        }
+
+        // 3. FRAME WORKOUT FOCUS (#workout-focus-screen)
+        const exList = (currentDayObj && currentDayObj.exercises) || [];
+        const activeIdx = Math.min(state.activeExerciseIndex || 0, Math.max(0, exList.length - 1));
+        const activeEx = exList[activeIdx] || null;
+        const focusStepLabel = document.getElementById('proto-focus-step-label');
+        const focusExName = document.getElementById('proto-focus-ex-name');
+        const focusSpriteBox = document.getElementById('proto-focus-sprite-box');
+        const focusLoadBadge = document.getElementById('proto-focus-load-badge');
+        const focusSetCounter = document.getElementById('proto-focus-set-counter');
+        const focusRepsPrescribed = document.getElementById('proto-focus-reps-prescribed');
+        const focusSetsGrid = document.getElementById('proto-focus-sets-grid');
+
+        if (activeEx) {
+          if (focusStepLabel) focusStepLabel.textContent = `Ejercicio ${activeIdx + 1} de ${exList.length}`;
+          if (focusExName) focusExName.textContent = activeEx.name;
+          if (focusLoadBadge) {
+            focusLoadBadge.textContent = app.formatLoadBadge ? app.formatLoadBadge(activeEx) : `${activeEx.loadValue} ${activeEx.loadType}`;
+          }
+          if (focusSpriteBox && window.GYM_VISUALS) {
+            const spInfo = window.GYM_VISUALS.getExerciseSpriteInfo(activeEx);
+            focusSpriteBox.style.backgroundImage = `url('${spInfo.spriteUrl}')`;
+            focusSpriteBox.classList.toggle('row-top', spInfo.row === 'top');
+            focusSpriteBox.classList.toggle('row-bottom', spInfo.row === 'bottom');
+          }
+          const totalSets = Number(activeEx.sets) || 4;
+          const completedArr = Array.isArray(activeEx.completedSets) ? activeEx.completedSets : [];
+          const firstPending = completedArr.findIndex(v => !v);
+          const currentSetIdx = firstPending === -1 ? totalSets - 1 : firstPending;
+          const currentSetReps = app.getExerciseSetReps ? app.getExerciseSetReps(activeEx, currentSetIdx) : (activeEx.reps || 12);
+
+          if (focusSetCounter) focusSetCounter.textContent = `SERIE ${currentSetIdx + 1} DE ${totalSets}`;
+          if (focusRepsPrescribed) focusRepsPrescribed.textContent = `${currentSetReps} reps`;
+
+          if (focusSetsGrid) {
+            focusSetsGrid.innerHTML = '';
+            for (let s = 0; s < totalSets; s++) {
+              const done = Boolean(completedArr[s]);
+              const sReps = app.getExerciseSetReps ? app.getExerciseSetReps(activeEx, s) : (activeEx.reps || 12);
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = `proto-set-chip ${done ? 'done' : ''}`;
+              chip.textContent = `${done ? '✓ ' : ''}S${s + 1}·${sReps}`;
+              chip.addEventListener('click', e => {
+                e.stopPropagation();
+                app.toggleSetCompletion(state.selectedDay, activeEx.id, s);
+                syncCanvasFromLiveEngine();
+              });
+              focusSetsGrid.appendChild(chip);
+            }
+          }
+        }
+
+        // 4. FRAME STATS (#screen-stats)
+        if (analytics) {
+          const stVol = document.getElementById('proto-stats-vol');
+          const stSets = document.getElementById('proto-stats-sets');
+          const stKcal = document.getElementById('proto-stats-kcal');
+          const stSess = document.getElementById('proto-stats-sessions');
+          if (stVol) stVol.textContent = `${analytics.completedWeeklyVolumeKg} kg`;
+          if (stSets) stSets.textContent = `${analytics.completedSetsCount} / ${analytics.plannedSetsCount}`;
+          if (stKcal) stKcal.textContent = `${analytics.estimatedKcal} kcal`;
+          if (stSess) stSess.textContent = `${(state.history || []).length} ses · ${(state.progressionHistory || []).length} PR`;
+
+          const barsSum = document.getElementById('proto-stats-bars-summary');
+          if (barsSum) {
+            barsSum.innerHTML = analytics.dayStats.map(d =>
+              `<div style="display:flex; justify-content:space-between;"><span>${d.dayName}</span><strong>${d.doneSets}/${d.plannedSets} series (${d.doneKg} kg)</strong></div>`
+            ).join('');
+          }
+        }
+
+        const matrixSum = document.getElementById('proto-stats-matrix-summary');
+        if (matrixSum) {
+          matrixSum.innerHTML = daysOrder.map(k => {
+            const d = state.schedule[k];
+            return `<div><strong>${d.shortName}:</strong> ${d.title}</div>`;
+          }).join('');
+        }
+
+        const prSum = document.getElementById('proto-stats-pr-summary');
+        if (prSum) {
+          const prs = (state.progressionHistory || []).slice(0, 3);
+          prSum.innerHTML = prs.length > 0
+            ? prs.map(p => `<div>🏆 <strong>${p.exerciseName}:</strong> ${p.oldLoad} → ${p.newLoad} (${p.e1rm}kg 1RM)</div>`).join('')
+            : '<div>Subir peso o placa registrará tus récords 1RM aquí.</div>';
+        }
+
+        // 5. FRAME HUB (#screen-hub)
+        const hubCondBadge = document.getElementById('proto-hub-cond-badge');
+        if (hubCondBadge && activeCond) hubCondBadge.textContent = `${activeCond.shortTitle || condKey} ▾`;
+
+        const hubCondBtns = document.getElementById('proto-hub-cond-buttons');
+        if (hubCondBtns) {
+          const condKeys = ['flat_feet_fasciitis', 'knees', 'lower_back', 'shoulders', 'wrists', 'none'];
+          hubCondBtns.innerHTML = '';
+          condKeys.forEach(k => {
+            const cMeta = conditions[k];
+            if (!cMeta) return;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'proto-pill-btn';
+            if (k === condKey) {
+              b.style.background = '#10b981';
+              b.style.color = '#04130e';
+            }
+            b.textContent = `${cMeta.icon || '🩺'} ${cMeta.shortTitle || k}`;
+            b.addEventListener('click', e => {
+              e.stopPropagation();
+              app.setPhysicalCondition(k);
+              syncCanvasFromLiveEngine();
+            });
+            hubCondBtns.appendChild(b);
+          });
+        }
+
+        const waterPill = document.getElementById('proto-hub-water-pill');
+        if (waterPill && state.nutrition) {
+          waterPill.textContent = `${state.nutrition.waterMl || 0} ml ▾`;
+        }
+
+        // 6. FRAME PROFILE (#screen-profile)
+        const profImg = document.getElementById('proto-profile-stage-img');
+        const profName = document.getElementById('proto-profile-name');
+        const profStageTitle = document.getElementById('proto-profile-stage-title');
+        const profPerk = document.getElementById('proto-profile-perk');
+        if (avatarStatus) {
+          if (profImg) profImg.src = avatarStatus.previewImgPath || avatarStatus.avatarImgPath;
+          if (profName) profName.textContent = `${profile.name || 'Atleta'} (${profile.gender === 'female' ? 'Mujer' : 'Hombre'})`;
+          if (profStageTitle) profStageTitle.textContent = `${avatarStatus.previewStage.levelName}: ${avatarStatus.previewStage.title}`;
+          if (profPerk) profPerk.textContent = `💪 ${avatarStatus.previewStage.musclePerk}`;
+
+          document.querySelectorAll('#proto-profile-stage-dots .proto-stage-dot').forEach(dot => {
+            const idx = Number(dot.dataset.stageIdx);
+            dot.classList.toggle('active', idx === avatarStatus.previewIndex);
+          });
+        }
+
+        const profWh = document.getElementById('proto-prof-wh');
+        const profBmi = document.getElementById('proto-prof-bmi');
+        const profGoal = document.getElementById('proto-prof-goal');
+        const profCond = document.getElementById('proto-prof-cond');
+        if (profWh) profWh.textContent = `${profile.weightKg || 75} kg · ${profile.heightCm || 175} cm`;
+        if (profBmi) {
+          const hm = (profile.heightCm || 175) / 100;
+          const bmiVal = ((profile.weightKg || 75) / (hm * hm)).toFixed(1);
+          profBmi.textContent = `${profile.age || 28}a · IMC ${bmiVal}`;
+        }
+        if (profGoal) profGoal.textContent = `${profile.primaryGoal || 'Hipertrofia'} (${profile.daysPerWeek || 6}d)`;
+        if (profCond && activeCond) profCond.textContent = activeCond.shortTitle || activeCond.title || 'Ninguna';
+      }
+
+      // Acciones directas hacia el motor real de GitHub (window.GymApp)
+      function handleEngineAction(action) {
+        const app = getLiveApp();
+        if (!app) return;
+        const st = app.getState();
+        const curDay = st.schedule[st.selectedDay];
+        const curEx = curDay && curDay.exercises ? curDay.exercises[st.activeExerciseIndex || 0] : null;
+
+        switch (action) {
+          case 'go-home':
+            app.switchAppScreen('home');
+            selectFrame('home');
+            break;
+          case 'go-plan':
+            app.switchAppScreen('plan');
+            selectFrame('plan');
+            break;
+          case 'go-stats':
+            app.switchAppScreen('stats');
+            selectFrame('stats');
+            break;
+          case 'go-hub':
+            app.switchAppScreen('hub');
+            selectFrame('hub');
+            break;
+          case 'go-profile':
+            app.switchAppScreen('profile');
+            selectFrame('profile');
+            break;
+          case 'open-sim-home':
+            app.switchAppScreen('home');
+            switchProtoView('simulator');
+            break;
+          case 'open-sim-plan':
+            app.switchAppScreen('plan');
+            switchProtoView('simulator');
+            break;
+          case 'open-sim-stats':
+            app.switchAppScreen('stats');
+            switchProtoView('simulator');
+            break;
+          case 'open-sim-hub':
+            app.switchAppScreen('hub');
+            switchProtoView('simulator');
+            break;
+          case 'open-sim-profile':
+            app.switchAppScreen('profile');
+            switchProtoView('simulator');
+            break;
+          case 'start-workout-day':
+            app.startDayWorkoutSession(st.selectedDay, 0);
+            selectFrame('workout');
+            break;
+          case 'switch-rest-today':
+            app.switchAppScreen('plan');
+            app.openSwitchRestConfirmDialog();
+            switchProtoView('simulator');
+            break;
+          case 'apply-therapy-warmup':
+            app.applyTherapyWarmupAction();
+            break;
+          case 'open-sunday-recovery':
+            app.openSundayRecoveryDialog();
+            switchProtoView('simulator');
+            break;
+          case 'next-focus-ex':
+            app.selectFocusExercise(((st.activeExerciseIndex || 0) + 1) % Math.max(1, (curDay?.exercises || []).length));
+            break;
+          case 'load-minus':
+            if (curEx) app.adjustExerciseLoad(st.selectedDay, curEx.id, -1);
+            break;
+          case 'load-plus':
+            if (curEx) app.adjustExerciseLoad(st.selectedDay, curEx.id, 1);
+            break;
+          case 'load-toggle-unit':
+            if (curEx) app.toggleExerciseLoadUnit(st.selectedDay, curEx.id);
+            break;
+          case 'open-swap':
+            if (curEx) app.openExerciseSwapModal(st.selectedDay, curEx.id);
+            switchProtoView('simulator');
+            break;
+          case 'open-sprite-viewer':
+            if (curEx) app.openSpriteViewerDialog(curEx);
+            switchProtoView('simulator');
+            break;
+          case 'open-setmode':
+            if (curEx) app.openSetModeModal(st.selectedDay, curEx.id);
+            switchProtoView('simulator');
+            break;
+          case 'open-rir':
+            if (curEx) app.openRirModal(st.selectedDay, curEx.id);
+            switchProtoView('simulator');
+            break;
+          case 'open-tut':
+            if (curEx) app.openTutModal(st.selectedDay, curEx.id);
+            switchProtoView('simulator');
+            break;
+          case 'open-calc':
+            app.openCalculatorDialog(60, 12);
+            switchProtoView('simulator');
+            break;
+          case 'open-warmup-phase':
+            app.startDayWorkoutSession(st.selectedDay, 0);
+            switchProtoView('simulator');
+            break;
+          case 'open-truncate':
+            app.openWorkoutTruncateDialog();
+            switchProtoView('simulator');
+            break;
+          case 'finish-workout':
+            app.finishWorkoutSession();
+            switchProtoView('simulator');
+            break;
+          case 'export-csv':
+            app.exportWorkoutCsv();
+            break;
+          case 'open-restore-days':
+            app.openRestoreDaysDialog();
+            switchProtoView('simulator');
+            break;
+          case 'water-250':
+            app.addHydrationWater(250);
+            break;
+          case 'water-500':
+            app.addHydrationWater(500);
+            break;
+          case 'toggle-creatine':
+            app.toggleSupplementCheck('creatineTaken');
+            break;
+          case 'open-onboarding':
+            app.openProfileOnboardingDialog(false);
+            switchProtoView('simulator');
+            break;
+          case 'open-trophies':
+            app.openTrophyCabinetDialog();
+            switchProtoView('simulator');
+            break;
+          case 'open-trophy-celebration':
+            if (app.TROPHY_TIERS && app.TROPHY_TIERS[1]) {
+              app.openTrophyCelebrationDialog(app.TROPHY_TIERS[1]);
+            }
+            switchProtoView('simulator');
+            break;
+        }
+        syncCanvasFromLiveEngine();
+      }
+
+      // Bindings globales
+      document.querySelectorAll('[data-engine-action]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          handleEngineAction(btn.dataset.engineAction);
+        });
+      });
+
+      document.querySelectorAll('[data-set-cond]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const app = getLiveApp();
+          if (app) {
+            app.setPhysicalCondition(btn.dataset.setCond);
+            syncCanvasFromLiveEngine();
+          }
+        });
+      });
+
+      document.querySelectorAll('#proto-profile-stage-dots .proto-stage-dot').forEach(dot => {
+        dot.addEventListener('click', e => {
+          e.stopPropagation();
+          const app = getLiveApp();
+          if (app && app.setPreviewAvatarStage) {
+            app.setPreviewAvatarStage(Number(dot.dataset.stageIdx));
+            syncCanvasFromLiveEngine();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-live-screen]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-live-screen]').forEach(b => b.classList.toggle('primary', b === btn));
+          const app = getLiveApp();
+          if (app) {
+            const target = btn.dataset.liveScreen;
+            if (target === 'workout') {
+              app.startDayWorkoutSession(app.getState().selectedDay, 0);
+            } else {
+              app.switchAppScreen(target);
+            }
+            syncCanvasFromLiveEngine();
+          }
+        });
+      });
+
+      frames.forEach(frame => {
+        frame.addEventListener('click', () => selectFrame(frame.dataset.screenId));
+      });
+
+      viewButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchProtoView(btn.dataset.protoView));
+      });
+
+      document.getElementById('btn-sync-from-engine')?.addEventListener('click', syncCanvasFromLiveEngine);
+      document.getElementById('btn-zoom-90')?.addEventListener('click', () => { canvasGrid.style.transform = 'scale(0.92)'; });
+      document.getElementById('btn-zoom-100')?.addEventListener('click', () => { canvasGrid.style.transform = 'scale(1)'; });
+
+      iframe.addEventListener('load', () => {
+        syncCanvasFromLiveEngine();
+        try {
+          iframe.contentWindow.addEventListener('click', () => {
+            setTimeout(syncCanvasFromLiveEngine, 80);
+          });
+        } catch (_) {}
+      });
+    })();
+  </script>
+</body>
+</html>

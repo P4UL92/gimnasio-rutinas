@@ -166,7 +166,7 @@ assert.equal(warmupItems.length, 4, 'Debe mostrar los 4 pasos de calentamiento a
 const descCard = doc.querySelector('#warmup-steps-list .warmup-desc-card');
 assert.ok(descCard, 'Debe contener tarjetas descriptivas del ejercicio de calentamiento');
 const descTitle = doc.querySelector('#warmup-steps-list .warmup-desc-title');
-assert.ok(descTitle && descTitle.textContent.includes('Rotaciones escapulares'), 'Debe mostrar el título del paso de calentamiento');
+assert.ok(descTitle && descTitle.textContent.includes('Deslizamientos escapulares'), 'Debe mostrar el título del paso de calentamiento');
 const descText = doc.querySelector('#warmup-steps-list .warmup-desc-text');
 assert.ok(descText && descText.textContent.length > 20, 'Debe mostrar la explicación técnica del ejercicio');
 assert.ok(doc.getElementById('warmup-progress-pill').textContent.includes('pasos de activación'), 'El pill debe contener el contador de pasos de activación');
@@ -748,11 +748,11 @@ assert.notEqual(
   spriteCatalog['hip-abductor'].spriteUrl,
   'Hip Thrust y Abducción de Cadera deben tener hojas de sprites DIFERENTES e independientes'
 );
-assert.equal(spriteCatalog['hip-thrust'].spriteUrl, 'assets/sprites/sprite_glutes_hipthrust_rdl.jpg');
-assert.equal(spriteCatalog['hip-abductor'].spriteUrl, 'assets/sprites/sprite_legs_adductor_abductor.jpg');
-assert.equal(spriteCatalog['hip-abductor'].row, 'top');
-assert.equal(spriteCatalog['hip-adductor'].spriteUrl, 'assets/sprites/sprite_legs_adductor_abductor.jpg');
-assert.equal(spriteCatalog['hip-adductor'].row, 'bottom');
+assert.equal(spriteCatalog['hip-thrust'].spriteUrl, 'assets/sprites/verified/hip-thrust.jpg');
+assert.equal(spriteCatalog['hip-abductor'].spriteUrl, 'assets/sprites/verified/hip-abductor.jpg');
+assert.equal(spriteCatalog['hip-abductor'].row, 'single');
+assert.equal(spriteCatalog['hip-adductor'].spriteUrl, 'assets/sprites/verified/hip-adductor.jpg');
+assert.equal(spriteCatalog['hip-adductor'].row, 'single');
 
 // 31.2 Verificar detección biomecánica en inglés y español sin colisiones
 const detectType = window.GYM_VISUALS.detectExerciseAnimationType;
@@ -762,7 +762,7 @@ assert.equal(detectType({ id: 'sab-abduccion-maquina', name: 'Abducción de cade
 assert.equal(detectType({ id: 'custom-2', name: 'Hip Abduction Machine' }), 'hip-abductor');
 assert.equal(detectType({ id: 'mie-aductores-maquina', name: 'Aductores en máquina sentada' }), 'hip-adductor');
 assert.equal(detectType({ id: 'custom-3', name: 'Inner Thigh Adductor Machine' }), 'hip-adductor');
-assert.equal(detectType({ id: 'sab-peso-muerto-rumano', name: 'Peso muerto rumano con mancuernas' }), 'romanian-deadlift');
+assert.equal(detectType({ id: 'sab-peso-muerto-rumano', name: 'Peso muerto rumano con mancuernas' }), 'dumbbell-romanian-deadlift');
 assert.equal(detectType({ id: 'custom-4', name: 'Romanian Deadlift (RDL)' }), 'romanian-deadlift');
 
 // 31.3 Verificar que en Sábado con molestia lumbar NO se duplique Hip Thrust
@@ -785,7 +785,7 @@ const abductorAlternatives = window.GYM_VISUALS.getExerciseAlternatives({ id: 's
 assert.ok(abductorAlternatives.some(a => /abducción|glúteo medio/i.test(a.name) || /glúteo/i.test(a.reason)), 'Alternativas de Abductor deben ser de glúteo medio/abducción');
 
 // 31.5 Verificar que los archivos físicos de sprites existen y tienen tamaño positivo
-const hipThrustFile = path.join(root, 'assets/sprites/sprite_glutes_hipthrust_rdl.jpg');
+const hipThrustFile = path.join(root, spriteCatalog['hip-thrust'].spriteUrl);
 const abductorFile = path.join(root, 'assets/sprites/sprite_legs_adductor_abductor.jpg');
 assert.ok(fs.existsSync(hipThrustFile) && fs.statSync(hipThrustFile).size > 50000, 'sprite_glutes_hipthrust_rdl.jpg debe existir y tener peso válido');
 assert.ok(fs.existsSync(abductorFile) && fs.statSync(abductorFile).size > 50000, 'sprite_legs_adductor_abductor.jpg debe existir y tener peso válido');
@@ -794,55 +794,40 @@ assert.ok(fs.existsSync(abductorFile) && fs.statSync(abductorFile).size > 50000,
 console.log('Ejecutando Suite 32: Auditoría Integral de Sprites e Implementos...');
 
 // 32.1 Verificación de existencia física de todas las hojas de sprites del catálogo
-const spriteSheets = [
-  'gym_exercise_sprite_sheet_closegrip.jpg',
-  'gym_exercise_sprite_sheet_fullbody.jpg',
-  'gym_exercise_sprite_sheet_chest_triceps.jpg',
-  'gym_exercise_sprite_sheet_legs_shoulders.jpg',
-  'sprite_back_row_pullover.jpg',
-  'sprite_bicep_hammer_incline_chest.jpg',
-  'sprite_chest_pecdeck_cable_crossover.jpg',
-  'sprite_triceps_overhead_dips.jpg',
-  'sprite_legs_quad_ext_hamstring_curl.jpg',
-  'sprite_legs_hack_squat_calves.jpg',
-  'sprite_glutes_hipthrust_rdl.jpg',
-  'sprite_legs_adductor_abductor.jpg',
-  'sprite_shoulders_lateral_facepull.jpg',
-  'sprite_shoulders_reardelt_shrugs_abs.jpg'
-];
+const spriteSheets = [...new Set(Object.values(spriteCatalog).map(info => info.spriteUrl))];
 
 spriteSheets.forEach(sheetName => {
-  const filePath = path.join(root, 'assets/sprites', sheetName);
+  const filePath = path.join(root, sheetName);
   assert.ok(fs.existsSync(filePath), `La hoja de sprites ${sheetName} debe existir físicamente en disco`);
   assert.ok(fs.statSync(filePath).size > 40000, `La hoja ${sheetName} debe tener un peso gráfico válido (>40KB)`);
 });
 
 // 32.2 Verificar mapeo exacto de las nuevas hojas de hombro y core
-assert.equal(spriteCatalog['lateral-raise'].spriteUrl, 'assets/sprites/sprite_shoulders_lateral_facepull.jpg');
-assert.equal(spriteCatalog['lateral-raise'].row, 'top');
-assert.equal(spriteCatalog['face-pull'].spriteUrl, 'assets/sprites/sprite_shoulders_lateral_facepull.jpg');
-assert.equal(spriteCatalog['face-pull'].row, 'bottom');
+assert.equal(spriteCatalog['lateral-raise'].spriteUrl, 'assets/sprites/verified/lateral-raise.jpg');
+assert.equal(spriteCatalog['lateral-raise'].row, 'single');
+assert.equal(spriteCatalog['face-pull'].spriteUrl, 'assets/sprites/verified/face-pull.jpg');
+assert.equal(spriteCatalog['face-pull'].row, 'single');
 
-assert.equal(spriteCatalog['rear-delt-shrugs'].spriteUrl, 'assets/sprites/sprite_shoulders_reardelt_shrugs_abs.jpg');
-assert.equal(spriteCatalog['rear-delt-shrugs'].row, 'top');
-assert.equal(spriteCatalog['cable-crunch-abs'].spriteUrl, 'assets/sprites/sprite_shoulders_reardelt_shrugs_abs.jpg');
-assert.equal(spriteCatalog['cable-crunch-abs'].row, 'bottom');
+assert.equal(spriteCatalog['rear-delt-shrugs'].spriteUrl, 'assets/sprites/verified/rear-delt-shrugs.jpg');
+assert.equal(spriteCatalog['rear-delt-shrugs'].row, 'single');
+assert.equal(spriteCatalog['cable-crunch-abs'].spriteUrl, 'assets/sprites/verified/cable-crunch-abs.jpg');
+assert.equal(spriteCatalog['cable-crunch-abs'].row, 'single');
 
 // 32.3 Verificar detección de Fondos en Máquina sin interferencia del grupo pectoral
 assert.equal(detectType({ id: 'mar-fondos-maquina', name: 'Fondos de tríceps en máquina sentada', muscle: 'Tríceps y pectoral inferior' }), 'machine-dips');
-assert.equal(spriteCatalog['machine-dips'].spriteUrl, 'assets/sprites/sprite_triceps_overhead_dips.jpg');
-assert.equal(spriteCatalog['machine-dips'].row, 'bottom');
+assert.equal(spriteCatalog['machine-dips'].spriteUrl, 'assets/sprites/verified/machine-dips.jpg');
+assert.equal(spriteCatalog['machine-dips'].row, 'single');
 
 // 32.4 Verificar detección de hombros, trapecio y abdomen
 assert.equal(detectType({ id: 'jue-elevaciones-laterales', name: 'Elevaciones laterales en polea o mancuernas' }), 'lateral-raise');
 assert.equal(detectType({ id: 'jue-face-pull-polea', name: 'Face Pull en polea alta con cuerda' }), 'face-pull');
 assert.equal(detectType({ id: 'jue-pajaros-maquina', name: 'Vuelos posteriores en máquina (Rear Delt)' }), 'rear-delt-shrugs');
-assert.equal(detectType({ id: 'jue-encogimientos-trapecio', name: 'Encogimientos de hombros (Trapecio)' }), 'rear-delt-shrugs');
+assert.equal(detectType({ id: 'jue-encogimientos-trapecio', name: 'Encogimientos de hombros (Trapecio)' }), 'dumbbell-shrug');
 assert.equal(detectType({ id: 'jue-crunch-polea', name: 'Crunch abdominal en polea alta' }), 'cable-crunch-abs');
 
 // 32.5 Verificar que todos los 24 patrones biomecánicos del catálogo tienen hoja y fila válida
 for (const [key, config] of Object.entries(spriteCatalog)) {
-  assert.ok(['top', 'bottom'].includes(config.row), `El patrón ${key} debe tener fila 'top' o 'bottom'`);
+  assert.ok(['top', 'bottom', 'single'].includes(config.row), `El patrón ${key} debe declarar una fila válida`);
   const fullSpritePath = path.join(root, config.spriteUrl);
   assert.ok(fs.existsSync(fullSpritePath), `El sprite ${config.spriteUrl} del patrón ${key} debe existir`);
 }
@@ -1484,6 +1469,9 @@ assert.ok(gymIcons.length >= 3, 'Deben existir los íconos de fuerza de gimnasio
 assert.ok(cssContent.includes('.gym-strength-icon'), 'styles.css debe definir los estilos de .gym-strength-icon');
 
 // 42.7 Detección de día actual y Reorganización Muscular
+// Aislar el escenario: las suites anteriores guardan sesiones recientes y bloquean la recuperación.
+app.getState().history = [];
+app.restoreOriginalSchedule();
 const todayId = app.detectDefaultDay();
 assert.ok(['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].includes(todayId));
 
@@ -1909,17 +1897,17 @@ app.setSimulatedDay(null);
 
 // 47.6 Dibujos de calentamiento generados a detalle
 const warmupFiles = [
-  'warmup-scapular.png',
-  'warmup-dislocate.png',
-  'warmup-rotator.png',
-  'warmup-chest-open.png',
-  'warmup-hip-mobility.png',
-  'warmup-glute-bridge.png',
-  'warmup-cable-warmup.png',
-  'warmup-core-plank.png'
+  'warmup-scapular.jpg',
+  'warmup-dislocate.jpg',
+  'warmup-rotator.jpg',
+  'warmup-chest-open.jpg',
+  'warmup-hip-mobility.jpg',
+  'warmup-glute-bridge.jpg',
+  'pulley-narrow-back.jpg',
+  'warmup-core-plank.jpg'
 ];
 warmupFiles.forEach(file => {
-  const filePath = pathMod.join(iconDir, file);
+  const filePath = pathMod.join(root, 'assets/sprites/verified', file);
   assert.ok(fsMod.existsSync(filePath), `Debe existir el archivo ${file}`);
   const stat = fsMod.statSync(filePath);
   assert.ok(stat.size > 1500, `El archivo ${file} debe ser una ilustración detallada (>1.5KB)`);
@@ -2013,7 +2001,7 @@ warmupCardsInFocus.forEach((card, idx) => {
   assert.ok(animFrame, `La tarjeta ${idx + 1} debe tener marco animado (.warmup-animated-frame)`);
   const spriteFrame = animFrame.querySelector('.warmup-sprite-frame');
   assert.ok(spriteFrame, `La tarjeta ${idx + 1} debe tener el contenedor .warmup-sprite-frame`);
-  assert.ok(spriteFrame.style.backgroundImage.includes('-anim.png') || spriteFrame.style.backgroundImage.includes('warmup-'), `Debe cargar la animación generada en 3 fases`);
+  assert.match(spriteFrame.style.backgroundImage, /assets\/sprites\/.*\.jpg/, 'Debe cargar una lámina rasterizada del movimiento correcto');
   const phasesStrip = card.querySelector('.warmup-phases-strip');
   assert.ok(phasesStrip, `La tarjeta ${idx + 1} debe tener la guía de 3 fases biomecánicas (Inicio → Recorrido → Activación)`);
   const nameEl = card.querySelector('.warmup-exercise-name');
@@ -2093,18 +2081,9 @@ const subtitleMie49 = doc.getElementById('day-subtitle');
 assert.ok(!subtitleMie49 || subtitleMie49.style.display === 'none' || subtitleMie49.textContent.trim() === '', 'El texto debajo del título debe estar retirado en Miércoles');
 
 // 49.3 Animaciones en 3 fases para ejercicios de calentamiento en la pantalla de entrenamiento
-const warmupAnimFiles = [
-  'warmup-scapular-anim.png',
-  'warmup-dislocate-anim.png',
-  'warmup-rotator-anim.png',
-  'warmup-chest-open-anim.png',
-  'warmup-hip-mobility-anim.png',
-  'warmup-glute-bridge-anim.png',
-  'warmup-cable-warmup-anim.png',
-  'warmup-core-plank-anim.png'
-];
+const warmupAnimFiles = warmupFiles;
 warmupAnimFiles.forEach(file => {
-  const filePath = pathMod.join(iconDir, file);
+  const filePath = pathMod.join(root, 'assets/sprites/verified', file);
   assert.ok(fsMod.existsSync(filePath), `Debe existir la animación generada en 3 fases ${file}`);
   const stat = fsMod.statSync(filePath);
   assert.ok(stat.size > 2000, `El archivo ${file} debe tener tamaño suficiente (>2KB)`);
@@ -2204,25 +2183,25 @@ console.log('Ejecutando Suite 51: Visualización Exclusiva de Calentamiento, Car
 
 // 51.1 Validar existencia de los 15 spritesheets animados de calentamiento
 const all15WarmupSprites = [
-  'warmup-scapular-anim.png',
-  'warmup-dislocate-anim.png',
-  'warmup-rotator-anim.png',
-  'warmup-chest-open-anim.png',
-  'warmup-hip-mobility-anim.png',
-  'warmup-glute-bridge-anim.png',
-  'warmup-cable-warmup-anim.png',
-  'warmup-core-plank-anim.png',
-  'warmup-arm-elbow-curl-anim.png',
-  'warmup-triceps-rope-warmup-anim.png',
-  'warmup-chest-press-warmup-anim.png',
-  'warmup-ankle-dorsi-anim.png',
-  'warmup-leg-press-warmup-anim.png',
-  'warmup-joint-circles-anim.png',
-  'warmup-ytw-scapular-anim.png'
+  "assets/sprites/verified/warmup-scapular.jpg",
+  "assets/sprites/verified/warmup-dislocate.jpg",
+  "assets/sprites/verified/warmup-rotator.jpg",
+  "assets/sprites/verified/warmup-chest-open.jpg",
+  "assets/sprites/verified/warmup-hip-mobility.jpg",
+  "assets/sprites/verified/warmup-glute-bridge.jpg",
+  "assets/sprites/verified/warmup-core-plank.jpg",
+  "assets/sprites/verified/warmup-arm-elbow-curl.jpg",
+  "assets/sprites/verified/warmup-ankle-dorsi.jpg",
+  "assets/sprites/verified/warmup-joint-circles.jpg",
+  "assets/sprites/verified/warmup-ytw-scapular.jpg",
+  "assets/sprites/verified/pulley-narrow-back.jpg",
+  "assets/sprites/verified/chest-press.jpg",
+  "assets/sprites/verified/tricep-pushdown.jpg",
+  "assets/sprites/verified/leg-press.jpg"
 ];
 
 all15WarmupSprites.forEach(file => {
-  const p = pathMod.join(iconDir, file);
+  const p = pathMod.join(root, file);
   assert.ok(fsMod.existsSync(p), `Debe existir el spritesheet animado del recorrido: ${file}`);
   assert.ok(fsMod.statSync(p).size > 2000, `El archivo ${file} debe tener tamaño suficiente`);
 });

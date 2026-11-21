@@ -673,6 +673,9 @@
             <button type="button" id="btn-restore-schedule" class="btn-ghost" title="Restaurar o reiniciar días">
               🗓️ Restaura Días
             </button>
+            <a href="prototype.html" id="link-open-prototype-studio" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="Abrir Estudio de Prototipado Interactivo con las 6 Pantallas en Vivo">
+              🎨 Estudio Prototipo (6 Pantallas)
+            </a>
           </div>
         </div>
       </details>
@@ -1503,6 +1506,15 @@
         <input type="hidden" id="edit-exercise-id">
 
         <div class="form-field">
+          <label for="exercise-library-filter">Buscar por ejercicio, músculo o equipo</label>
+          <input type="search" id="exercise-library-filter" placeholder="Ej. mancuernas, espalda, polea…" autocomplete="off">
+          <label for="exercise-library-choice">Elegir un ejercicio del catálogo</label>
+          <select id="exercise-library-choice"><option value="">Selecciona un ejercicio del catálogo</option></select>
+          <p id="exercise-library-count" class="muted"></p>
+          <div id="exercise-library-preview" class="exercise-library-preview" aria-live="polite"></div>
+        </div>
+
+        <div class="form-field">
           <label for="edit-exercise-name">Nombre del ejercicio *</label>
           <input type="text" id="edit-exercise-name" required placeholder="Ej. Espalda en polea agarre estrecho">
         </div>
@@ -1587,17 +1599,21 @@
             <option value="machine-dips">Tríceps: Fondos en Máquina Sentada</option>
             <option value="leg-press">Pierna: Prensa de Piernas 45°</option>
             <option value="quad-extension">Pierna: Extensión de Cuádriceps en Silla</option>
-            <option value="hamstring-curl">Pierna: Curl Femoral Tumbado / Sentado</option>
+            <option value="hamstring-curl">Pierna: Curl Femoral Tumbado</option>
+            <option value="seated-hamstring-curl">Pierna: Curl Femoral Sentado en Máquina</option>
             <option value="hack-squat">Pierna: Sentadilla Hack / Goblet / Libre</option>
             <option value="calf-raise">Pierna: Elevación de Talones (Gemelos / Sóleo)</option>
+            <option value="seated-calf-raise">Pierna: Elevación de Talones Sentado</option>
             <option value="hip-thrust">Glúteo: Hip Thrust (Empuje de Cadera con Barra / Multipower)</option>
             <option value="romanian-deadlift">Glúteo / Femoral: Peso Muerto Rumano con Barra</option>
+            <option value="dumbbell-romanian-deadlift">Glúteo / Femoral: Peso Muerto Rumano con Mancuernas</option>
             <option value="hip-adductor">Pierna: Aductores en Máquina Sentada</option>
             <option value="hip-abductor">Glúteo: Abducción de Cadera en Máquina (Glúteo Medio)</option>
             <option value="shoulder-press">Hombro: Press Militar de Hombros</option>
             <option value="lateral-raise">Hombro: Elevaciones Laterales</option>
             <option value="face-pull">Hombro: Face Pull en Polea Alta</option>
-            <option value="rear-delt-shrugs">Hombro / Trapecio: Vuelos Posteriores y Encogimientos</option>
+            <option value="rear-delt-shrugs">Hombro: Vuelos Posteriores en Máquina</option>
+            <option value="dumbbell-shrug">Trapecio: Encogimientos con Mancuernas</option>
             <option value="cable-crunch-abs">Core / Abdomen: Crunch Abdominal en Polea</option>
           </select>
         </div>
@@ -1642,7 +1658,7 @@
           <button type="button" class="btn-phase-step is-active" data-phase="animated">▶ Animado</button>
           <button type="button" class="btn-phase-step" data-phase="phase-1">1️⃣ Fase Inicial</button>
           <button type="button" class="btn-phase-step" data-phase="phase-2">2️⃣ Recorrido Medio</button>
-          <button type="button" class="btn-phase-step" data-phase="phase-3">3️⃣ Contracción Máx.</button>
+          <button type="button" class="btn-phase-step" data-phase="phase-3">3️⃣ Fase final</button>
           <button type="button" class="btn-phase-step" data-phase="full-strip">🖼️ 3 Fases Juntas</button>
         </div>
 
@@ -1991,7 +2007,7 @@
 
       <div class="warmup-preview-media">
         <div class="warmup-preview-frame">
-          <img id="warmup-preview-img" src="assets/icons/warmup-scapular.png" alt="Demostración visual del calentamiento" class="warmup-preview-large-img" width="140" height="140">
+          <img id="warmup-preview-img" src="assets/sprites/verified/warmup-scapular.jpg" alt="Demostración visual del calentamiento" class="warmup-preview-large-img" width="1536" height="512">
         </div>
         <div class="warmup-preview-badges-row">
           <span id="warmup-preview-duration" class="warmup-progress-pill">⏱️ 60s</span>

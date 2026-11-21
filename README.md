@@ -1,5 +1,7 @@
 # 🏋️‍♂️ Gym Rutinas Pro — Planificador Android (Lunes a Sábado + Excepción Domingo)
 
+El catálogo visual incluye **43 ejercicios con imágenes uniformes de tres fases** y 11 secuencias de calentamiento. Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md).
+
 Aplicación Android (Capacitor 7 + PWA Offline) diseñada para gestionar y registrar tu rutina semanal de gimnasio de **Lunes a Sábado**, con soporte para **reprogramar al día Domingo** aquellos días que por excepción no se pueda entrenar.
 
 ---

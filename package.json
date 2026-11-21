@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node tools/build_web_dist.cjs",
     "start": "node tools/serve.cjs",
-    "test": "node tools/test_app.cjs",
+    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs",
+    "test:media": "node tools/test_media.cjs",
     "test:android-prepare": "node tools/test_android_prepare.cjs",
     "android:prepare": "node tools/prepare_android.cjs",
     "android:doctor": "node tools/android_toolchain.cjs --check",

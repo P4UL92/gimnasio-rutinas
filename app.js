@@ -3422,134 +3422,7 @@
   let activeWarmupPreviewTarget = null;
 
   function getWarmupStepVisual(step, day) {
-    const text = `${step.label || ''} ${step.id || ''} ${day?.muscleGroup || ''}`.toLowerCase();
-
-    if (text.includes('escapular') || text.includes('rotacion') || text.includes('rotaciones') || text.includes('torácica')) {
-      return {
-        imgUrl: 'assets/icons/warmup-scapular.png',
-        animUrl: 'assets/icons/warmup-scapular-anim.png',
-        title: 'Rotaciones Escapulares y Movilidad Torácica',
-        instruction: 'Fase 1: Protracción neutra. Fase 2: Elevación y rotación escapular superior. Fase 3: Retracción máxima juntando escápulas para activar el plano escapular y lubricar la articulación.'
-      };
-    }
-    if (text.includes('dislocacion') || text.includes('bastón') || text.includes('banda') || text.includes('hombro')) {
-      return {
-        imgUrl: 'assets/icons/warmup-dislocate.png',
-        animUrl: 'assets/icons/warmup-dislocate-anim.png',
-        title: 'Dislocaciones de Hombro con Banda / Bastón',
-        instruction: 'Fase 1: Bastón al frente a la cadera. Fase 2: Elevación overhead sobre la cabeza. Fase 3: Paso completo hacia atrás sintiendo la apertura torácica y movilidad escapulohumeral sin forzar.'
-      };
-    }
-    if (text.includes('rotador') || text.includes('externa') || text.includes('manguito')) {
-      return {
-        imgUrl: 'assets/icons/warmup-rotator.png',
-        animUrl: 'assets/icons/warmup-rotator-anim.png',
-        title: 'Rotación Externa de Manguito Rotador',
-        instruction: 'Fase 1: Codo a 90° al abdomen. Fase 2: Rotación activa a 45°. Fase 3: Rotación externa completa a 90° con tensión controlada en infraespinoso y redondo menor.'
-      };
-    }
-    if (text.includes('apertura') || text.includes('pectoral') || text.includes('pecho')) {
-      return {
-        imgUrl: 'assets/icons/warmup-chest-open.png',
-        animUrl: 'assets/icons/warmup-chest-open-anim.png',
-        title: 'Aperturas Dinámicas y Movilidad Pectoral',
-        instruction: 'Fase 1: Manos juntas al frente del pecho. Fase 2: Apertura diagonal activa. Fase 3: Apertura en cruz completa hacia atrás con retracción escapular activa para oxigenar fibras esternales.'
-      };
-    }
-    if (text.includes('cadera') || text.includes('90/90') || text.includes('pélvico') || text.includes('flexores')) {
-      return {
-        imgUrl: 'assets/icons/warmup-hip-mobility.png',
-        animUrl: 'assets/icons/warmup-hip-mobility-anim.png',
-        title: 'Movilidad Dinámica de Cadera 90/90',
-        instruction: 'Fase 1: Sentado en suelo con caderas en 90°. Fase 2: Transición dinámica por el centro. Fase 3: Rotación completa hacia adentro y afuera lubricando la articulación femoroacetabular.'
-      };
-    }
-    if (text.includes('glúteo') || text.includes('puente') || text.includes('isométrico')) {
-      return {
-        imgUrl: 'assets/icons/warmup-glute-bridge.png',
-        animUrl: 'assets/icons/warmup-glute-bridge-anim.png',
-        title: 'Puente de Glúteo Isométrico y Activación',
-        instruction: 'Fase 1: Apoyo plano en suelo. Fase 2: Elevación pélvica media. Fase 3: Extensión pélvica máxima con bloqueo y contracción isométrica de glúteos de 1 a 2 segundos.'
-      };
-    }
-    if (text.includes('aproximación') || text.includes('polea') || text.includes('prensa') || text.includes('máquina')) {
-      return {
-        imgUrl: 'assets/icons/warmup-cable-warmup.png',
-        animUrl: 'assets/icons/warmup-cable-warmup-anim.png',
-        title: 'Serie de Aproximación al 40% (Sin fatiga)',
-        instruction: 'Fase 1: Agarre alto en estiramiento previo. Fase 2: Tracción descendente controlada. Fase 3: Pico de contracción al pecho al 40% de carga para fijar el patrón motor sin fatiga.'
-      };
-    }
-    if (text.includes('core') || text.includes('plancha') || text.includes('bird-dog') || text.includes('abdominal')) {
-      return {
-        imgUrl: 'assets/icons/warmup-core-plank.png',
-        animUrl: 'assets/icons/warmup-core-plank-anim.png',
-        title: 'Activación de Core y Estabilidad Lumbo-Pélvica',
-        instruction: 'Fase 1: Posición inicial en antebrazos. Fase 2: Despegue y alineación horizontal. Fase 3: Plancha isométrica rígida con respiración controlada y glúteos compactos para blindar la zona lumbar.'
-      };
-    }
-    if (text.includes('codo') || text.includes('muñeca') || text.includes('curl')) {
-      return {
-        imgUrl: 'assets/icons/warmup-arm-elbow-curl-anim.png',
-        animUrl: 'assets/icons/warmup-arm-elbow-curl-anim.png',
-        title: 'Activación de Codos y Muñecas (Curl Suave)',
-        instruction: 'Fase 1: Brazos extendidos neutros a los costados. Fase 2: Flexión a 90° con supinación activa de muñeca. Fase 3: Pico de flexión y lubricación de la articulación del codo sin fatiga.'
-      };
-    }
-    if (text.includes('cuerda') || text.includes('tríceps') || text.includes('triceps')) {
-      return {
-        imgUrl: 'assets/icons/warmup-triceps-rope-warmup-anim.png',
-        animUrl: 'assets/icons/warmup-triceps-rope-warmup-anim.png',
-        title: 'Extensión Suave en Cuerda para Tríceps',
-        instruction: 'Fase 1: Codos a 90° pegados al torso con agarre en cuerda. Fase 2: Descenso controlado abriendo extremos. Fase 3: Extensión completa hacia afuera oxigenando la inserción del tríceps.'
-      };
-    }
-    if (text.includes('máquina de pecho') || text.includes('maquina de pecho') || (text.includes('aproximación') && text.includes('pecho'))) {
-      return {
-        imgUrl: 'assets/icons/warmup-chest-press-warmup-anim.png',
-        animUrl: 'assets/icons/warmup-chest-press-warmup-anim.png',
-        title: 'Aproximación en Máquina de Pecho al 40%',
-        instruction: 'Fase 1: Agarre al nivel del esternón y retracción escapular. Fase 2: Empuje medio fluido en el plano escapular. Fase 3: Bloqueo controlado y activación del pectoral sin hiperextender codos.'
-      };
-    }
-    if (text.includes('tobillo') || text.includes('tibial') || text.includes('dorsiflexión') || text.includes('dorsiflexion')) {
-      return {
-        imgUrl: 'assets/icons/warmup-ankle-dorsi-anim.png',
-        animUrl: 'assets/icons/warmup-ankle-dorsi-anim.png',
-        title: 'Dorsiflexión de Tobillo contra Pared',
-        instruction: 'Fase 1: Pie a 10 cm de la pared con talón fijo. Fase 2: Rodilla avanzando hacia la pared superando la puntera. Fase 3: Toque controlado con la pared y elongación activa del tendón de Aquiles.'
-      };
-    }
-    if ((text.includes('prensa') || text.includes('pierna')) && text.includes('aproximación')) {
-      return {
-        imgUrl: 'assets/icons/warmup-leg-press-warmup-anim.png',
-        animUrl: 'assets/icons/warmup-leg-press-warmup-anim.png',
-        title: 'Aproximación en Prensa / Máquina al 40%',
-        instruction: 'Fase 1: Rodillas a 90° y pies centrados en plataforma. Fase 2: Empuje controlado por los talones. Fase 3: Extensión al 95% activando cuádriceps sin bloqueo articular brusco.'
-      };
-    }
-    if (text.includes('círculo') || text.includes('circulo') || text.includes('cuello')) {
-      return {
-        imgUrl: 'assets/icons/warmup-joint-circles-anim.png',
-        animUrl: 'assets/icons/warmup-joint-circles-anim.png',
-        title: 'Círculos Articulares de Cuello, Hombros y Cadera',
-        instruction: 'Fase 1: Postura neutra y cuello relajado. Fase 2: Rotaciones amplias y circulares de hombros hacia atrás. Fase 3: Movilidad circular lumbo-pélvica completa para lubricar cápsulas articulares.'
-      };
-    }
-    if (text.includes('y-t-w') || text.includes('ytw') || text.includes('deltoides posterior')) {
-      return {
-        imgUrl: 'assets/icons/warmup-ytw-scapular-anim.png',
-        animUrl: 'assets/icons/warmup-ytw-scapular-anim.png',
-        title: 'Y-T-W Escapular para Deltoides Posterior',
-        instruction: 'Fase 1: Elevación en "Y" sobre cabeza con pulgares arriba. Fase 2: Apertura en "T" retrayendo deltoides posterior. Fase 3: Tirón en "W" hacia costados juntando escápulas intensamente.'
-      };
-    }
-    return {
-      imgUrl: 'assets/icons/warmup-scapular.png',
-      animUrl: 'assets/icons/warmup-scapular-anim.png',
-      title: step.label,
-      instruction: 'Fase 1: Posición inicial. Fase 2: Recorrido biomecánico fluido. Fase 3: Máxima activación y lubricación articular.'
-    };
+    return GYM_VISUALS.getWarmupStepVisual(step, day);
   }
 
   function openWarmupPreviewDialog(step, visual, dayId = state.selectedDay) {
@@ -3572,6 +3445,17 @@
     if (imgEl) {
       imgEl.src = visual.imgUrl;
       imgEl.alt = visual.title;
+      imgEl.hidden = true;
+      const previewFrame = imgEl.parentElement;
+      previewFrame.setAttribute('role', 'img');
+      previewFrame.setAttribute('aria-label', visual.title);
+      let animation = previewFrame.querySelector('.warmup-sprite-frame');
+      if (!animation) {
+        animation = document.createElement('div');
+        animation.className = 'warmup-sprite-frame';
+        previewFrame.appendChild(animation);
+      }
+      animation.style.cssText = `background-image:url('${visual.animUrl || visual.imgUrl}');${visual.frameStyle || ''}`;
     }
     if (durEl) durEl.textContent = `⏱️ ${step.duration}`;
     if (statusEl) {
@@ -4212,7 +4096,7 @@
           const catInfo = categoryLabels[alt.category] || { badge: '⚡ Alternativa', cls: 'cat-generic' };
           const spriteInfo = (GYM_VISUALS && typeof GYM_VISUALS.getExerciseSpriteInfo === 'function')
             ? GYM_VISUALS.getExerciseSpriteInfo(alt)
-            : { spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_closegrip.jpg', cssModifier: 'sprite-pulley-narrow sprite-row-top', row: 'top' };
+            : { spriteUrl: '', cssModifier: 'sprite-unavailable', row: 'single' };
           const rowClass = spriteInfo.row === 'bottom' ? 'sprite-row-bottom' : 'sprite-row-top';
 
           const card = document.createElement('div');
@@ -4223,7 +4107,7 @@
               <span class="swap-equip">${alt.equipment}</span>
             </div>
             <div class="swap-card-preview-box ${spriteInfo.cssModifier || ''} ${rowClass}" title="${alt.name}">
-              <div class="swap-card-preview-frame" style="background-image: url('${spriteInfo.spriteUrl}?v=calibrated');"></div>
+              <div class="swap-card-preview-frame" style="background-image: ${spriteInfo.spriteUrl ? `url('${spriteInfo.spriteUrl}')` : 'none'};"></div>
             </div>
             <h4 class="swap-name">${alt.name}</h4>
             <p class="swap-reason">${alt.reason}</p>
@@ -6043,7 +5927,7 @@
 
         <div class="exercise-visual-layout warmup-visual-layout">
           <div class="warmup-animated-frame warmup-sprite-box exercise-sprite-box" title="Recorrido de calentamiento en 3 fases: Inicio → Recorrido → Activación">
-            <div class="warmup-sprite-frame" style="background-image: url('${visual.animUrl || visual.imgUrl}');"></div>
+            <div class="warmup-sprite-frame" style="background-image: url('${visual.animUrl || visual.imgUrl}');${visual.frameStyle || ''}"></div>
             <div class="sprite-overlay-bottom">
               <div class="sprite-phase-pills" aria-hidden="true">
                 <span class="phase-pill-dot dot-1"></span>
@@ -6237,7 +6121,7 @@
       const animType = GYM_VISUALS.detectExerciseAnimationType(ex);
       spriteStage.innerHTML = `
         <div class="focus-sprite-box ${spriteInfo.cssModifier || ''} ${rowClass}" data-anim-type="${animType}">
-          <div class="focus-sprite-frame" style="background-image: url('${spriteInfo.spriteUrl}?v=calibrated');"></div>
+          <div class="focus-sprite-frame" style="background-image: ${spriteInfo.spriteUrl ? `url('${spriteInfo.spriteUrl}')` : 'none'};"></div>
         </div>
       `;
     }
@@ -6976,7 +6860,7 @@
       'animated': 'Secuencia Animada (Fases 1 → 2 → 3)',
       'phase-1': 'Fase 1: Posición Inicial y Estiramiento',
       'phase-2': 'Fase 2: Recorrido Concéntrico Medio',
-      'phase-3': 'Fase 3: Contracción Isométrica Máxima',
+      'phase-3': 'Fase 3: Posición final del recorrido',
       'full-strip': 'Vista Completa: Las 3 Fases Biomecánicas'
     };
     if (phaseBadge) {
@@ -7020,9 +6904,11 @@
     if (eyebrowEl) eyebrowEl.textContent = `${info.label} · ${exercise.muscle || 'Técnica en 3 Fases'}`;
     if (stageEl) {
       stageEl.classList.toggle('row-bottom', info.row === 'bottom');
+      stageEl.classList.toggle('sprite-single-row', info.row === 'single');
+      stageEl.classList.toggle('sprite-unavailable', !info.spriteUrl);
     }
     if (frameEl) {
-      frameEl.style.backgroundImage = `url('${info.spriteUrl}')`;
+      frameEl.style.backgroundImage = info.spriteUrl ? `url('${info.spriteUrl}')` : 'none';
     }
     if (loadBadgeEl) {
       loadBadgeEl.textContent = `Carga: ${loadText}`;
@@ -7065,6 +6951,38 @@
     }
   }
 
+  function renderExerciseLibraryOptions(query = '') {
+    const select = document.getElementById('exercise-library-choice');
+    if (!select) return;
+    const normalized = String(query).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const entries = (GYM_VISUALS.EXERCISE_LIBRARY || []).filter(entry =>
+      `${entry.name} ${entry.muscle} ${entry.equipment}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(normalized)
+    );
+    const previous = select.value;
+    select.replaceChildren(new Option('Selecciona un ejercicio del catálogo', ''));
+    entries.forEach(entry => select.add(new Option(entry.name, entry.spriteType)));
+    if (entries.some(entry => entry.spriteType === previous)) select.value = previous;
+    const count = document.getElementById('exercise-library-count');
+    if (count) count.textContent = `${entries.length} de ${(GYM_VISUALS.EXERCISE_LIBRARY || []).length} ejercicios disponibles`;
+    if (!select.value) document.getElementById('exercise-library-preview')?.replaceChildren();
+  }
+
+  function applyExerciseLibrarySelection() {
+    const key = document.getElementById('exercise-library-choice')?.value;
+    const entry = (GYM_VISUALS.EXERCISE_LIBRARY || []).find(item => item.spriteType === key);
+    if (!entry) {
+      document.getElementById('exercise-library-preview')?.replaceChildren();
+      return;
+    }
+    document.getElementById('edit-exercise-name').value = entry.name;
+    document.getElementById('edit-exercise-muscle').value = entry.muscle;
+    document.getElementById('edit-exercise-equipment').value = entry.equipment;
+    document.getElementById('edit-load-type').value = entry.loadType;
+    document.getElementById('edit-sprite-type').value = entry.spriteType;
+    const preview = document.getElementById('exercise-library-preview');
+    if (preview) preview.innerHTML = GYM_VISUALS.renderExerciseSprite(entry);
+  }
+
   function openExerciseDialog(exerciseToEdit = null) {
     const dialog = document.getElementById('exercise-dialog');
     const titleEl = document.getElementById('exercise-dialog-title');
@@ -7082,6 +7000,15 @@
     const spriteTypeSelect = document.getElementById('edit-sprite-type');
     const noteInput = document.getElementById('edit-note');
     const btnDelete = document.getElementById('btn-delete-exercise');
+    const libraryFilter = document.getElementById('exercise-library-filter');
+    if (libraryFilter) libraryFilter.value = '';
+    const libraryChoice = document.getElementById('exercise-library-choice');
+    if (libraryChoice) libraryChoice.value = '';
+    renderExerciseLibraryOptions();
+    if (spriteTypeSelect) {
+      spriteTypeSelect.replaceChildren(new Option('Detección automática según el ejercicio', 'auto'));
+      (GYM_VISUALS.EXERCISE_LIBRARY || []).forEach(entry => spriteTypeSelect.add(new Option(entry.name, entry.spriteType)));
+    }
 
     if (exerciseToEdit) {
       titleEl.textContent = 'Editar Ejercicio y Carga';
@@ -7435,6 +7362,23 @@
     }
 
     const btnAddEx = document.getElementById('btn-add-exercise');
+    document.getElementById('exercise-library-filter')?.addEventListener('input', event => renderExerciseLibraryOptions(event.target.value));
+    document.getElementById('exercise-library-filter')?.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+    document.getElementById('exercise-library-choice')?.addEventListener('change', applyExerciseLibrarySelection);
+    const libraryPreview = document.getElementById('exercise-library-preview');
+    const openLibraryPreview = () => {
+      const key = document.getElementById('exercise-library-choice')?.value;
+      const entry = (GYM_VISUALS.EXERCISE_LIBRARY || []).find(item => item.spriteType === key);
+      if (entry) openSpriteViewerDialog({ ...entry,
+        loadValue: Number(document.getElementById('edit-load-value').value),
+        sets: Number(document.getElementById('edit-sets').value),
+        reps: Number(document.getElementById('edit-reps').value)
+      });
+    };
+    libraryPreview?.addEventListener('click', openLibraryPreview);
+    libraryPreview?.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLibraryPreview(); }
+    });
     if (btnAddEx) {
       btnAddEx.addEventListener('click', () => openExerciseDialog(null));
     }

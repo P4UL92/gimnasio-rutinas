@@ -7,201 +7,143 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  // Catálogo completo de 24 patrones biomecánicos en 14 hojas de sprites rasterizados (3 fases por ejercicio)
-  const EXERCISE_SPRITE_CATALOG = {
-    'pulley-narrow-back': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_closegrip.jpg',
-      row: 'top',
-      label: 'POLEA ESTRECHA',
-      title: 'Jalón en Polea Agarre Estrecho',
-      cssModifier: 'sprite-pulley-narrow sprite-row-top'
-    },
-    'machine-wide-back': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_fullbody.jpg',
-      row: 'top',
-      label: 'AGARRE AMPLIO',
-      title: 'Espalda Agarre Amplio en Máquina / Polea',
-      cssModifier: 'sprite-machine-wide sprite-row-top'
-    },
-    'seated-cable-row': {
-      spriteUrl: 'assets/sprites/sprite_back_row_pullover.jpg',
-      row: 'top',
-      label: 'REMO SENTADO',
-      title: 'Remo Horizontal Sentado en Polea Baja',
-      cssModifier: 'sprite-seated-row sprite-row-top'
-    },
-    'cable-pullover': {
-      spriteUrl: 'assets/sprites/sprite_back_row_pullover.jpg',
-      row: 'bottom',
-      label: 'PULL-OVER POLEA',
-      title: 'Pull-Over en Polea Alta con Cuerda',
-      cssModifier: 'sprite-cable-pullover sprite-row-bottom'
-    },
-    'cable-bicep-curl': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_closegrip.jpg',
-      row: 'bottom',
-      label: 'CURL BÍCEPS',
-      title: 'Curl / Press de Bíceps en Polea Baja',
-      cssModifier: 'sprite-cable-bicep sprite-row-bottom'
-    },
-    'hammer-curl': {
-      spriteUrl: 'assets/sprites/sprite_bicep_hammer_incline_chest.jpg',
-      row: 'top',
-      label: 'CURL MARTILLO',
-      title: 'Curl Martillo con Mancuernas o Cuerda',
-      cssModifier: 'sprite-hammer-curl sprite-row-top'
-    },
-    'chest-press': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_chest_triceps.jpg',
-      row: 'top',
-      label: 'PRESS PECHO',
-      title: 'Press de Pecho Sentado / Convergente',
-      cssModifier: 'sprite-chest-press sprite-row-top'
-    },
-    'incline-chest-press': {
-      spriteUrl: 'assets/sprites/sprite_bicep_hammer_incline_chest.jpg',
-      row: 'bottom',
-      label: 'PRESS INCLINADO',
-      title: 'Press Inclinado de Pecho (Superior)',
-      cssModifier: 'sprite-incline-chest sprite-row-bottom'
-    },
-    'pec-deck-fly': {
-      spriteUrl: 'assets/sprites/sprite_chest_pecdeck_cable_crossover.jpg',
-      row: 'top',
-      label: 'PEC DECK',
-      title: 'Aperturas en Contractora (Pec Deck)',
-      cssModifier: 'sprite-pec-deck sprite-row-top'
-    },
-    'cable-crossover': {
-      spriteUrl: 'assets/sprites/sprite_chest_pecdeck_cable_crossover.jpg',
-      row: 'bottom',
-      label: 'CRUCES POLEA',
-      title: 'Cruces de Pecho en Polea Alta',
-      cssModifier: 'sprite-cable-crossover sprite-row-bottom'
-    },
-    'tricep-pushdown': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_chest_triceps.jpg',
-      row: 'bottom',
-      label: 'TRÍCEPS POLEA',
-      title: 'Extensión de Tríceps en Polea Alta (Pushdown)',
-      cssModifier: 'sprite-tricep-pushdown sprite-row-bottom'
-    },
-    'tricep-overhead': {
-      spriteUrl: 'assets/sprites/sprite_triceps_overhead_dips.jpg',
-      row: 'top',
-      label: 'TRÍCEPS TRAS NUCA',
-      title: 'Extensión de Tríceps Sobre la Cabeza',
-      cssModifier: 'sprite-tricep-overhead sprite-row-top'
-    },
-    'machine-dips': {
-      spriteUrl: 'assets/sprites/sprite_triceps_overhead_dips.jpg',
-      row: 'bottom',
-      label: 'FONDOS MÁQUINA',
-      title: 'Fondos de Tríceps en Máquina Sentada',
-      cssModifier: 'sprite-machine-dips sprite-row-bottom'
-    },
-    'leg-press': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_legs_shoulders.jpg',
-      row: 'top',
-      label: 'PRENSA PIERNAS',
-      title: 'Prensa de Piernas Inclinada 45°',
-      cssModifier: 'sprite-leg-press sprite-row-top'
-    },
-    'quad-extension': {
-      spriteUrl: 'assets/sprites/sprite_legs_quad_ext_hamstring_curl.jpg',
-      row: 'top',
-      label: 'EXT. CUÁDRICEPS',
-      title: 'Extensión de Cuádriceps en Máquina',
-      cssModifier: 'sprite-quad-ext sprite-row-top'
-    },
-    'hamstring-curl': {
-      spriteUrl: 'assets/sprites/sprite_legs_quad_ext_hamstring_curl.jpg',
-      row: 'bottom',
-      label: 'CURL FEMORAL',
-      title: 'Curl Femoral Tumbado o Sentado',
-      cssModifier: 'sprite-hamstring-curl sprite-row-bottom'
-    },
-    'hack-squat': {
-      spriteUrl: 'assets/sprites/sprite_legs_hack_squat_calves.jpg',
-      row: 'top',
-      label: 'SENTADILLA HACK',
-      title: 'Sentadilla Hack / Goblet / Libre',
-      cssModifier: 'sprite-hack-squat sprite-row-top'
-    },
-    'calf-raise': {
-      spriteUrl: 'assets/sprites/sprite_legs_hack_squat_calves.jpg',
-      row: 'bottom',
-      label: 'GEMELOS / SÓLEO',
-      title: 'Elevación de Talones (Gemelos y Sóleo)',
-      cssModifier: 'sprite-calf-raise sprite-row-bottom'
-    },
-    'hip-thrust': {
-      spriteUrl: 'assets/sprites/sprite_glutes_hipthrust_rdl.jpg',
-      row: 'top',
-      label: 'HIP THRUST',
-      title: 'Hip Thrust (Empuje de Cadera con Barra / Multipower)',
-      cssModifier: 'sprite-hip-thrust sprite-row-top'
-    },
-    'romanian-deadlift': {
-      spriteUrl: 'assets/sprites/sprite_glutes_hipthrust_rdl.jpg',
-      row: 'bottom',
-      label: 'PESO MUERTO',
-      title: 'Peso Muerto Rumano (Femoral y Glúteo con Barra)',
-      cssModifier: 'sprite-rdl sprite-row-bottom'
-    },
-    'hip-adductor': {
-      spriteUrl: 'assets/sprites/sprite_legs_adductor_abductor.jpg',
-      row: 'bottom',
-      label: 'ADUCTORES',
-      title: 'Aductores de Cadera en Máquina Sentada',
-      cssModifier: 'sprite-hip-adductor sprite-row-bottom'
-    },
-    'hip-abductor': {
-      spriteUrl: 'assets/sprites/sprite_legs_adductor_abductor.jpg',
-      row: 'top',
-      label: 'ABDUCCIÓN CADERA',
-      title: 'Abducción de Cadera en Máquina (Glúteo Medio)',
-      cssModifier: 'sprite-hip-abductor sprite-row-top'
-    },
-    'shoulder-press': {
-      spriteUrl: 'assets/sprites/gym_exercise_sprite_sheet_legs_shoulders.jpg',
-      row: 'bottom',
-      label: 'PRESS HOMBRO',
-      title: 'Press Militar de Hombros',
-      cssModifier: 'sprite-shoulder-press sprite-row-bottom'
-    },
-    'lateral-raise': {
-      spriteUrl: 'assets/sprites/sprite_shoulders_lateral_facepull.jpg',
-      row: 'top',
-      label: 'ELEV. LATERAL',
-      title: 'Elevaciones Laterales con Mancuernas',
-      cssModifier: 'sprite-lateral-raise sprite-row-top'
-    },
-    'face-pull': {
-      spriteUrl: 'assets/sprites/sprite_shoulders_lateral_facepull.jpg',
-      row: 'bottom',
-      label: 'FACE PULL',
-      title: 'Face Pull en Polea Alta con Cuerda',
-      cssModifier: 'sprite-face-pull sprite-row-bottom'
-    },
-    'rear-delt-shrugs': {
-      spriteUrl: 'assets/sprites/sprite_shoulders_reardelt_shrugs_abs.jpg',
-      row: 'top',
-      label: 'PÁJAROS / REAR DELT',
-      title: 'Vuelos Posteriores en Máquina (Rear Delt)',
-      cssModifier: 'sprite-rear-delt sprite-row-top'
-    },
-    'cable-crunch-abs': {
-      spriteUrl: 'assets/sprites/sprite_shoulders_reardelt_shrugs_abs.jpg',
-      row: 'bottom',
-      label: 'CRUNCH POLEA',
-      title: 'Crunch Abdominal en Polea Alta con Cuerda',
-      cssModifier: 'sprite-cable-crunch sprite-row-bottom'
+  // Catálogo único de ejercicios con equipo y secuencias rasterizadas uniformes.
+  const EXERCISE_LIBRARY = [
+    {"spriteType":"pulley-narrow-back","name":"Jalón en polea con agarre estrecho","muscle":"Espalda y dorsal ancho","equipment":"Polea alta con triángulo","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"machine-wide-back","name":"Remo con agarre amplio en máquina","muscle":"Espalda y dorsal ancho","equipment":"Máquina de remo con apoyo pectoral","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"seated-cable-row","name":"Remo sentado en polea baja","muscle":"Espalda y dorsal ancho","equipment":"Polea baja con triángulo y banco","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-pullover","name":"Pull-over en polea alta con cuerda","muscle":"Dorsal ancho","equipment":"Polea alta con cuerda","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-bicep-curl","name":"Curl de bíceps en polea baja con barra","muscle":"Bíceps braquial","equipment":"Polea baja con barra recta","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hammer-curl","name":"Curl martillo con mancuernas","muscle":"Bíceps y braquial","equipment":"Mancuernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"chest-press","name":"Press de pecho sentado en máquina","muscle":"Pectoral y tríceps","equipment":"Máquina de press pectoral","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"incline-chest-press","name":"Press inclinado con mancuernas","muscle":"Pectoral superior y tríceps","equipment":"Mancuernas y banco inclinado a 30°","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"pec-deck-fly","name":"Aperturas en máquina Pec Deck","muscle":"Pectoral","equipment":"Máquina Pec Deck","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-crossover","name":"Cruces de pecho en polea alta","muscle":"Pectoral","equipment":"Doble polea alta con manerales","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"tricep-pushdown","name":"Extensión de tríceps en polea con cuerda","muscle":"Tríceps","equipment":"Polea alta con cuerda","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"tricep-overhead","name":"Extensión de tríceps sobre la cabeza en polea","muscle":"Tríceps","equipment":"Polea baja con cuerda","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"machine-dips","name":"Fondos de tríceps en máquina sentada","muscle":"Tríceps","equipment":"Máquina de fondos sentada","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"leg-press","name":"Prensa de piernas inclinada a 45°","muscle":"Cuádriceps y glúteos","equipment":"Máquina de prensa 45°","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"quad-extension","name":"Extensión de cuádriceps en máquina","muscle":"Cuádriceps","equipment":"Máquina de extensión de piernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hamstring-curl","name":"Curl femoral tumbado en máquina","muscle":"Isquiotibiales","equipment":"Máquina de curl femoral tumbado","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hack-squat","name":"Sentadilla Hack en máquina","muscle":"Cuádriceps y glúteos","equipment":"Máquina Hack","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"calf-raise","name":"Elevación de talones de pie en máquina","muscle":"Gemelos","equipment":"Máquina de gemelos de pie","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hip-thrust","name":"Hip thrust en multipower","muscle":"Glúteos e isquiotibiales","equipment":"Multipower Smith y banco","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"romanian-deadlift","name":"Peso muerto rumano con barra","muscle":"Isquiotibiales y glúteos","equipment":"Barra","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hip-adductor","name":"Aductores en máquina sentada","muscle":"Aductores","equipment":"Máquina aductora","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"hip-abductor","name":"Abducción de cadera en máquina","muscle":"Glúteo medio","equipment":"Máquina abductora","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"shoulder-press","name":"Press de hombros en máquina","muscle":"Deltoides y tríceps","equipment":"Máquina de hombros","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"lateral-raise","name":"Elevaciones laterales con mancuernas","muscle":"Deltoides lateral","equipment":"Mancuernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"face-pull","name":"Face pull en polea con cuerda","muscle":"Deltoides posterior y espalda alta","equipment":"Polea alta con cuerda","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"rear-delt-shrugs","name":"Vuelos posteriores en máquina","muscle":"Deltoides posterior","equipment":"Máquina Pec Deck inversa","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-crunch-abs","name":"Crunch abdominal en polea alta","muscle":"Abdominales","equipment":"Polea alta con cuerda","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-shrug","name":"Encogimientos con mancuernas","muscle":"Trapecio","equipment":"Mancuernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"seated-hamstring-curl","name":"Curl femoral sentado en máquina","muscle":"Isquiotibiales","equipment":"Máquina de curl femoral sentado","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"seated-calf-raise","name":"Elevación de talones sentado en máquina","muscle":"Sóleo","equipment":"Máquina de gemelos sentado","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-romanian-deadlift","name":"Peso muerto rumano con mancuernas","muscle":"Isquiotibiales y glúteos","equipment":"Mancuernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"wide-cable-pulldown","name":"Jalón al pecho con agarre amplio","muscle":"Espalda y dorsal ancho","equipment":"Polea alta con barra larga","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-row","name":"Remo con mancuerna a una mano","muscle":"Espalda y dorsal ancho","equipment":"Mancuerna y banco","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-pullover","name":"Pull-over con mancuerna en banco","muscle":"Espalda y pectoral","equipment":"Mancuerna y banco plano","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"preacher-machine-curl","name":"Curl de bíceps en máquina Scott","muscle":"Bíceps braquial","equipment":"Máquina predicador Scott","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-bench-press","name":"Press de pecho con mancuernas en banco plano","muscle":"Pectoral y tríceps","equipment":"Mancuernas y banco plano","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"goblet-squat","name":"Sentadilla goblet con mancuerna","muscle":"Cuádriceps y glúteos","equipment":"Mancuerna","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-lunge","name":"Zancadas estáticas con mancuernas","muscle":"Cuádriceps y glúteos","equipment":"Mancuernas","loadType":"kg","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-lateral-raise","name":"Elevación lateral en polea baja","muscle":"Deltoides lateral","equipment":"Polea baja con maneral","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-pull-through","name":"Pull-through en polea baja con cuerda","muscle":"Glúteos e isquiotibiales","equipment":"Polea baja con cuerda","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-hip-adduction","name":"Aducción de cadera en polea baja","muscle":"Aductores","equipment":"Polea baja con tobillera","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"cable-hip-abduction","name":"Abducción de cadera en polea baja","muscle":"Glúteo medio","equipment":"Polea baja con tobillera","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
+    {"spriteType":"dumbbell-shoulder-press","name":"Press de hombros con mancuernas sentado","muscle":"Deltoides y tríceps","equipment":"Mancuernas y banco con respaldo","loadType":"kg","sets":4,"reps":12,"restSeconds":75}
+  ];
+  const EXERCISE_SPRITE_CATALOG = Object.fromEntries(EXERCISE_LIBRARY.map(entry => [entry.spriteType, {
+    spriteUrl: `assets/sprites/verified/${entry.spriteType}.jpg`,
+    row: "single", cssModifier: "sprite-single-row", frames: 3,
+    label: entry.name, title: entry.name
+  }]));
+
+  const WARMUP_SPRITE_CATALOG = {};
+  const warmupDefinitions = [
+    ['scapular', 'Deslizamientos escapulares en pared', 'Apoya los antebrazos en la pared. Desliza desde la posición W hacia arriba hasta una Y cómoda, manteniendo el tronco estable.'],
+    ['dislocate', 'Movilidad de hombros con bastón', 'Con agarre amplio, lleva el bastón desde delante de los muslos hasta encima de la cabeza y detrás del cuerpo, solo dentro de un recorrido cómodo.'],
+    ['rotator', 'Rotación externa con banda', 'Mantén el codo junto al costado y flexionado a 90°. Gira el antebrazo hacia fuera contra una banda ligera sin mover el tronco.'],
+    ['chest-open', 'Apertura dinámica de pectorales', 'Desde los brazos al frente, abre progresivamente hasta una T a la altura de los hombros. Regresa de forma controlada.'],
+    ['hip-mobility', 'Transiciones de cadera 90/90', 'Sentado con las manos apoyadas detrás, lleva ambas rodillas de un lado al otro pasando por el centro. Mantén los pies apoyados.'],
+    ['glute-bridge', 'Puente de glúteos en suelo', 'Con pies y hombros apoyados, eleva la pelvis hasta alinear hombros, cadera y rodillas. Baja con control sin arquear la espalda.'],
+    ['core-plank', 'Plancha sobre antebrazos', 'Apoya los antebrazos bajo los hombros. Extiende las piernas y mantén el cuerpo alineado, respirando con normalidad.'],
+    ['arm-elbow-curl', 'Flexión suave de codos', 'Con los codos junto al cuerpo, flexiona los antebrazos desde abajo hasta acercar las manos a los hombros. Usa un movimiento suave y sin carga.'],
+    ['ankle-dorsi', 'Dorsiflexión de tobillo contra pared', 'En posición de media rodilla, acerca la rodilla delantera a la pared sin levantar el talón. Ajusta la distancia a tu movilidad.'],
+    ['joint-circles', 'Círculos suaves de hombros', 'Con brazos relajados, eleva los hombros, llévalos hacia atrás y bájalos de forma controlada, manteniendo el cuello neutro.'],
+    ['ytw-scapular', 'Y-T-W escapular sin peso', 'Eleva los brazos en Y, abre en T y flexiona los codos en W. Mantén el tronco estable y controla cada posición.']
+  ];
+  for (const [key, title, instruction] of warmupDefinitions) {
+    WARMUP_SPRITE_CATALOG[key] = {
+      type: key, title, instruction, row: 'single', frames: 3,
+      imgUrl: `assets/sprites/verified/warmup-${key}.jpg`,
+      animUrl: `assets/sprites/verified/warmup-${key}.jpg`,
+      frameStyle: 'background-size:300% 100%;animation-name:playWarmupSprite;'
+    };
+  }
+
+  function getWarmupStepVisual(step, day) {
+    // El grupo muscular del día NO forma parte de la búsqueda: ocultaba los pasos específicos.
+    const text = String(step?.label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    let type = step?.visualType;
+    let exerciseType;
+    if (text.includes('aproximacion')) {
+      if (text.includes('pecho')) exerciseType = 'chest-press';
+      else if (text.includes('prensa')) exerciseType = 'leg-press';
+      else if (text.includes('polea alta')) exerciseType = 'pulley-narrow-back';
+      else exerciseType = detectExerciseAnimationType(day?.exercises?.[0]);
+    } else if (!type) {
+      if (/y-t-w|ytw/.test(text)) type = 'ytw-scapular';
+      else if (/rotacion externa|manguito|rotador/.test(text)) type = 'rotator';
+      else if (/apertura|pectoral/.test(text)) type = 'chest-open';
+      else if (/triceps|cuerda/.test(text)) exerciseType = 'tricep-pushdown';
+      else if (/tobillo|dorsiflex|tibial/.test(text)) type = 'ankle-dorsi';
+      else if (/puente|gluteo/.test(text)) type = 'glute-bridge';
+      else if (/90\/90|cadera|pelvico/.test(text) && !text.includes('circulo')) type = 'hip-mobility';
+      else if (/plancha|core|bird-dog/.test(text)) type = 'core-plank';
+      else if (/codo|muneca|curl/.test(text)) type = 'arm-elbow-curl';
+      else if (/circulo/.test(text)) type = 'joint-circles';
+      else if (/baston|banda|dislocacion/.test(text)) type = 'dislocate';
+      else if (/escapular|toracica/.test(text)) type = 'scapular';
     }
-  };
+    if (exerciseType && EXERCISE_SPRITE_CATALOG[exerciseType]) {
+      const info = EXERCISE_SPRITE_CATALOG[exerciseType];
+      const single = info.row === 'single';
+      return {
+        type: exerciseType, title: step.label, instruction: text.includes('aproximacion')
+          ? `Ensaya ${info.title} con carga ligera y sin fatiga. Mantén el mismo equipo y recorrido que en las series de trabajo.`
+          : 'Con los codos junto al torso, extiende suavemente los antebrazos hacia abajo usando la cuerda de la polea alta.',
+        imgUrl: info.spriteUrl, animUrl: info.spriteUrl, row: info.row, frames: 3,
+        frameStyle: `background-size:300% ${single ? 100 : 200}%;animation-name:${info.row === 'bottom' ? 'playSpriteBottom' : 'playWarmupSprite'};`
+      };
+    }
+    return WARMUP_SPRITE_CATALOG[type] || { type: 'unavailable', title: step?.label || 'Calentamiento',
+      instruction: 'Sigue las indicaciones de este paso.', imgUrl: '', animUrl: '', row: 'single', frameStyle: '' };
+  }
 
   // Clasifica cada ejercicio (preconfigurado o personalizado) en su patrón biomecánico exacto
   function detectExerciseAnimationType(exercise) {
+    const normalizedName = String(exercise?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const exact = EXERCISE_LIBRARY.find(entry => entry.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === normalizedName);
+    if (exact) return exact.spriteType;
+    if (/pull[- ]?through/.test(normalizedName)) return 'cable-pull-through';
+    if (/remo/.test(normalizedName) && /mancuerna/.test(normalizedName) && !/apoyo pectoral/.test(normalizedName)) return 'dumbbell-row';
+    if (/remo/.test(normalizedName) && /maquina|hammer/.test(normalizedName)) return 'machine-wide-back';
+    if (/pull[- ]?over/.test(normalizedName) && /mancuerna/.test(normalizedName)) return 'dumbbell-pullover';
+    if (/curl/.test(normalizedName) && /scott|predicador/.test(normalizedName)) return 'preacher-machine-curl';
+    if (/jalon/.test(normalizedName) && /polea/.test(normalizedName)) return /estrecho|triangulo/.test(normalizedName) ? 'pulley-narrow-back' : 'wide-cable-pulldown';
+    if (/press/.test(normalizedName) && /mancuerna/.test(normalizedName) && /plano/.test(normalizedName)) return 'dumbbell-bench-press';
+    if (/goblet/.test(normalizedName) && !/hack/.test(normalizedName)) return 'goblet-squat';
+    if (/zancada/.test(normalizedName) && !/cruzada|bulgara/.test(normalizedName)) return 'dumbbell-lunge';
+    if (/lateral/.test(normalizedName) && /polea/.test(normalizedName) && !/mancuerna/.test(normalizedName)) return 'cable-lateral-raise';
+    if (/aduccion|aductores/.test(normalizedName) && /polea/.test(normalizedName)) return 'cable-hip-adduction';
+    if (/abduccion/.test(normalizedName) && /polea/.test(normalizedName)) return 'cable-hip-abduction';
+    if (/press/.test(normalizedName) && /hombro|militar/.test(normalizedName) && /mancuerna/.test(normalizedName)) return 'dumbbell-shoulder-press';
+    const preciseName = String(exercise?.name || '').toLowerCase();
+    if (/encogimiento|shrug/.test(preciseName)) return 'dumbbell-shrug';
+    if (/curl.*femoral.*sentado/.test(preciseName) && !preciseName.includes('tumbado')) return 'seated-hamstring-curl';
+    if (/talones.*sentado/.test(preciseName)) return 'seated-calf-raise';
+    if (/peso muerto.*mancuerna/.test(preciseName)) return 'dumbbell-romanian-deadlift';
     if (exercise && exercise.spriteType && exercise.spriteType !== 'auto') {
       const normalizedKey = String(exercise.spriteType).replace(/_/g, '-');
       if (EXERCISE_SPRITE_CATALOG[normalizedKey]) {
@@ -216,6 +158,7 @@
     const name = ((exercise && exercise.name) || '').toLowerCase();
     const muscle = ((exercise && exercise.muscle) || '').toLowerCase();
     const text = `${id} ${name} ${muscle}`;
+    if (id.includes('trapecio') || /encogimiento|shrug/.test(name)) return 'dumbbell-shrug';
 
     // 1. Espalda
     if (id.includes('remo') || name.includes('remo')) return 'seated-cable-row';
@@ -228,7 +171,7 @@
     if (id.includes('biceps') || name.includes('bíceps') || name.includes('biceps') || name.includes('curl de brazo') || name.includes('predicador')) return 'cable-bicep-curl';
 
     // 3. Pecho
-    if (id.includes('inclinado') || name.includes('inclinado') || name.includes('clavicular')) return 'incline-chest-press';
+    if (/press.*inclinad|pecho.*inclinad|clavicular/.test(name) || id.includes('press-inclinado')) return 'incline-chest-press';
     if (id.includes('pec-deck') || name.includes('pec deck') || name.includes('apertura') || name.includes('contractora') || name.includes('mariposa')) return 'pec-deck-fly';
     if (id.includes('cruces') || name.includes('cruces') || name.includes('crossover')) return 'cable-crossover';
     if (id.includes('fondos') || name.includes('fondos') || name.includes('dip')) return 'machine-dips';
@@ -248,7 +191,7 @@
     if (id.includes('aductores') || name.includes('aductores') || name.includes('aducción') || name.includes('adductor') || name.includes('adduccion')) return 'hip-adductor';
     if (id.includes('abduccion') || name.includes('abducción') || name.includes('abductora') || name.includes('abductor') || name.includes('abduction')) return 'hip-abductor';
     if (id.includes('talones') || id.includes('gemelos') || name.includes('talones') || name.includes('gemelos') || name.includes('pantorrilla') || name.includes('sóleo') || name.includes('soleo') || name.includes('calf')) return 'calf-raise';
-    if (id.includes('prensa') || name.includes('prensa') || name.includes('leg press') || text.includes('cuádriceps') || text.includes('pierna')) return 'leg-press';
+    if (id.includes('prensa') || name.includes('prensa') || name.includes('leg press')) return 'leg-press';
 
     // 6. Hombros, Trapecio y Core
     if (id.includes('laterales') || name.includes('laterales') || name.includes('elevación lateral')) return 'lateral-raise';
@@ -257,13 +200,51 @@
     if (id.includes('crunch') || name.includes('crunch') || name.includes('abdomen') || name.includes('abdominal') || name.includes('plancha') || text.includes('core')) return 'cable-crunch-abs';
     if (text.includes('espalda') || text.includes('dorsal')) return 'pulley-narrow-back';
 
-    return 'shoulder-press';
+    if (/press.*(?:hombro|militar)|shoulder press/.test(name)) return 'shoulder-press';
+    return null;
   }
 
   // Mapeo de spritesheets rasterizados para cada ejercicio (Sin SVGs de animación)
   function getExerciseSpriteInfo(exercise) {
-    const type = detectExerciseAnimationType(exercise);
-    return EXERCISE_SPRITE_CATALOG[type] || EXERCISE_SPRITE_CATALOG['shoulder-press'];
+    // Las alternativas heredaban el sprite del músculo aunque cambiara la máquina o el gesto.
+    const alternative = exercise?.categoryType || exercise?.isSwappedAlternative;
+    const type = detectExerciseAnimationType(alternative
+      ? { name: exercise.name, equipment: exercise.equipment } : exercise);
+    const info = EXERCISE_SPRITE_CATALOG[type];
+    const equipment = String(exercise?.equipment || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const equipmentPatterns = {
+      'pulley-narrow-back': /polea|cable/, 'machine-wide-back': /maquina|hammer|guiada/,
+      'seated-cable-row': /polea|cable/, 'cable-pullover': /polea|cable/,
+      'cable-bicep-curl': /polea|cable/, 'hammer-curl': /mancuerna/,
+      'chest-press': /maquina|convergente|guiada/, 'incline-chest-press': /mancuerna/,
+      'pec-deck-fly': /pec deck|maquina|contractora/, 'cable-crossover': /polea|cable/,
+      'tricep-pushdown': /polea|cable/, 'tricep-overhead': /polea|cable/,
+      'machine-dips': /maquina/, 'leg-press': /prensa/,
+      'quad-extension': /maquina|silla/, 'hamstring-curl': /maquina/,
+      'hack-squat': /hack/, 'calf-raise': /maquina/,
+      'hip-thrust': /smith|multipower/, 'romanian-deadlift': /barra/,
+      'hip-adductor': /maquina/, 'hip-abductor': /maquina/,
+      'shoulder-press': /maquina/, 'lateral-raise': /mancuerna/,
+      'face-pull': /polea|cable/, 'rear-delt-shrugs': /maquina|pec deck/,
+      'cable-crunch-abs': /polea|cable/, 'dumbbell-shrug': /mancuerna/,
+      'seated-hamstring-curl': /maquina/, 'seated-calf-raise': /maquina/,
+      'dumbbell-romanian-deadlift': /mancuerna/,
+      'wide-cable-pulldown': /polea|cable/, 'dumbbell-row': /mancuerna/,
+      'dumbbell-pullover': /mancuerna/, 'preacher-machine-curl': /maquina|scott|predicador/,
+      'dumbbell-bench-press': /mancuerna/, 'goblet-squat': /mancuerna/,
+      'dumbbell-lunge': /mancuerna/, 'cable-lateral-raise': /polea|cable/,
+      'cable-pull-through': /polea|cable/, 'cable-hip-adduction': /polea|cable/,
+      'cable-hip-abduction': /polea|cable/, 'dumbbell-shoulder-press': /mancuerna/
+    };
+    const unsupportedVariant = alternative && (
+      !equipmentPatterns[type]?.test(equipment) ||
+      /zancada cruzada|bulgara|buenos dias|colgado|arnold|cruces invertidos/i.test(
+        String(exercise.name).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    );
+    return info && !unsupportedVariant ? info : {
+      spriteUrl: '', row: 'single', cssModifier: 'sprite-unavailable',
+      label: 'Sin referencia visual para esta variante', title: exercise?.name || 'Ejercicio'
+    };
   }
 
   // Genera el contenedor de imagen/sprite rasterizado del ejercicio (Cero SVGs y sin texto superpuesto sobre la imagen)
@@ -272,7 +253,7 @@
 
     return `
       <div class="exercise-sprite-box ${info.cssModifier}" data-sprite-type="${detectExerciseAnimationType(exercise)}" role="button" tabindex="0" title="Toca para abrir el Visor Técnico de 3 Fases" aria-label="Demostración visual del ejercicio ${exercise.name}. Toca para ampliar las 3 fases">
-        <div class="exercise-sprite-frame" style="background-image: url('${info.spriteUrl}?v=calibrated');"></div>
+        <div class="exercise-sprite-frame" style="background-image: ${info.spriteUrl ? `url('${info.spriteUrl}')` : 'none'};"></div>
       </div>
     `.trim();
   }
@@ -422,10 +403,10 @@
     const text = `${day?.title || ''} ${day?.muscleGroup || ''}`.toLowerCase();
     if (text.includes('espalda') || text.includes('bíceps') || text.includes('tracción')) {
       return [
-        { id: 'w1', label: 'Rotaciones escapulares y movilidad torácica (2 × 15 reps)', duration: '60s' },
+        { id: 'w1', label: 'Deslizamientos escapulares en pared (2 × 15 reps)', duration: '60s' },
         { id: 'w2', label: 'Dislocaciones de hombro con banda o bastón suave', duration: '60s' },
         { id: 'w3', label: 'Serie de aproximación en polea alta al 40% (15 reps fluidas)', duration: '90s' },
-        { id: 'w4', label: 'Activación de codos y muñecas (curl ligero sin fatiga)', duration: '60s' }
+        { id: 'w4', label: 'Flexión suave de codos sin carga (2 × 15 reps)', duration: '60s' }
       ];
     }
     if (text.includes('pecho') || text.includes('tríceps') || text.includes('empuje')) {
@@ -445,8 +426,8 @@
       ];
     }
     return [
-      { id: 'w1', label: 'Círculos articulares de cuello, hombros y cadera', duration: '60s' },
-      { id: 'w2', label: 'Activación de core (Plancha abdominal / Bird-dog 2 × 30s)', duration: '75s' },
+      { id: 'w1', label: 'Círculos suaves de hombros', duration: '60s' },
+      { id: 'w2', label: 'Activación de core (Plancha en antebrazos 2 × 30s)', duration: '75s' },
       { id: 'w3', label: 'Y-T-W escapular sin peso para deltoides posterior', duration: '75s' },
       { id: 'w4', label: 'Serie de aproximación ligera en el primer ejercicio (15 reps)', duration: '90s' }
     ];
@@ -1096,6 +1077,24 @@
       free_weight: { name: 'Elevaciones de Piernas Colgado en Barra', equip: 'Barra de Dominadas', sprite: 'rear-delt-shrugs', reason: 'Activación intensa de recto abdominal inferior y flexores de cadera.' }
     }
   };
+
+  CATEGORY_ALTERNATIVES_MAP['seated-hamstring-curl'] = CATEGORY_ALTERNATIVES_MAP['hamstring-curl'];
+  CATEGORY_ALTERNATIVES_MAP['seated-calf-raise'] = CATEGORY_ALTERNATIVES_MAP['calf-raise'];
+  CATEGORY_ALTERNATIVES_MAP['dumbbell-romanian-deadlift'] = CATEGORY_ALTERNATIVES_MAP['romanian-deadlift'];
+  CATEGORY_ALTERNATIVES_MAP['dumbbell-shrug'] = {
+    pulley: { name: 'Encogimientos en polea baja', equip: 'Polea baja con barra', sprite: 'dumbbell-shrug', reason: 'Elevación escapular con resistencia de polea.' },
+    machine: { name: 'Encogimientos en máquina de trapecio', equip: 'Máquina de trapecio', sprite: 'dumbbell-shrug', reason: 'Elevación escapular con trayectoria guiada.' },
+    free_weight: { name: 'Encogimientos con mancuernas', equip: 'Par de mancuernas', sprite: 'dumbbell-shrug', reason: 'Eleva y baja los hombros manteniendo los brazos junto al cuerpo.' }
+  };
+
+  for (const [key, source] of Object.entries({
+    'wide-cable-pulldown': 'pulley-narrow-back', 'dumbbell-row': 'seated-cable-row',
+    'dumbbell-pullover': 'cable-pullover', 'preacher-machine-curl': 'cable-bicep-curl',
+    'dumbbell-bench-press': 'chest-press', 'goblet-squat': 'hack-squat',
+    'dumbbell-lunge': 'hack-squat', 'cable-lateral-raise': 'lateral-raise',
+    'cable-pull-through': 'hip-thrust', 'cable-hip-adduction': 'hip-adductor',
+    'cable-hip-abduction': 'hip-abductor', 'dumbbell-shoulder-press': 'shoulder-press'
+  })) CATEGORY_ALTERNATIVES_MAP[key] = CATEGORY_ALTERNATIVES_MAP[source];
 
   // Módulo Élite: Catálogo enriquecido de alternativas por categoría (Polea, Máquina, Peso Libre)
   function getExerciseAlternatives(exercise) {
@@ -1797,6 +1796,7 @@
 
   return {
     EXERCISE_SPRITE_CATALOG,
+    EXERCISE_LIBRARY,
     detectExerciseAnimationType,
     getExerciseSpriteInfo,
     renderExerciseIllustrationSVG,
@@ -1804,6 +1804,8 @@
     renderAnatomyMapSVG,
     calculateE1RM,
     getWarmupProtocolForDay,
+    getWarmupStepVisual,
+    WARMUP_SPRITE_CATALOG,
     calculatePlateBreakdown,
     calculate1RMZones,
     SET_MODE_CATALOG,
