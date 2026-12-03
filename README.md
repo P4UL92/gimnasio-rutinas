@@ -4,7 +4,7 @@ La nueva interfaz organiza la aplicación en **Hoy, Progreso y Ajustes**, con in
 
 El registro pide tu nombre de usuario y permite elegir **Verde, Azul, Violeta o Coral**. Puedes cambiar el color en Apariencia y editar o borrar las notas de tus sesiones en Herramientas opcionales. Consulta [las herramientas y la personalización](docs/ajustes-y-personalizacion.md).
 
-El catálogo visual incluye **43 ejercicios con imágenes uniformes de tres fases** y 11 secuencias de calentamiento, con versiones masculinas y femeninas según el perfil guardado. Ambas versiones están disponibles sin conexión. Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md) y [las versiones femeninas](docs/imagenes-perfil-femenino.md).
+El catálogo visual incluye **43 ejercicios principales, 39 variantes con referencia propia y 11 secuencias de calentamiento**, todos con imágenes de tres fases, con versiones masculinas y femeninas según el perfil guardado. Las 186 láminas (93 por perfil) están disponibles sin conexión. Consulta también la [auditoría de imágenes y temas](docs/auditoria-imagenes-y-temas.md). Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md) y [las versiones femeninas](docs/imagenes-perfil-femenino.md).
 
 Aplicación Android (Capacitor 7 + PWA Offline) diseñada para gestionar y registrar tu rutina semanal de gimnasio de **Lunes a Sábado**, con soporte para **reprogramar al día Domingo** aquellos días que por excepción no se pueda entrenar.
 

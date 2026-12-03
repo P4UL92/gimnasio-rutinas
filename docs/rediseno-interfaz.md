@@ -35,8 +35,10 @@ Las entradas de pantalla duran 340 ms, los diálogos 260 ms y la respuesta de se
 - `interface.css`: sistema visual nuevo, temas, pantallas y ventanas adaptables; conserva las reglas funcionales de los sprites en la hoja existente.
 - `interface.js`: inicio directo, resumen de rutina y progreso, controles simplificados y preferencias persistentes.
 - `app.js`: emite eventos de actualización y mantiene disponible la navegación en el inicio. La lógica de rutinas y de cargas continúa en los módulos existentes.
-- Caché PWA v24: incluye los archivos de interfaz, las paletas completas para Día y Noche y las imágenes de ambos perfiles. El intercambio muestra días y músculos actualizados. La conexión externa de sueño se retiró; se conserva el registro manual.
+- Caché PWA v26: incluye los archivos de interfaz, las paletas completas para Día y Noche y las imágenes de ambos perfiles. El intercambio muestra días y músculos actualizados. La conexión externa de sueño se retiró; se conserva el registro manual.
 
 `npm test` incluye las 63 suites existentes y las comprobaciones de medios, catálogo, perfil femenino y nueva interfaz. `tools/test_interface.cjs` verifica navegación, calentamiento, registro de una serie, guardar y continuar, persistencia del tema y del movimiento, y resumen de progreso. La revisión en Chromium local comprueba los recorridos en día y noche y usa axe para detectar problemas de semántica y contraste. No se ejecutan builds ni sincronizaciones de Android.
 
 Resultado final: `npm test` pasa completo; navegación principal sin desbordamiento horizontal a 320, 390, 768 y 1440 px; cero errores de ejecución y cero incidencias de axe en los nueve estados finales revisados (perfil inicial, calentamiento, ejercicio en ambos temas, visor, alternativas, catálogo, descanso y edición del perfil). La comprobación en navegador incluye la confirmación al registrar una serie y el cambio de tema durante el entrenamiento sin perder esa serie.
+
+La auditoría posterior amplía el catálogo a 186 láminas y corrige las superficies de las ventanas secundarias: [detalle de revisión](auditoria-imagenes-y-temas.md).

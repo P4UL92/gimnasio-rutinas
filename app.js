@@ -3390,9 +3390,9 @@
     const e1rm = GYM_VISUALS.calculateE1RM('kg', targetKg, repsDone);
     const zones = GYM_VISUALS.calculate1RMZones(e1rm);
     const perSideText = document.getElementById('calc-per-side-text');
-    if (perSideText) perSideText.textContent = barKg === 0 ? `Carga en máquina: ${targetKg} kg` : `${breakdown.perSideKg} kg por cada lado`;
+    if (perSideText) perSideText.textContent = barKg === 0 ? `Carga indicada en máquina: ${targetKg} kg` : `${breakdown.perSideLoadedKg} kg por cada lado`;
     const pulleyLabel = document.getElementById('calc-pulley-equiv');
-    if (pulleyLabel) pulleyLabel.textContent = `≈ Nivel ${breakdown.pulleyEquivalentLevel} en polea`;
+    if (pulleyLabel) pulleyLabel.textContent = 'Los niveles dependen de cada máquina';
     const maximumLabel = document.getElementById('calc-e1rm-badge');
     if (maximumLabel) maximumLabel.textContent = `1RM Est: ${e1rm} kg`;
 
@@ -3401,13 +3401,11 @@
       if (barKg === 0) {
         const pill = document.createElement('span');
         pill.className = 'plate-pill';
-        pill.style.background = '#d97706';
-        pill.textContent = `Torre de Polea: Nivel ${breakdown.pulleyEquivalentLevel} (~${targetKg} kg)`;
+        pill.textContent = `Carga indicada: ${targetKg} kg. Comprueba la placa de la polea.`;
         platesVisual.appendChild(pill);
       } else if (breakdown.platesPerSide.length === 0) {
         const pill = document.createElement('span');
         pill.className = 'plate-pill';
-        pill.style.background = '#475569';
         pill.textContent = `Solo barra / soporte (${barKg} kg sin discos adicionales)`;
         platesVisual.appendChild(pill);
       } else {
@@ -3423,7 +3421,7 @@
         for (const p of breakdown.platesPerSide) {
           const pill = document.createElement('span');
           pill.className = 'plate-pill';
-          pill.style.background = colors[p.weight] || '#10b981';
+          pill.style.setProperty('--plate-color', colors[p.weight] || 'var(--accent-emerald)');
           pill.textContent = `${p.count} × ${p.weight} kg`;
           platesVisual.appendChild(pill);
         }
@@ -3433,8 +3431,8 @@
     if (summaryLine) {
       summaryLine.textContent =
         barKg === 0
-          ? `Equivalencia en polea: Nivel ${breakdown.pulleyEquivalentLevel} · 1RM Estimado: ${e1rm} kg`
-          : `Carga por lado: ${breakdown.perSideKg} kg + Barra (${barKg} kg) = ${breakdown.achievedTotalKg} kg · 1RM Est.: ${e1rm} kg (Equiv. Polea Nivel ${breakdown.pulleyEquivalentLevel})`;
+          ? `Usa los kilogramos indicados en la máquina; no hay una equivalencia universal entre kg y niveles. 1RM estimado: ${e1rm} kg.`
+          : `Barra (${barKg} kg) + 2 × ${breakdown.perSideLoadedKg} kg = ${breakdown.achievedTotalKg} kg. ${targetKg < barKg ? 'El peso solicitado es menor que el de la barra.' : breakdown.shortfallKg ? `Faltan ${breakdown.shortfallKg} kg para el peso solicitado con los discos disponibles.` : 'Peso solicitado completo.'} 1RM Est.: ${e1rm} kg.`;
     }
 
     if (tbody1rm) {
@@ -3444,7 +3442,7 @@
         tr.innerHTML = `
           <td><strong>${z.pct}%</strong></td>
           <td><strong>${z.weightKg} kg</strong></td>
-          <td>${z.repsRange}</td>
+          <td>${z.reps}</td>
           <td>${z.zone}</td>
         `;
         tbody1rm.appendChild(tr);

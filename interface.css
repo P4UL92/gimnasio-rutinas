@@ -363,6 +363,52 @@ dialog::backdrop { background: rgb(0 0 0 / 65%); backdrop-filter: blur(5px); }
 .profile-fieldset { border: 1px solid var(--ui-line); border-radius: 12px; background: none !important; padding: 18px; }.profile-legend { font-size: .8rem; padding: 0 8px; }
 .profile-dialog .dialog-lead { margin-bottom: 24px; }
 :is(.swap-alt-card,.setmode-option,.rir-option,.calc-result-card,.confirm-start-metric,.results-stat-box,.results-stat-card,.results-compare-card,.profile-stat-box,.profile-bio-chip,.focus-help-chip,.warmup-prescription-box) { background: var(--ui-soft) !important; border-color: var(--ui-line) !important; color: var(--ui-ink) !important; box-shadow: none !important; }
+/* Biometric summaries also follow the selected day/night palette. */
+:is(.profile-metric-tile,.pm-card) { background: var(--ui-soft) !important; border-color: var(--ui-line); box-shadow: none; }
+:is(.profile-metric-tile .pm-label,.profile-metric-tile .pm-sub,.pm-card-label) { color: var(--ui-muted) !important; }
+:is(.profile-metric-tile .pm-val,.pm-card-value) { color: var(--ui-ink) !important; }
+/* All dialog surfaces use the same palette. Raster exercise stages keep their
+   navy image background; category labels carry meaning without fixed colors. */
+dialog :is(.current-exercise-banner,.swap-card,.calc-plates-box,.calc-1rm-box,
+  .move-muscle-preview-box,.move-muscle-warning-card,.setmode-option-card,
+  .setmode-card-details,.tut-cadence-box,.tut-meta-summary,.recovery-status-badge,
+  .move-muscle-recovery-card,.rest-basic-card) {
+  background: var(--ui-soft) !important; border-color: var(--ui-line) !important;
+  color: var(--ui-ink); box-shadow: none !important;
+}
+dialog :is(.swap-card,.current-exercise-banner) { border-left-color: var(--accent-emerald) !important; }
+dialog .swap-card:hover { background: var(--ui-active) !important; border-color: var(--accent-emerald) !important; }
+dialog :is(.swap-name,.setmode-card-title,.tut-cadence-title,.tut-summary-val,.restore-day-item,.move-highlight) { color: var(--ui-ink) !important; }
+dialog :is(.swap-reason,.swap-equip,.swap-banner-meta,.setmode-detail-text,.tut-cadence-list li,.tut-summary-desc,.move-label,.warning-text,.calc-plate-summary-line) { color: var(--ui-muted) !important; }
+dialog :is(.swap-banner-label,.setmode-detail-label,.tut-summary-label,.phase-eccentric,.phase-isometric,.phase-concentric) { color: var(--accent-emerald) !important; }
+dialog .swap-badge { background: var(--ui-active) !important; color: var(--ui-ink) !important; border-color: var(--ui-line) !important; }
+dialog .plate-pill { background: var(--ui-surface); color: var(--ui-ink); border-color: var(--plate-color, var(--ui-line)); }
+dialog :is(.badge,.badge-user-base,.badge-muscle) { background: var(--ui-active) !important; border-color: var(--ui-line) !important; color: var(--ui-ink) !important; }
+dialog .radio-card { background: var(--ui-soft); border-color: var(--ui-line); }
+dialog .radio-card:has(input:checked) { background: var(--ui-active) !important; border-color: var(--accent-emerald) !important; }
+dialog .radio-card strong { color: var(--ui-ink); }
+dialog .radio-card small { color: var(--ui-muted); }
+#calc-dialog .muscle-stats-table { width: 100%; table-layout: fixed; }
+#calc-dialog .muscle-stats-table :is(th,td) { overflow-wrap: anywhere; border-color: var(--ui-line); }
+#calc-dialog .muscle-stats-table th { background: var(--ui-soft); color: var(--ui-muted); }
+dialog :is(.setmode-option-card.is-selected,.setmode-card-badge,.setmode-radio-dot) { background: var(--ui-active) !important; border-color: var(--accent-emerald) !important; color: var(--ui-ink) !important; }
+dialog :is(.btn-close-danger,#btn-cancel-switch-rest,#btn-tut-close) { background: var(--ui-soft) !important; border-color: var(--ui-line) !important; color: var(--ui-muted) !important; }
+dialog :is(.btn-close-danger,#btn-cancel-switch-rest,#btn-tut-close):hover { background: var(--ui-active) !important; color: var(--ui-ink) !important; }
+dialog :is(.confirm-start-card,.truncate-summary-box,.restore-days-list,
+  .warmup-preview-desc-box,.results-kpi-card,.trophy-cabinet-summary,
+  .sprite-viewer-footer,.sprite-viewer-info,.sprite-viewer-note-box,.sprite-viewer-meta,.trophy-tier-card) {
+  background: var(--ui-soft) !important; color: var(--ui-ink);
+  border-color: var(--ui-line) !important; box-shadow: none;
+}
+dialog :is(.setmode-dialog-lead,.restore-dialog-lead,.trophy-dialog-subtitle) { color: var(--ui-muted) !important; }
+dialog .results-section-title { color: var(--ui-ink) !important; }
+dialog :is(.confirm-start-card h3,.results-kpi-card .kpi-val,.trophy-tier-name) { color: var(--ui-ink) !important; }
+dialog .trophy-tier-card-name { color: var(--ui-ink); }
+dialog .trophy-tier-card-req { color: var(--ui-muted); }
+dialog .trophy-tier-card.is-locked { opacity: 1; filter: none; }
+dialog .trophy-tier-card.is-locked .trophy-tier-card-symbol { opacity: .45; }
+dialog .trophy-tier-card.is-unlocked { border-color: var(--accent-emerald) !important; }
+dialog #warmup-preview-status { background: var(--ui-active) !important; color: var(--ui-ink) !important; border-color: var(--ui-line); }
 :is(.results-tab-btn,.btn-phase-step,.btn-speed-step) { background: var(--ui-soft); color: var(--ui-muted); border: 1px solid var(--ui-line); min-height: 44px; }
 :is(.results-tab-btn,.btn-phase-step,.btn-speed-step).is-active { background: var(--ui-active) !important; color: var(--ui-ink) !important; border-color: var(--accent-emerald) !important; }
 /* Focus mode: demonstration, load, repetitions, one action. */

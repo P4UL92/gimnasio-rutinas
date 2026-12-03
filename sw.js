@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rendo-fit-v24';
+const CACHE_NAME = 'rendo-fit-v26';
 const ASSETS = [
   './',
   './index.html',
@@ -68,6 +68,7 @@ const ASSETS = [
   './assets/sprites/verified/warmup-joint-circles.jpg',
   './assets/sprites/verified/warmup-ytw-scapular.jpg'
 ];
+ASSETS.push(...["chest-supported-dumbbell-row","high-cable-bicep-curl","machine-bicep-curl","concentration-curl","incline-dumbbell-fly","dumbbell-overhead-triceps","straight-bar-pushdown","ezbar-skullcrusher","bench-dip","low-cable-squat","cable-belt-squat","cable-calf-raise","leg-press-calf-raise","single-leg-dumbbell-calf","barbell-glute-bridge","barbell-good-morning","dumbbell-sumo-squat","bulgarian-split-squat","arnold-press","machine-lateral-raise","chest-supported-reverse-fly","reverse-cable-fly","machine-ab-crunch","hanging-leg-raise","cable-shrug","machine-shrug","straight-bar-cable-pullover","machine-lat-pulldown","crossbody-hammer-curl","cable-ezbar-curl","mid-cable-chest-fly","low-to-high-cable-fly","single-arm-cable-chest-fly","assisted-dip","mid-cable-overhead-triceps","seated-dumbbell-lateral-raise","low-foot-leg-press","high-foot-leg-press","wide-foot-leg-press"].map(key => './assets/sprites/verified/' + key + '.jpg'));
 // Las versiones de ambos perfiles se conservan también sin conexión.
 ASSETS.push(...ASSETS.filter(asset => asset.startsWith('./assets/sprites/verified/'))
   .map(asset => asset.replace('/verified/', '/verified/female/')));

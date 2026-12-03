@@ -53,7 +53,441 @@
     {"spriteType":"cable-hip-abduction","name":"Abducción de cadera en polea baja","muscle":"Glúteo medio","equipment":"Polea baja con tobillera","loadType":"nivel","sets":4,"reps":12,"restSeconds":75},
     {"spriteType":"dumbbell-shoulder-press","name":"Press de hombros con mancuernas sentado","muscle":"Deltoides y tríceps","equipment":"Mancuernas y banco con respaldo","loadType":"kg","sets":4,"reps":12,"restSeconds":75}
   ];
-  const EXERCISE_SPRITE_CATALOG = Object.fromEntries(EXERCISE_LIBRARY.map(entry => [entry.spriteType, {
+  const ALTERNATIVE_MEDIA_DEFINITIONS = [
+  {
+    "spriteType": "chest-supported-dumbbell-row",
+    "name": "Remo con mancuernas con apoyo pectoral",
+    "aliases": [
+      "Remo Sentado con Apoyo Pectoral"
+    ],
+    "equipment": "Mancuernas y banco inclinado",
+    "muscle": "Dorsal ancho",
+    "category": "free_weight",
+    "sourceType": "cable-pullover"
+  },
+  {
+    "spriteType": "high-cable-bicep-curl",
+    "name": "Curl en Polea Alta Hércules",
+    "aliases": [
+      "Curl en Polea Alta Hércules"
+    ],
+    "equipment": "Torre de Poleas Doble",
+    "muscle": "Bíceps braquial",
+    "category": "cable",
+    "sourceType": "cable-bicep-curl"
+  },
+  {
+    "spriteType": "machine-bicep-curl",
+    "name": "Curl de Bíceps en Máquina Sentada",
+    "aliases": [
+      "Curl de Bíceps en Máquina Sentada"
+    ],
+    "equipment": "Máquina Guiada",
+    "muscle": "Bíceps y braquial",
+    "category": "machine",
+    "sourceType": "hammer-curl"
+  },
+  {
+    "spriteType": "concentration-curl",
+    "name": "Curl Concentrado con Mancuerna",
+    "aliases": [
+      "Curl Concentrado con Mancuerna"
+    ],
+    "equipment": "Mancuerna",
+    "muscle": "Bíceps y braquial",
+    "category": "free_weight",
+    "sourceType": "hammer-curl"
+  },
+  {
+    "spriteType": "incline-dumbbell-fly",
+    "name": "Aperturas Inclinadas con Mancuernas",
+    "aliases": [
+      "Aperturas Inclinadas con Mancuernas"
+    ],
+    "equipment": "Banco 30° + Mancuernas",
+    "muscle": "Pectoral superior y tríceps",
+    "category": "free_weight",
+    "sourceType": "incline-chest-press"
+  },
+  {
+    "spriteType": "dumbbell-overhead-triceps",
+    "name": "Extensión Copa Tras Nuca con Mancuerna",
+    "aliases": [
+      "Extensión Copa Tras Nuca con Mancuerna"
+    ],
+    "equipment": "Mancuerna Pesada",
+    "muscle": "Tríceps",
+    "category": "free_weight",
+    "sourceType": "tricep-pushdown"
+  },
+  {
+    "spriteType": "straight-bar-pushdown",
+    "name": "Extensión en Polea Alta con Barra Recta",
+    "aliases": [
+      "Extensión en Polea Alta con Barra Recta"
+    ],
+    "equipment": "Polea Alta",
+    "muscle": "Tríceps",
+    "category": "cable",
+    "sourceType": "tricep-overhead"
+  },
+  {
+    "spriteType": "ezbar-skullcrusher",
+    "name": "Press francés con barra Z",
+    "aliases": [
+      "Press Francés con Barra Z o Mancuernas"
+    ],
+    "equipment": "Banco plano y barra Z",
+    "muscle": "Tríceps",
+    "category": "free_weight",
+    "sourceType": "tricep-overhead"
+  },
+  {
+    "spriteType": "bench-dip",
+    "name": "Fondos en Banco Plano con Pies Apoyados",
+    "aliases": [
+      "Fondos en Banco Plano con Pies Apoyados"
+    ],
+    "equipment": "Banco Plano",
+    "muscle": "Tríceps",
+    "category": "free_weight",
+    "sourceType": "machine-dips"
+  },
+  {
+    "spriteType": "low-cable-squat",
+    "name": "Sentadilla en Polea Baja con Maneral",
+    "aliases": [
+      "Sentadilla en Polea Baja con Maneral"
+    ],
+    "equipment": "Polea Baja",
+    "muscle": "Cuádriceps",
+    "category": "cable",
+    "sourceType": "quad-extension"
+  },
+  {
+    "spriteType": "cable-belt-squat",
+    "name": "Sentadilla en polea baja con cinturón",
+    "aliases": [
+      "Sentadilla en Polea Baja con Cinturón"
+    ],
+    "equipment": "Polea baja y cinturón de cadera",
+    "muscle": "Cuádriceps y glúteos",
+    "category": "cable",
+    "sourceType": "hack-squat"
+  },
+  {
+    "spriteType": "cable-calf-raise",
+    "name": "Elevación de Talones en Polea Baja",
+    "aliases": [
+      "Elevación de Talones en Polea Baja"
+    ],
+    "equipment": "Polea Baja + Bloque",
+    "muscle": "Gemelos",
+    "category": "cable",
+    "sourceType": "calf-raise"
+  },
+  {
+    "spriteType": "leg-press-calf-raise",
+    "name": "Elevación de Talones en Prensa 45°",
+    "aliases": [
+      "Elevación de Talones en Prensa 45°"
+    ],
+    "equipment": "Prensa 45°",
+    "muscle": "Gemelos",
+    "category": "machine",
+    "sourceType": "calf-raise"
+  },
+  {
+    "spriteType": "single-leg-dumbbell-calf",
+    "name": "Elevación Unilateral en Escalón con Mancuerna",
+    "aliases": [
+      "Elevación Unilateral en Escalón con Mancuerna"
+    ],
+    "equipment": "Escalón + Mancuerna",
+    "muscle": "Gemelos",
+    "category": "free_weight",
+    "sourceType": "calf-raise"
+  },
+  {
+    "spriteType": "barbell-glute-bridge",
+    "name": "Puente de Glúteo en Suelo con Barra",
+    "aliases": [
+      "Puente de Glúteo en Suelo con Barra"
+    ],
+    "equipment": "Barra Olímpica",
+    "muscle": "Glúteos e isquiotibiales",
+    "category": "free_weight",
+    "sourceType": "hip-thrust"
+  },
+  {
+    "spriteType": "barbell-good-morning",
+    "name": "Buenos días con barra",
+    "aliases": [
+      "Buenos Días con Barra / Hiperextensiones"
+    ],
+    "equipment": "Barra sobre trapecios",
+    "muscle": "Isquiotibiales y glúteos",
+    "category": "free_weight",
+    "sourceType": "romanian-deadlift"
+  },
+  {
+    "spriteType": "dumbbell-sumo-squat",
+    "name": "Sentadilla Sumo con Mancuerna Pesada",
+    "aliases": [
+      "Sentadilla Sumo con Mancuerna Pesada"
+    ],
+    "equipment": "Mancuerna",
+    "muscle": "Aductores",
+    "category": "free_weight",
+    "sourceType": "hip-adductor"
+  },
+  {
+    "spriteType": "bulgarian-split-squat",
+    "name": "Sentadilla búlgara con mancuernas",
+    "aliases": [
+      "Zancadas Cruzadas / Búlgaras con Mancuernas"
+    ],
+    "equipment": "Par de mancuernas y banco",
+    "muscle": "Glúteo medio",
+    "category": "free_weight",
+    "sourceType": "hip-abductor"
+  },
+  {
+    "spriteType": "arnold-press",
+    "name": "Press Arnold Sentado con Mancuernas",
+    "aliases": [
+      "Press Arnold Sentado con Mancuernas"
+    ],
+    "equipment": "Mancuernas + Banco 80°",
+    "muscle": "Deltoides y tríceps",
+    "category": "free_weight",
+    "sourceType": "shoulder-press"
+  },
+  {
+    "spriteType": "machine-lateral-raise",
+    "name": "Elevaciones Laterales en Máquina Guiada",
+    "aliases": [
+      "Elevaciones Laterales en Máquina Guiada"
+    ],
+    "equipment": "Máquina de Hombros",
+    "muscle": "Deltoides lateral",
+    "category": "machine",
+    "sourceType": "lateral-raise"
+  },
+  {
+    "spriteType": "chest-supported-reverse-fly",
+    "name": "Pájaros con Mancuernas Pecho Apoyado en Banco",
+    "aliases": [
+      "Pájaros con Mancuernas Pecho Apoyado en Banco"
+    ],
+    "equipment": "Mancuernas + Banco",
+    "muscle": "Deltoides posterior y espalda alta",
+    "category": "free_weight",
+    "sourceType": "face-pull"
+  },
+  {
+    "spriteType": "reverse-cable-fly",
+    "name": "Cruces Invertidos en Polea Alta",
+    "aliases": [
+      "Cruces Invertidos en Polea Alta"
+    ],
+    "equipment": "Torre de Poleas Doble",
+    "muscle": "Deltoides posterior",
+    "category": "cable",
+    "sourceType": "rear-delt-shrugs"
+  },
+  {
+    "spriteType": "machine-ab-crunch",
+    "name": "Crunch en Máquina Abdominal Guiada",
+    "aliases": [
+      "Crunch en Máquina Abdominal Guiada"
+    ],
+    "equipment": "Máquina de Core",
+    "muscle": "Abdominales",
+    "category": "machine",
+    "sourceType": "cable-crunch-abs"
+  },
+  {
+    "spriteType": "hanging-leg-raise",
+    "name": "Elevaciones de Piernas Colgado en Barra",
+    "aliases": [
+      "Elevaciones de Piernas Colgado en Barra"
+    ],
+    "equipment": "Barra de Dominadas",
+    "muscle": "Abdominales",
+    "category": "free_weight",
+    "sourceType": "cable-crunch-abs"
+  },
+  {
+    "spriteType": "cable-shrug",
+    "name": "Encogimientos en polea baja",
+    "aliases": [
+      "Encogimientos en polea baja"
+    ],
+    "equipment": "Polea baja con barra",
+    "muscle": "Trapecio",
+    "category": "cable",
+    "sourceType": "dumbbell-shrug"
+  },
+  {
+    "spriteType": "machine-shrug",
+    "name": "Encogimientos en máquina de trapecio",
+    "aliases": [
+      "Encogimientos en máquina de trapecio"
+    ],
+    "equipment": "Máquina de trapecio",
+    "muscle": "Trapecio",
+    "category": "machine",
+    "sourceType": "dumbbell-shrug"
+  },
+  {
+    "spriteType": "straight-bar-cable-pullover",
+    "name": "Pull-Over en Polea Alta con Barra",
+    "aliases": [
+      "Pull-Over en Polea Alta con Barra"
+    ],
+    "equipment": "Torre de Poleas",
+    "muscle": "Espalda y dorsal ancho",
+    "category": "cable",
+    "sourceType": "pulley-narrow-back"
+  },
+  {
+    "spriteType": "machine-lat-pulldown",
+    "name": "Jalón en Máquina Convergente Amplio",
+    "aliases": [
+      "Jalón en Máquina Convergente Amplio"
+    ],
+    "equipment": "Máquina Hammer",
+    "muscle": "Dorsal ancho",
+    "category": "machine",
+    "sourceType": "cable-pullover"
+  },
+  {
+    "spriteType": "crossbody-hammer-curl",
+    "name": "Curl Martillo Cruzado con Mancuernas",
+    "aliases": [
+      "Curl Martillo Cruzado con Mancuernas"
+    ],
+    "equipment": "Par de Mancuernas",
+    "muscle": "Bíceps braquial",
+    "category": "free_weight",
+    "sourceType": "cable-bicep-curl"
+  },
+  {
+    "spriteType": "cable-ezbar-curl",
+    "name": "Curl de Bíceps en Polea Baja Supino",
+    "aliases": [
+      "Curl de Bíceps en Polea Baja Supino"
+    ],
+    "equipment": "Polea Baja + Barra Z",
+    "muscle": "Bíceps y braquial",
+    "category": "cable",
+    "sourceType": "hammer-curl"
+  },
+  {
+    "spriteType": "mid-cable-chest-fly",
+    "name": "Cruces en Polea Media para Pecho",
+    "aliases": [
+      "Cruces en Polea Media para Pecho"
+    ],
+    "equipment": "Torre de Poleas Doble",
+    "muscle": "Pectoral y tríceps",
+    "category": "cable",
+    "sourceType": "chest-press"
+  },
+  {
+    "spriteType": "low-to-high-cable-fly",
+    "name": "Cruces en Polea Baja hacia Arriba",
+    "aliases": [
+      "Cruces en Polea Baja hacia Arriba"
+    ],
+    "equipment": "Torre de Poleas",
+    "muscle": "Pectoral superior y tríceps",
+    "category": "cable",
+    "sourceType": "incline-chest-press"
+  },
+  {
+    "spriteType": "single-arm-cable-chest-fly",
+    "name": "Aperturas Unilaterales en Polea",
+    "aliases": [
+      "Aperturas Unilaterales en Polea"
+    ],
+    "equipment": "Polea Regulable",
+    "muscle": "Pectoral",
+    "category": "cable",
+    "sourceType": "cable-crossover"
+  },
+  {
+    "spriteType": "assisted-dip",
+    "name": "Fondos Asistidos en Máquina",
+    "aliases": [
+      "Fondos Asistidos en Máquina"
+    ],
+    "equipment": "Máquina de Fondos",
+    "muscle": "Pectoral",
+    "category": "machine",
+    "sourceType": "cable-crossover"
+  },
+  {
+    "spriteType": "mid-cable-overhead-triceps",
+    "name": "Extensión Tras Nuca en Polea",
+    "aliases": [
+      "Extensión Tras Nuca en Polea"
+    ],
+    "equipment": "Polea Media + Cuerda",
+    "muscle": "Tríceps",
+    "category": "cable",
+    "sourceType": "machine-dips"
+  },
+  {
+    "spriteType": "seated-dumbbell-lateral-raise",
+    "name": "Elevaciones Laterales Estrictas Sentado",
+    "aliases": [
+      "Elevaciones Laterales Estrictas Sentado"
+    ],
+    "equipment": "Par de Mancuernas",
+    "muscle": "Deltoides lateral",
+    "category": "free_weight",
+    "sourceType": "lateral-raise"
+  },
+  {
+    "spriteType": "low-foot-leg-press",
+    "name": "Prensa 45° Enfoque Cuádriceps (Pies Bajos)",
+    "aliases": [
+      "Prensa 45° Enfoque Cuádriceps (Pies Bajos)"
+    ],
+    "equipment": "Prensa 45°",
+    "muscle": "Cuádriceps",
+    "category": "machine",
+    "sourceType": "quad-extension"
+  },
+  {
+    "spriteType": "high-foot-leg-press",
+    "name": "Prensa 45° Pies en Parte Alta",
+    "aliases": [
+      "Prensa 45° Pies en Parte Alta"
+    ],
+    "equipment": "Prensa 45°",
+    "muscle": "Isquiotibiales",
+    "category": "machine",
+    "sourceType": "hamstring-curl"
+  },
+  {
+    "spriteType": "wide-foot-leg-press",
+    "name": "Prensa de Piernas con Pies Abiertos (Sumo)",
+    "aliases": [
+      "Prensa de Piernas con Pies Abiertos (Sumo)"
+    ],
+    "equipment": "Prensa 45°",
+    "muscle": "Aductores",
+    "category": "machine",
+    "sourceType": "hip-adductor"
+  }
+];
+  const normalizeMediaName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const EXACT_MEDIA_ALIASES = new Map(ALTERNATIVE_MEDIA_DEFINITIONS.flatMap(entry => [entry.name, ...entry.aliases].map(name => [normalizeMediaName(name), entry.spriteType])));
+  EXACT_MEDIA_ALIASES.set(normalizeMediaName('Vuelos Posteriores en Máquina Pec Deck Inversa'), 'rear-delt-shrugs');
+  const EXERCISE_SPRITE_CATALOG = Object.fromEntries([...EXERCISE_LIBRARY, ...ALTERNATIVE_MEDIA_DEFINITIONS].map(entry => [entry.spriteType, {
     spriteUrl: `assets/sprites/verified/${entry.spriteType}.jpg`,
     row: "single", cssModifier: "sprite-single-row", frames: 3,
     label: entry.name, title: entry.name
@@ -130,6 +564,8 @@
   // Clasifica cada ejercicio (preconfigurado o personalizado) en su patrón biomecánico exacto
   function detectExerciseAnimationType(exercise) {
     const normalizedName = String(exercise?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const preciseAlternative = EXACT_MEDIA_ALIASES.get(normalizedName);
+    if (preciseAlternative) return preciseAlternative;
     const exact = EXERCISE_LIBRARY.find(entry => entry.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === normalizedName);
     if (exact) return exact.spriteType;
     if (/pull[- ]?through/.test(normalizedName)) return 'cable-pull-through';
@@ -242,9 +678,11 @@
       'cable-pull-through': /polea|cable/, 'cable-hip-adduction': /polea|cable/,
       'cable-hip-abduction': /polea|cable/, 'dumbbell-shoulder-press': /mancuerna/
     };
+    const preciseDefinition = ALTERNATIVE_MEDIA_DEFINITIONS.find(entry => entry.spriteType === type);
+    if (preciseDefinition) equipmentPatterns[type] = preciseDefinition.category === 'cable' ? /polea|cable/ : preciseDefinition.category === 'machine' ? /maquina|prensa/ : /mancuerna|barra|banco|escalon/;
     const unsupportedVariant = alternative && (
       !equipmentPatterns[type]?.test(equipment) ||
-      /zancada cruzada|bulgara|buenos dias|colgado|arnold|cruces invertidos/i.test(
+      !preciseDefinition && /zancada cruzada|bulgara|buenos dias|colgado|arnold|cruces invertidos/i.test(
         String(exercise.name).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
     );
     return info && !unsupportedVariant ? { ...info, spriteUrl: getSpriteAssetUrl(info.spriteUrl, gender) } : {
@@ -556,7 +994,12 @@
       }
     }
 
+    const perSideLoadedKg = platesPerSide.reduce((sum, plate) => sum + plate.weight * plate.count, 0);
+    const achievedTotalKg = bar + 2 * perSideLoadedKg;
     return {
+      perSideLoadedKg,
+      achievedTotalKg,
+      shortfallKg: Math.max(0, Number((total - achievedTotalKg).toFixed(2))),
       totalKg: total,
       barKg: bar,
       perSideKg: Number((netLoad / 2).toFixed(2)),
@@ -567,7 +1010,7 @@
 
   // Zonas de porcentaje sobre el 1RM para hipertrofia y fuerza
   function calculate1RMZones(e1rmKg) {
-    const base = Math.max(1, Number(e1rmKg) || 40);
+    const base = Math.max(0, Number(e1rmKg) || 0);
     return [
       { pct: 100, reps: '1 rep (Máximo)', weightKg: Math.round(base * 10) / 10, zone: 'Fuerza Máxima' },
       { pct: 85, reps: '5–6 reps', weightKg: Math.round(base * 0.85 * 10) / 10, zone: 'Fuerza / Tensión' },
@@ -1103,12 +1546,21 @@
   })) CATEGORY_ALTERNATIVES_MAP[key] = CATEGORY_ALTERNATIVES_MAP[source];
 
   // Módulo Élite: Catálogo enriquecido de alternativas por categoría (Polea, Máquina, Peso Libre)
+  CATEGORY_ALTERNATIVES_MAP['machine-dips'].machine = { name: 'Fondos de Tríceps en Máquina Sentada', equip: 'Máquina de Fondos Sentada', sprite: 'machine-dips', reason: 'Extensión de codos en máquina de fondos sentada.' };
+  for (const entry of ALTERNATIVE_MEDIA_DEFINITIONS) CATEGORY_ALTERNATIVES_MAP[entry.spriteType] = CATEGORY_ALTERNATIVES_MAP[entry.sourceType];
+  for (const group of Object.values(CATEGORY_ALTERNATIVES_MAP)) for (const choice of Object.values(group)) {
+    const key = EXACT_MEDIA_ALIASES.get(normalizeMediaName(choice.name));
+    const entry = ALTERNATIVE_MEDIA_DEFINITIONS.find(item => item.spriteType === key);
+    if (entry) { choice.sprite = key; choice.name = entry.name; choice.equip = entry.equipment; }
+  }
+
   function getExerciseAlternatives(exercise) {
     if (!exercise) return [];
     const detectedKey = detectExerciseAnimationType(exercise);
     const catMap = CATEGORY_ALTERNATIVES_MAP[detectedKey] || CATEGORY_ALTERNATIVES_MAP['pulley-narrow-back'];
 
-    const loadKg = exercise.loadType === 'kg' ? exercise.loadValue : (exercise.loadValue * 3.5);
+    const sourceLoad = Number.isFinite(Number(exercise.loadValue)) ? Math.max(0, Number(exercise.loadValue)) : 0;
+    const loadKg = exercise.loadType === 'kg' ? sourceLoad : (sourceLoad * 3.5);
     const dumbbellEq = Math.max(4, Math.round((loadKg * 0.45) / 2) * 2);
     const pulleyLevelEq = Math.max(1, Math.min(20, Math.round(loadKg / 3.5)));
 
@@ -1803,6 +2255,7 @@
   return {
     EXERCISE_SPRITE_CATALOG,
     EXERCISE_LIBRARY,
+    ALTERNATIVE_MEDIA_DEFINITIONS,
     detectExerciseAnimationType,
     getExerciseSpriteInfo,
     renderExerciseIllustrationSVG,

@@ -99,5 +99,17 @@ for (const entry of v.EXERCISE_LIBRARY) {
   assert.ok(cachedPaths.has(media.spriteUrl));
   assert.ok(fs.existsSync(path.join(root, media.spriteUrl)));
 }
-assert.equal(maleFiles.length, 54);
-console.log(`PASS: ${exercises} ejercicios de rutina, ${warmups} calentamientos, 43 fichas y 108 láminas JPEG para ambos perfiles verificadas.`);
+assert.equal(maleFiles.length, 54 + v.ALTERNATIVE_MEDIA_DEFINITIONS.length);
+for (const exercise of v.EXERCISE_LIBRARY) {
+  for (const alternative of v.getExerciseAlternatives({ ...exercise, loadValue: 20 })) {
+    for (const gender of ['male', 'female']) {
+      const media = v.getExerciseSpriteInfo(alternative, gender);
+      assert.ok(media.spriteUrl, `Falta referencia exacta: ${alternative.name} (${gender})`);
+      assert.ok(fs.existsSync(path.join(root, media.spriteUrl)), `Falta archivo: ${media.spriteUrl}`);
+      assert.ok(cachedPaths.has(media.spriteUrl), `Falta caché: ${media.spriteUrl}`);
+    }
+    assert.ok(Number.isFinite(alternative.loadValue), 'La carga alternativa debe ser un número');
+  }
+}
+assert.equal(v.detectExerciseAnimationType({name:'Vuelos Posteriores en Máquina Pec Deck Inversa'}), 'rear-delt-shrugs');
+console.log(`PASS: ${exercises} ejercicios de rutina, ${warmups} calentamientos, 43 fichas, alternativas exactas y ${maleFiles.length * 2} láminas JPEG para ambos perfiles verificadas.`);
