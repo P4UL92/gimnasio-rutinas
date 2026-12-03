@@ -1005,7 +1005,12 @@
   }
 
   function swapDays(dayAId, dayBId) {
-    if (!state.schedule[dayAId] || !state.schedule[dayBId] || dayAId === dayBId) return false;
+    const evaluation = evaluateDaySwap(dayAId, dayBId);
+    if (!evaluation.canSwap) {
+      showCelebrationToast(`⛔ ${evaluation.reason}`);
+      return false;
+    }
+
     const a = state.schedule[dayAId];
     const b = state.schedule[dayBId];
 
@@ -1016,15 +1021,68 @@
       b[f] = temp;
     }
 
-    if (dayBId === 'domingo' && b.exercises.length > 0) {
-      b.status = 'reprogrammed';
-    }
-    if (dayAId === 'domingo' && a.exercises.length > 0) {
-      a.status = 'reprogrammed';
+    [dayAId, dayBId].forEach(dayKey => {
+      const d = state.schedule[dayKey];
+      if (!d) return;
+      d.isRestDay = !Array.isArray(d.exercises) || d.exercises.length === 0;
+      delete d.backupSnapshot;
+      if (d.isRestDay) {
+        d.title = '🌿 Día de descanso';
+        d.subtitle = '🌿 Día de descanso';
+        d.muscleGroup = '🌿 Día de descanso';
+        d.accentHue = 45;
+        d.estimatedMinutes = 0;
+        d.status = 'rest_backup';
+        d.originalSourceDay = null;
+      } else {
+        if (d.muscleGroup && d.muscleGroup.includes('Día de descanso')) {
+          const firstEx = d.exercises[0];
+          d.muscleGroup = firstEx ? (firstEx.muscle || 'Entrenamiento') : 'Entrenamiento';
+        }
+        if (d.title && d.title.includes('Día de descanso')) {
+          d.title = d.muscleGroup;
+        }
+        if (d.subtitle && d.subtitle.includes('Día de descanso')) {
+          d.subtitle = 'Sesión de entrenamiento programada';
+        }
+        if (dayKey === 'domingo') {
+          d.status = 'reprogrammed';
+        } else if (d.status === 'rest_backup' || d.status === 'skipped_to_sunday') {
+          d.status = 'shifted';
+        }
+      }
+    });
+
+    if (evaluation.needsRecalc && evaluation.recalculatedPlan) {
+      for (const dayKey of DAYS_ORDER) {
+        if (dayKey === dayAId || dayKey === dayBId) continue;
+        if (isScheduleDayLocked(dayKey)) continue;
+        const planned = evaluation.recalculatedPlan[dayKey];
+        if (!planned) continue;
+        if (planned.isRestDay) {
+          state.schedule[dayKey].title = '🌿 Día de descanso';
+          state.schedule[dayKey].subtitle = '🌿 Día de descanso';
+          state.schedule[dayKey].muscleGroup = '🌿 Día de descanso';
+          state.schedule[dayKey].accentHue = 45;
+          state.schedule[dayKey].estimatedMinutes = 0;
+          state.schedule[dayKey].exercises = [];
+          state.schedule[dayKey].status = 'rest_backup';
+          state.schedule[dayKey].isRestDay = true;
+        } else {
+          assignRoutineToDay(state.schedule[dayKey], planned, true);
+        }
+      }
     }
 
+    enforceRestDaysCount();
     saveState();
     renderAll();
+    if (evaluation.needsRecalc) {
+      playScheduleRecalcAnimation();
+      showCelebrationToast(`🔄 Intercambio aplicado y semana recalculada respetando descansos y días completados.`);
+    } else {
+      showCelebrationToast(`🔄 Intercambio aplicado entre ${a.dayName} y ${b.dayName}.`);
+    }
     return true;
   }
 
@@ -1104,20 +1162,326 @@
   }
 
   function extractMuscleKeywords(text = '', exercises = []) {
-    let raw = (String(text || '') + ' ' + (exercises || []).map(e => e.muscle || '').join(' ')).toLowerCase();
-    // Reemplazar bíceps femoral para evitar falsos positivos con bíceps braquial (brazos)
-    raw = raw.replace(/b[ií]ceps\s+femoral/gi, 'isquiotibial');
+    const textClean = String(text || '').replace(/b[ií]ceps\s+femoral/gi, 'isquiotibial').toLowerCase();
+    const exPrimaryList = (exercises || []).map(e => {
+      const m = String(e?.muscle || '').replace(/b[ií]ceps\s+femoral/gi, 'isquiotibial').toLowerCase();
+      return m.split(/\s+y\s+core\b|\s*\(/)[0];
+    }).join(' ');
+    const raw = `${textClean} ${exPrimaryList}`;
 
     const categories = new Set();
     if (/pecho|pectoral/.test(raw)) categories.add('pecho');
-    if (/espalda|dorsal|trapecio/.test(raw)) categories.add('espalda');
-    if (/pierna|glúteo|gluteo|cuádriceps|cuadriceps|femoral|isquio|gemelo|pantorrilla|isquiotibial/.test(raw)) categories.add('piernas');
+    if (/espalda|dorsal/.test(raw)) categories.add('espalda');
+    if (/pierna|glúteo|gluteo|cuádriceps|cuadriceps|femoral|isquio|gemelo|pantorrilla|isquiotibial|aductor|abductor|sóleo|soleo/.test(raw)) categories.add('piernas');
     if (/hombro|deltoide/.test(raw)) categories.add('hombros');
     if (/b[ií]ceps/.test(raw)) categories.add('biceps');
     if (/tr[ií]ceps/.test(raw)) categories.add('triceps');
-    if (/\bbrazo|\bbrazos/.test(raw)) categories.add('brazos');
-    if (/core|abdomen|abdominal/.test(raw)) categories.add('core');
+    if (/\bbrazos?\b/.test(textClean)) {
+      categories.add('biceps');
+      categories.add('triceps');
+    }
+    if (/core|abdomen|abdominal/.test(textClean) || (exercises || []).some(e => /^(recto abdominal|abdomen|abdominal|core|oblicuo|plancha)/i.test(String(e?.muscle || '').trim()))) {
+      categories.add('core');
+    }
     return categories;
+  }
+
+  function isScheduleDayLocked(dayId) {
+    const d = state.schedule?.[dayId];
+    if (!d || !Array.isArray(d.exercises) || d.exercises.length === 0) return false;
+    return isDayCompleted(dayId) || d.status === 'completed';
+  }
+
+  function hasMuscleOverlap(dayOrObjA, dayOrObjB) {
+    if (!dayOrObjA || !dayOrObjB) return [];
+    const exA = Array.isArray(dayOrObjA.exercises) ? dayOrObjA.exercises : [];
+    const exB = Array.isArray(dayOrObjB.exercises) ? dayOrObjB.exercises : [];
+    if (exA.length === 0 || exB.length === 0) return [];
+    const kwA = extractMuscleKeywords(dayOrObjA.muscleGroup || dayOrObjA.title, exA);
+    const kwB = extractMuscleKeywords(dayOrObjB.muscleGroup || dayOrObjB.title, exB);
+    return [...kwA].filter(k => kwB.has(k));
+  }
+
+  function findRecoveryConflictForSlot(targetSlotId, candidateDayObj, scheduleSnapshot = state.schedule, options = {}) {
+    if (!candidateDayObj || !Array.isArray(candidateDayObj.exercises) || candidateDayObj.exercises.length === 0) {
+      return null;
+    }
+    const ignoreDayKeys = new Set(options.ignoreDayKeys || []);
+    const candidateKeywords = extractMuscleKeywords(candidateDayObj.muscleGroup || candidateDayObj.title, candidateDayObj.exercises);
+    if (candidateKeywords.size === 0) return null;
+
+    const todayKey = detectDefaultDay();
+    const todayIdx = DAYS_ORDER.indexOf(todayKey);
+    const targetIdx = DAYS_ORDER.indexOf(targetSlotId);
+    const targetDayName = state.schedule?.[targetSlotId]?.dayName || targetSlotId;
+    const daysForwardFromToday = (targetIdx - todayIdx + 7) % 7;
+
+    const now = Date.now();
+    for (const record of state.history || []) {
+      if (record.status !== 'completed' && record.status !== 'truncated') continue;
+      const recordMs = new Date(record.dateISO || record.completedAt).getTime();
+      if (!Number.isFinite(recordMs)) continue;
+      const hoursSince = Math.max(0, Math.round((now - recordMs) / 3600000));
+      const estimatedHoursAtTarget = hoursSince + daysForwardFromToday * 24;
+      if (estimatedHoursAtTarget < 48) {
+        const recordKeywords = extractMuscleKeywords(record.muscleGroup, record.exercisesDetails || []);
+        const overlap = [...candidateKeywords].filter(k => recordKeywords.has(k));
+        if (overlap.length > 0) {
+          const hoursRemaining = Math.max(1, 48 - estimatedHoursAtTarget);
+          return {
+            reason: `No se puede programar ${candidateDayObj.muscleGroup} en ${targetDayName}: ese grupo muscular se entrenó hace ${hoursSince}h (${record.dayName || 'sesión reciente'}, ${record.title}) y aún faltan ${hoursRemaining}h para completar las 48h de descanso.`,
+            hoursSince,
+            hoursRemaining
+          };
+        }
+      }
+    }
+
+    for (const cKey of DAYS_ORDER) {
+      if (cKey === targetSlotId || ignoreDayKeys.has(cKey)) continue;
+      if (!isScheduleDayLocked(cKey)) continue;
+      const cDay = scheduleSnapshot[cKey];
+      const cIdx = DAYS_ORDER.indexOf(cKey);
+      const forwardDist = (targetIdx - cIdx + 7) % 7;
+      const backwardDist = (cIdx - targetIdx + 7) % 7;
+      if (forwardDist === 1 || backwardDist === 1) {
+        const cKeywords = extractMuscleKeywords(cDay.muscleGroup || cDay.title, cDay.exercises);
+        const overlap = [...candidateKeywords].filter(k => cKeywords.has(k));
+        if (overlap.length > 0) {
+          const relationText = forwardDist === 1
+            ? `el día anterior (${cDay.dayName}, ${cDay.title})`
+            : `el día siguiente ya completado (${cDay.dayName}, ${cDay.title})`;
+          return {
+            reason: `No se puede programar ${candidateDayObj.muscleGroup} en ${targetDayName} porque coincide sin descanso con ${relationText}, el cual ya fue completado (requiere mínimo 48h de recuperación).`,
+            hoursSince: 24,
+            hoursRemaining: 24
+          };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function hasAdjacentMuscleConflictInPlan(planByDay) {
+    for (let i = 0; i < DAYS_ORDER.length; i++) {
+      const kA = DAYS_ORDER[i];
+      const kB = DAYS_ORDER[(i + 1) % DAYS_ORDER.length];
+      const overlap = hasMuscleOverlap(planByDay[kA], planByDay[kB]);
+      if (overlap.length > 0) {
+        return { dayA: kA, dayB: kB, overlap };
+      }
+    }
+    return null;
+  }
+
+  function solveHarmonicRoutineAssignment(fixedSlots, freeDayKeys, freeRoutines, options = {}) {
+    const scheduleSnapshot = options.scheduleSnapshot || state.schedule;
+    const basePlan = {};
+    for (const k of DAYS_ORDER) {
+      if (fixedSlots[k]) {
+        basePlan[k] = fixedSlots[k];
+      }
+    }
+
+    // Si hay slots libres y coinciden en cantidad, primero verificar si el orden natural/actual ya es 100% libre de conflictos
+    if (freeDayKeys.length === freeRoutines.length) {
+      const naturalPlan = { ...basePlan };
+      let naturalValid = true;
+      for (let i = 0; i < freeDayKeys.length; i++) {
+        const dKey = freeDayKeys[i];
+        const routine = freeRoutines[i];
+        if (!routine) { naturalValid = false; break; }
+        naturalPlan[dKey] = routine;
+        if (findRecoveryConflictForSlot(dKey, routine, scheduleSnapshot)) {
+          naturalValid = false;
+          break;
+        }
+      }
+      if (naturalValid && !hasAdjacentMuscleConflictInPlan(naturalPlan)) {
+        return { plan: naturalPlan, needsRecalc: false };
+      }
+    }
+
+    if (freeDayKeys.length === 0) {
+      if (hasAdjacentMuscleConflictInPlan(basePlan)) return null;
+      return { plan: basePlan, needsRecalc: false };
+    }
+
+    const used = Array(freeRoutines.length).fill(false);
+    const currentPlan = { ...basePlan };
+    let bestPlan = null;
+    let bestDisplacement = Infinity;
+
+    function checkNeighborsForSlot(slotKey, candidateRoutine) {
+      const idx = DAYS_ORDER.indexOf(slotKey);
+      const prevKey = DAYS_ORDER[(idx - 1 + DAYS_ORDER.length) % DAYS_ORDER.length];
+      const nextKey = DAYS_ORDER[(idx + 1) % DAYS_ORDER.length];
+      if (currentPlan[prevKey] && hasMuscleOverlap(currentPlan[prevKey], candidateRoutine).length > 0) {
+        return false;
+      }
+      if (currentPlan[nextKey] && hasMuscleOverlap(currentPlan[nextKey], candidateRoutine).length > 0) {
+        return false;
+      }
+      return !findRecoveryConflictForSlot(slotKey, candidateRoutine, scheduleSnapshot);
+    }
+
+    function backtrack(pos, displacement) {
+      if (displacement >= bestDisplacement) return;
+      if (pos === freeDayKeys.length) {
+        if (!hasAdjacentMuscleConflictInPlan(currentPlan)) {
+          bestPlan = { ...currentPlan };
+          bestDisplacement = displacement;
+        }
+        return;
+      }
+
+      const slotKey = freeDayKeys[pos];
+      for (let rIdx = 0; rIdx < freeRoutines.length; rIdx++) {
+        if (used[rIdx]) continue;
+        const routine = freeRoutines[rIdx];
+        if (!checkNeighborsForSlot(slotKey, routine)) continue;
+        used[rIdx] = true;
+        currentPlan[slotKey] = routine;
+        const stepCost = rIdx === pos ? 0 : 1;
+        backtrack(pos + 1, displacement + stepCost);
+        delete currentPlan[slotKey];
+        used[rIdx] = false;
+      }
+    }
+
+    backtrack(0, 0);
+    if (!bestPlan) return null;
+    return { plan: bestPlan, needsRecalc: true };
+  }
+
+  function evaluateDaySwap(dayAId, dayBId) {
+    const a = state.schedule?.[dayAId];
+    const b = state.schedule?.[dayBId];
+    if (!a || !b || dayAId === dayBId) {
+      return {
+        canSwap: false,
+        reason: 'Selecciona dos días distintos de la semana para realizar el intercambio.',
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    if (isScheduleDayLocked(dayAId)) {
+      return {
+        canSwap: false,
+        reason: `No puedes intercambiar ${a.dayName} (${a.title}) porque ese entrenamiento ya fue completado y registrado.`,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    if (isScheduleDayLocked(dayBId)) {
+      return {
+        canSwap: false,
+        reason: `No puedes intercambiar con ${b.dayName} (${b.title}) porque ese entrenamiento ya fue completado y registrado.`,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    const aIsRest = isRestDay(dayAId);
+    const bIsRest = isRestDay(dayBId);
+    if (aIsRest && bIsRest) {
+      return {
+        canSwap: false,
+        reason: `Ambos días (${a.dayName} y ${b.dayName}) son días de descanso; no hay entrenamiento que intercambiar.`,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    // 1. Verificar descanso biológico de 48h (historial reciente y días completados adyacentes) para los dos destinos
+    const conflictIntoA = findRecoveryConflictForSlot(dayAId, b, state.schedule, { ignoreDayKeys: [dayBId] });
+    if (conflictIntoA) {
+      return {
+        canSwap: false,
+        reason: conflictIntoA.reason,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    const conflictIntoB = findRecoveryConflictForSlot(dayBId, a, state.schedule, { ignoreDayKeys: [dayAId] });
+    if (conflictIntoB) {
+      return {
+        canSwap: false,
+        reason: conflictIntoB.reason,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    // 2. Construir el mapa del calendario después del intercambio directo
+    const restEntry = {
+      title: '🌿 Día de descanso',
+      subtitle: '🌿 Día de descanso',
+      muscleGroup: '🌿 Día de descanso',
+      accentHue: 45,
+      estimatedMinutes: 0,
+      exercises: [],
+      isRestDay: true
+    };
+
+    const fixedSlots = {};
+    fixedSlots[dayAId] = bIsRest ? deepClone(restEntry) : { ...deepClone(b), isRestDay: false };
+    fixedSlots[dayBId] = aIsRest ? deepClone(restEntry) : { ...deepClone(a), isRestDay: false };
+
+    const freeDayKeys = [];
+    const freeRoutines = [];
+    for (const k of DAYS_ORDER) {
+      if (k === dayAId || k === dayBId) continue;
+      if (isScheduleDayLocked(k) || isRestDay(k)) {
+        fixedSlots[k] = isRestDay(k) ? deepClone(restEntry) : { ...deepClone(state.schedule[k]), isRestDay: false };
+      } else {
+        freeDayKeys.push(k);
+        freeRoutines.push({ ...deepClone(state.schedule[k]), isRestDay: false });
+      }
+    }
+
+    // 3. Verificar si los slots fijos (intercambiados + completados + descansos) chocan directamente entre sí
+    for (let i = 0; i < DAYS_ORDER.length; i++) {
+      const k1 = DAYS_ORDER[i];
+      const k2 = DAYS_ORDER[(i + 1) % DAYS_ORDER.length];
+      if (fixedSlots[k1] && fixedSlots[k2]) {
+        const overlap = hasMuscleOverlap(fixedSlots[k1], fixedSlots[k2]);
+        if (overlap.length > 0) {
+          const d1Name = state.schedule[k1].dayName;
+          const d2Name = state.schedule[k2].dayName;
+          return {
+            canSwap: false,
+            reason: `No se puede intercambiar ${a.dayName} con ${b.dayName} porque dejaría el mismo grupo muscular (${overlap.join(', ')}) en días seguidos (${d1Name} y ${d2Name}) sin completar el descanso necesario.`,
+            needsRecalc: false,
+            recalculatedPlan: null
+          };
+        }
+      }
+    }
+
+    // 4. Resolver y recalcular armónicamente los demás días no completados si hubo colisión vecina
+    const solved = solveHarmonicRoutineAssignment(fixedSlots, freeDayKeys, freeRoutines, { scheduleSnapshot: state.schedule });
+    if (!solved) {
+      return {
+        canSwap: false,
+        reason: `No es posible intercambiar ${a.dayName} con ${b.dayName} respetando los días ya completados, el día de descanso y la regla de no repetir músculos sin descanso.`,
+        needsRecalc: false,
+        recalculatedPlan: null
+      };
+    }
+
+    return {
+      canSwap: true,
+      reason: solved.needsRecalc
+        ? `Intercambiarás ${getSwapDayLabel(a)} con ${getSwapDayLabel(b)} y se recalculará el resto de días pendientes para evitar repetir músculos seguidos.`
+        : `Intercambiarás ${getSwapDayLabel(a)} con ${getSwapDayLabel(b)}.`,
+      needsRecalc: solved.needsRecalc,
+      recalculatedPlan: solved.plan
+    };
   }
 
   function evaluateMuscleRecoveryForMove(sourceDayId = state.selectedDay) {
@@ -1157,6 +1521,14 @@
           conflictMuscle: targetDay?.muscleGroup
         };
       }
+      return {
+        canMove: false,
+        reason: `El entrenamiento de hoy (${targetDay?.dayName}, ${targetDay?.title}) ya fue completado y registrado. No puedes sobrescribir una sesión culminada.`,
+        hoursSince: 0,
+        hoursRequired: 48,
+        hoursRemaining: 48,
+        conflictMuscle: targetDay?.muscleGroup
+      };
     }
 
     // 3. Evaluar historial de entrenamientos terminados
@@ -1324,6 +1696,11 @@
 
     if (isRestDay(currentRealDay)) {
       showCelebrationToast('ℹ️ Hoy ya es tu día de descanso programado.');
+      return;
+    }
+
+    if (isScheduleDayLocked(currentRealDay)) {
+      showCelebrationToast(`⛔ Hoy (${day.dayName}) ya completaste tu entrenamiento; no puedes cambiarlo a día de descanso.`);
       return;
     }
 
@@ -1664,8 +2041,11 @@
     // B. Rutina movida explícitamente
     if (movedSourceDayId && movedTargetDayId && activeTrainingDayKeys.includes(movedTargetDayId)) {
       if (!planAssignment[movedTargetDayId]) {
-        const sourceRoutine = masterRoutines.find((r, idx) => !usedIndices.has(idx) && r.canonicalDayKey === movedSourceDayId) ||
-          state.schedule[movedSourceDayId] ||
+        const currentSourceDay = state.schedule[movedSourceDayId];
+        const sourceRoutine = (currentSourceDay && Array.isArray(currentSourceDay.exercises) && currentSourceDay.exercises.length > 0
+          ? currentSourceDay
+          : null) ||
+          masterRoutines.find((r, idx) => !usedIndices.has(idx) && r.canonicalDayKey === movedSourceDayId) ||
           masterRoutines.find((r, idx) => !usedIndices.has(idx));
 
         if (sourceRoutine) {
@@ -1679,11 +2059,15 @@
             isLocked: false
           };
           const matchIdx = masterRoutines.findIndex((r, idx) => !usedIndices.has(idx) && (
-            r.canonicalDayKey === movedSourceDayId ||
-            r.muscleGroup === sourceRoutine.muscleGroup ||
-            r.title === sourceRoutine.title
+            r.title === sourceRoutine.title ||
+            r.muscleGroup === sourceRoutine.muscleGroup
           ));
-          if (matchIdx !== -1) usedIndices.add(matchIdx);
+          if (matchIdx !== -1) {
+            usedIndices.add(matchIdx);
+          } else {
+            const fallbackIdx = masterRoutines.findIndex((r, idx) => !usedIndices.has(idx) && r.canonicalDayKey === movedSourceDayId);
+            if (fallbackIdx !== -1) usedIndices.add(fallbackIdx);
+          }
         }
       }
     }
@@ -1692,22 +2076,41 @@
     const unassignedRoutines = masterRoutines.filter((r, idx) => !usedIndices.has(idx));
     const unassignedDayKeys = activeTrainingDayKeys.filter(dKey => !planAssignment[dKey]);
 
-    // D. Distribución armónica continua
+    // D. Distribución armónica continua evitando repetir músculos seguidos y respetando descansos
+    let orderedDayKeys = unassignedDayKeys;
     if (restDayToSet) {
       const restDayIndex = DAYS_ORDER.indexOf(restDayToSet);
       const daysBeforeRest = unassignedDayKeys.filter(k => DAYS_ORDER.indexOf(k) < restDayIndex);
       const daysAfterRest = unassignedDayKeys.filter(k => DAYS_ORDER.indexOf(k) > restDayIndex);
+      orderedDayKeys = [...daysBeforeRest, ...daysAfterRest];
+    }
 
-      daysBeforeRest.forEach((dKey, idx) => {
-        planAssignment[dKey] = unassignedRoutines[idx] || masterRoutines[idx % masterRoutines.length];
-      });
+    const fixedSlots = {};
+    finalRestDayKeys.forEach(restKey => {
+      fixedSlots[restKey] = {
+        title: '🌿 Día de descanso',
+        subtitle: '🌿 Día de descanso',
+        muscleGroup: '🌿 Día de descanso',
+        exercises: [],
+        isRestDay: true
+      };
+    });
+    for (const dKey of Object.keys(planAssignment)) {
+      fixedSlots[dKey] = planAssignment[dKey];
+    }
 
-      const remainingAfter = unassignedRoutines.slice(daysBeforeRest.length);
-      daysAfterRest.forEach((dKey, idx) => {
-        planAssignment[dKey] = remainingAfter[idx] || masterRoutines[idx % masterRoutines.length];
+    const harmonicSolved = (orderedDayKeys.length === unassignedRoutines.length)
+      ? solveHarmonicRoutineAssignment(fixedSlots, orderedDayKeys, unassignedRoutines, { scheduleSnapshot: state.schedule })
+      : null;
+
+    if (harmonicSolved && harmonicSolved.plan) {
+      orderedDayKeys.forEach(dKey => {
+        if (harmonicSolved.plan[dKey]) {
+          planAssignment[dKey] = harmonicSolved.plan[dKey];
+        }
       });
     } else {
-      unassignedDayKeys.forEach((dKey, idx) => {
+      orderedDayKeys.forEach((dKey, idx) => {
         planAssignment[dKey] = unassignedRoutines[idx] || masterRoutines[idx % masterRoutines.length];
       });
     }
@@ -1767,6 +2170,11 @@
 
     if (isRestDay(currentRealDay)) {
       showCelebrationToast('ℹ️ Hoy ya es tu día de descanso programado.');
+      return false;
+    }
+
+    if (isScheduleDayLocked(currentRealDay)) {
+      showCelebrationToast(`⛔ Hoy (${day.dayName}) ya completaste tu entrenamiento; no puedes cambiarlo a día de descanso.`);
       return false;
     }
 
@@ -2495,8 +2903,10 @@
     const dayCompleted = isDayCompleted(state.selectedDay);
     const isRest = isRestDay(state.selectedDay);
 
+    const organizeMenu = document.querySelector('.day-organize-menu');
+
     if (isRest) {
-      // 1. Día de descanso: Solo subtítulo del día, botón de mover entrenamiento a Hoy, y panel de descanso
+      // 1. Día de descanso: Solo subtítulo del día y panel de descanso
       // Sin grupo muscular, sin textos ni subtítulos de entrenamiento
       if (titleEl) {
         titleEl.textContent = `${day.dayName}: 🌿 Día de descanso`;
@@ -2519,9 +2929,20 @@
         volumePillEl.textContent = '';
         volumePillEl.style.display = 'none';
       }
+      const canOrganizeRestDay = state.selectedDay !== 'domingo' || day.status === 'skipped_to_sunday';
       if (exceptionBtn) {
-        exceptionBtn.style.display = 'none';
-        exceptionBtn.hidden = true;
+        if (canOrganizeRestDay) {
+          exceptionBtn.style.display = '';
+          exceptionBtn.hidden = false;
+          if (exceptionLabel) {
+            exceptionLabel.textContent = day.status === 'skipped_to_sunday'
+              ? 'Revertir excepción y entrenar hoy'
+              : 'Intercambiar o revertir día de descanso';
+          }
+        } else {
+          exceptionBtn.style.display = 'none';
+          exceptionBtn.hidden = true;
+        }
       }
       if (anatomyCollapsible) {
         anatomyCollapsible.hidden = true;
@@ -2535,6 +2956,10 @@
       if (switchRestBtn) {
         switchRestBtn.style.display = 'none';
         switchRestBtn.hidden = true;
+      }
+      if (organizeMenu) {
+        organizeMenu.hidden = !canOrganizeRestDay;
+        if (!canOrganizeRestDay) organizeMenu.removeAttribute('open');
       }
 
       if (startBtn) {
@@ -2627,8 +3052,9 @@
       warmupChecklistCard.hidden = false;
     }
 
+    const canOrganizeTrainingDay = isViewingToday || state.selectedDay === 'domingo' || day.status === 'skipped_to_sunday';
     if (exceptionBtn && exceptionLabel) {
-      if (state.selectedDay === 'domingo' || !isViewingToday) {
+      if (!canOrganizeTrainingDay) {
         exceptionBtn.style.display = 'none';
         exceptionBtn.hidden = true;
       } else if (day.status === 'skipped_to_sunday') {
@@ -2671,6 +3097,12 @@
         switchRestBtn.style.display = 'none';
         switchRestBtn.hidden = true;
       }
+    }
+
+    if (organizeMenu) {
+      const hasVisibleOrganizeAction = canOrganizeTrainingDay || isViewingToday;
+      organizeMenu.hidden = !hasVisibleOrganizeAction;
+      if (!hasVisibleOrganizeAction) organizeMenu.removeAttribute('open');
     }
 
 
@@ -7176,17 +7608,42 @@
       option.disabled = dayId === state.selectedDay;
       select.append(option);
     }
-    select.value = [...select.options].some(option => option.value === previous && !option.disabled)
-      ? previous : ([...select.options].find(option => !option.disabled)?.value || '');
+    const validPrevious = [...select.options].some(option => option.value === previous && !option.disabled);
+    if (validPrevious) {
+      select.value = previous;
+    } else {
+      const preferredOption = [...select.options].find(option => !option.disabled && evaluateDaySwap(state.selectedDay, option.value).canSwap);
+      const fallbackOption = [...select.options].find(option => !option.disabled);
+      select.value = preferredOption?.value || fallbackOption?.value || '';
+    }
     renderSwapDayPreview();
   }
 
   function renderSwapDayPreview() {
     const preview = document.getElementById('swap-day-preview');
+    const confirmBtn = document.getElementById('btn-confirm-exception');
+    const targetId = document.getElementById('swap-target-day')?.value;
     const source = state.schedule[state.selectedDay];
-    const target = state.schedule[document.getElementById('swap-target-day')?.value];
-    if (preview) preview.textContent = source && target
-      ? `Intercambiarás ${getSwapDayLabel(source)} con ${getSwapDayLabel(target)}.` : '';
+    const target = state.schedule[targetId];
+    const isSwapMode = document.querySelector('input[name="exceptionMode"]:checked')?.value === 'swap_with_day';
+
+    if (!source || !target) {
+      if (preview) {
+        preview.textContent = '';
+        preview.classList.remove('is-blocked');
+      }
+      if (confirmBtn) confirmBtn.disabled = false;
+      return;
+    }
+
+    const evaluation = evaluateDaySwap(state.selectedDay, targetId);
+    if (preview) {
+      preview.textContent = evaluation.canSwap ? evaluation.reason : `⛔ ${evaluation.reason}`;
+      preview.classList.toggle('is-blocked', !evaluation.canSwap);
+    }
+    if (confirmBtn) {
+      confirmBtn.disabled = Boolean(isSwapMode && !evaluation.canSwap);
+    }
   }
 
   function openExceptionDialog() {
@@ -7199,10 +7656,47 @@
     }
 
     const dialog = document.getElementById('exception-dialog');
+    const isRest = isRestDay(state.selectedDay);
+    const isSunday = state.selectedDay === 'domingo';
+
+    const radios = [...document.querySelectorAll('input[name="exceptionMode"]')];
+    radios.forEach(radio => {
+      const card = radio.closest('.radio-card');
+      const hideForRest = isRest && radio.value !== 'swap_with_day';
+      const hideForSunday = !isRest && isSunday && (radio.value === 'move_to_sunday' || radio.value === 'shift_chain_to_sunday');
+      const shouldHide = hideForRest || hideForSunday;
+      if (card) card.hidden = shouldHide;
+      radio.disabled = shouldHide;
+    });
+
+    const checkedRadio = radios.find(r => r.checked && !r.disabled);
+    const swapRadio = radios.find(r => r.value === 'swap_with_day');
+    if (isRest && swapRadio) {
+      swapRadio.checked = true;
+    } else if (!checkedRadio) {
+      if (isSunday && swapRadio && !swapRadio.disabled) {
+        swapRadio.checked = true;
+      } else {
+        const firstEnabled = radios.find(r => !r.disabled);
+        if (firstEnabled) firstEnabled.checked = true;
+      }
+    }
+
+    const swapWrap = document.getElementById('swap-day-selector-wrap');
+    if (swapWrap) {
+      swapWrap.hidden = !swapRadio?.checked;
+    }
+
     renderSwapDaySelector();
     const descEl = document.getElementById('exception-dialog-desc');
     if (descEl) {
-      descEl.innerHTML = `Configura qué hacer con la rutina de <strong>${currentDay.dayName} (${currentDay.title})</strong> si hoy no se entrenará:`;
+      if (isRest) {
+        descEl.innerHTML = `<strong>${currentDay.dayName}</strong> está configurado como <strong>Día de descanso</strong>. Puedes intercambiarlo con otro día de la semana (por ejemplo, si lo cambiaste por error):`;
+      } else if (isSunday) {
+        descEl.innerHTML = `Domingo tiene asignado el entrenamiento <strong>${currentDay.title}</strong>. Puedes intercambiarlo con otro día de la semana o ajustar tu rutina:`;
+      } else {
+        descEl.innerHTML = `Configura qué hacer con la rutina de <strong>${currentDay.dayName} (${currentDay.title})</strong> si hoy no se entrenará:`;
+      }
     }
     if (dialog && typeof dialog.showModal === 'function') {
       dialog.showModal();
@@ -7548,6 +8042,7 @@
         if (swapWrap) {
           swapWrap.hidden = radio.value !== 'swap_with_day' || !radio.checked;
         }
+        renderSwapDayPreview();
       });
     });
 
@@ -8402,6 +8897,7 @@
     moveDayToSunday,
     shiftChainToSunday,
     swapDays,
+    evaluateDaySwap,
     restoreOriginalSchedule,
     formatLoadBadge,
     toggleExerciseLoadUnit,

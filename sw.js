@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rendo-fit-v26';
+const CACHE_NAME = 'rendo-fit-v27';
 const ASSETS = [
   './',
   './index.html',
