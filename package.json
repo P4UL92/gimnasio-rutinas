@@ -1,12 +1,12 @@
 {
-  "name": "gimnasio-rutinas",
+  "name": "rendo-fit",
   "version": "1.0.0",
   "description": "Aplicación Android de rutinas de gimnasio de Lunes a Sábado con reprogramación al Domingo, soporte de pesos en kg y niveles de polea",
   "main": "app.js",
   "scripts": {
     "build": "node tools/build_web_dist.cjs",
     "start": "node tools/serve.cjs",
-    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs",
+    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs && node tools/test_female_media.cjs && node tools/test_interface.cjs && node tools/test_optional_tools.cjs && node tools/test_palette_colors.cjs && node tools/test_sleep.cjs && node tools/test_day_swap.cjs",
     "test:media": "node tools/test_media.cjs",
     "test:android-prepare": "node tools/test_android_prepare.cjs",
     "android:prepare": "node tools/prepare_android.cjs",

@@ -1,6 +1,6 @@
 # PROTOCOLO DE CONTINUIDAD AUTOMÁTICA DE CONVERSACIONES
 
-Este documento define la directiva establecida para el desarrollo continuo de **Gimnasio Rutinas Pro**.
+Este documento define la directiva establecida para el desarrollo continuo de **Rendo Fit**.
 
 ## Procedimiento ante Límite de Conversación
 
@@ -16,7 +16,7 @@ Cuando la conversación actual se aproxime al límite de contexto o el usuario s
    Entregar al usuario el bloque listo para iniciar la nueva conversación con el siguiente formato estandarizado:
 
 ```markdown
-Hola, continúa con el desarrollo de la aplicación Gimnasio Rutinas Pro en este dispositivo:
+Hola, continúa con el desarrollo de la aplicación Rendo Fit en este dispositivo:
 - Repositorio: /data/data/com.termux/files/home/gimnasio-rutinas (rama main)
 - Servidor de pruebas activo en: http://127.0.0.1:8080 (localhost)
 - Estado actual: Versión v1.9 completada (Perfil biométrico inicial obligatorio, cargas dinámicas basadas en sexo/edad/peso/objetivo, sustitución de ejercicios por máquina ocupada con 3 alternativas y acomodador inteligente de días perdidos).

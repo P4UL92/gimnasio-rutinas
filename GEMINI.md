@@ -1,4 +1,4 @@
-# DIRECTIVAS DE DESARROLLO Y CONTINUIDAD - GIMNASIO RUTINAS PRO
+# DIRECTIVAS DE DESARROLLO Y CONTINUIDAD - RENDO FIT
 
 ## 1. Directiva Mandatoria de Continuidad entre Conversaciones
 > **REGLA CRÍTICA**: Cada vez que una conversación se acerque al límite de tokens/contexto, o se vaya a iniciar una nueva conversación para continuar el desarrollo, el agente DEBE proporcionar un **Prompt de Continuidad Estructurado** listo para copiar y pegar en la nueva sesión (o el usuario puede usarlo para retomar al instante).

@@ -1,0 +1,339 @@
+{
+  "date": "2026-12-02",
+  "mode": "built-in image_gen edit",
+  "dimensions": [
+    1536,
+    512
+  ],
+  "frames": 3,
+  "prompts": {
+    "training": "Use case: precise-object-edit. Edit target: the attached THREE-PANEL exercise sprite sheet. Create its FEMALE USER version. Change ONLY the human athlete from the adult man to the SAME adult athletic WOMAN across all three panels, with natural athletic proportions, dark hair tied in a ponytail, grey sleeveless training top, dark athletic shorts and black training shoes. Keep EXACTLY the same exercise, same equipment and attachments, same grip and hand/foot placement, same joint angles and body position in EACH corresponding panel. Keep the apparatus geometry, cables, benches, weights, background, camera, framing, panel dimensions and three-column single-row layout unchanged. Full body visible as in original, no text, no labels, no extra people, no arrows, no SVG. Preserve the three distinct motion phases; do not swap sides or equipment. Clean realistic 3D educational style matching the original. Output a 3:1 raster sprite sheet with three equal square panels.",
+    "warmup": "Use case: precise-object-edit. Edit target: the attached THREE-PANEL exercise sprite sheet. Create its FEMALE USER version. Change ONLY the human athlete from the adult man to the SAME adult athletic WOMAN across all three panels, with natural athletic proportions, dark hair tied in a ponytail, grey sleeveless training top, dark athletic shorts and footwear matching the reference (remain barefoot if barefoot). Keep EXACTLY the same exercise, same equipment and attachments, same grip and hand/foot placement, same joint angles and body position in EACH corresponding panel. Keep the apparatus geometry, cables, benches, weights, background, camera, framing, panel dimensions and three-column single-row layout unchanged. Full body visible as in original, no text, no labels, no extra people, no arrows, no SVG. Preserve the three distinct motion phases; do not swap sides or equipment. Clean realistic 3D educational style matching the original. Output a 3:1 raster sprite sheet with three equal square panels."
+  },
+  "assets": [
+    {
+      "key": "cable-bicep-curl",
+      "source": "assets/sprites/verified/cable-bicep-curl.jpg",
+      "target": "assets/sprites/verified/female/cable-bicep-curl.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-crossover",
+      "source": "assets/sprites/verified/cable-crossover.jpg",
+      "target": "assets/sprites/verified/female/cable-crossover.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-crunch-abs",
+      "source": "assets/sprites/verified/cable-crunch-abs.jpg",
+      "target": "assets/sprites/verified/female/cable-crunch-abs.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-hip-abduction",
+      "source": "assets/sprites/verified/cable-hip-abduction.jpg",
+      "target": "assets/sprites/verified/female/cable-hip-abduction.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-hip-adduction",
+      "source": "assets/sprites/verified/cable-hip-adduction.jpg",
+      "target": "assets/sprites/verified/female/cable-hip-adduction.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-lateral-raise",
+      "source": "assets/sprites/verified/cable-lateral-raise.jpg",
+      "target": "assets/sprites/verified/female/cable-lateral-raise.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-pull-through",
+      "source": "assets/sprites/verified/cable-pull-through.jpg",
+      "target": "assets/sprites/verified/female/cable-pull-through.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "cable-pullover",
+      "source": "assets/sprites/verified/cable-pullover.jpg",
+      "target": "assets/sprites/verified/female/cable-pullover.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "calf-raise",
+      "source": "assets/sprites/verified/calf-raise.jpg",
+      "target": "assets/sprites/verified/female/calf-raise.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "chest-press",
+      "source": "assets/sprites/verified/chest-press.jpg",
+      "target": "assets/sprites/verified/female/chest-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-bench-press",
+      "source": "assets/sprites/verified/dumbbell-bench-press.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-bench-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-lunge",
+      "source": "assets/sprites/verified/dumbbell-lunge.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-lunge.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-pullover",
+      "source": "assets/sprites/verified/dumbbell-pullover.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-pullover.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-romanian-deadlift",
+      "source": "assets/sprites/verified/dumbbell-romanian-deadlift.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-romanian-deadlift.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-row",
+      "source": "assets/sprites/verified/dumbbell-row.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-row.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-shoulder-press",
+      "source": "assets/sprites/verified/dumbbell-shoulder-press.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-shoulder-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "dumbbell-shrug",
+      "source": "assets/sprites/verified/dumbbell-shrug.jpg",
+      "target": "assets/sprites/verified/female/dumbbell-shrug.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "face-pull",
+      "source": "assets/sprites/verified/face-pull.jpg",
+      "target": "assets/sprites/verified/female/face-pull.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "goblet-squat",
+      "source": "assets/sprites/verified/goblet-squat.jpg",
+      "target": "assets/sprites/verified/female/goblet-squat.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hack-squat",
+      "source": "assets/sprites/verified/hack-squat.jpg",
+      "target": "assets/sprites/verified/female/hack-squat.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hammer-curl",
+      "source": "assets/sprites/verified/hammer-curl.jpg",
+      "target": "assets/sprites/verified/female/hammer-curl.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hamstring-curl",
+      "source": "assets/sprites/verified/hamstring-curl.jpg",
+      "target": "assets/sprites/verified/female/hamstring-curl.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hip-abductor",
+      "source": "assets/sprites/verified/hip-abductor.jpg",
+      "target": "assets/sprites/verified/female/hip-abductor.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hip-adductor",
+      "source": "assets/sprites/verified/hip-adductor.jpg",
+      "target": "assets/sprites/verified/female/hip-adductor.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "hip-thrust",
+      "source": "assets/sprites/verified/hip-thrust.jpg",
+      "target": "assets/sprites/verified/female/hip-thrust.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "incline-chest-press",
+      "source": "assets/sprites/verified/incline-chest-press.jpg",
+      "target": "assets/sprites/verified/female/incline-chest-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "lateral-raise",
+      "source": "assets/sprites/verified/lateral-raise.jpg",
+      "target": "assets/sprites/verified/female/lateral-raise.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "leg-press",
+      "source": "assets/sprites/verified/leg-press.jpg",
+      "target": "assets/sprites/verified/female/leg-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "machine-dips",
+      "source": "assets/sprites/verified/machine-dips.jpg",
+      "target": "assets/sprites/verified/female/machine-dips.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "machine-wide-back",
+      "source": "assets/sprites/verified/machine-wide-back.jpg",
+      "target": "assets/sprites/verified/female/machine-wide-back.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "pec-deck-fly",
+      "source": "assets/sprites/verified/pec-deck-fly.jpg",
+      "target": "assets/sprites/verified/female/pec-deck-fly.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "preacher-machine-curl",
+      "source": "assets/sprites/verified/preacher-machine-curl.jpg",
+      "target": "assets/sprites/verified/female/preacher-machine-curl.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "pulley-narrow-back",
+      "source": "assets/sprites/verified/pulley-narrow-back.jpg",
+      "target": "assets/sprites/verified/female/pulley-narrow-back.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "quad-extension",
+      "source": "assets/sprites/verified/quad-extension.jpg",
+      "target": "assets/sprites/verified/female/quad-extension.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "rear-delt-shrugs",
+      "source": "assets/sprites/verified/rear-delt-shrugs.jpg",
+      "target": "assets/sprites/verified/female/rear-delt-shrugs.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "romanian-deadlift",
+      "source": "assets/sprites/verified/romanian-deadlift.jpg",
+      "target": "assets/sprites/verified/female/romanian-deadlift.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "seated-cable-row",
+      "source": "assets/sprites/verified/seated-cable-row.jpg",
+      "target": "assets/sprites/verified/female/seated-cable-row.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "seated-calf-raise",
+      "source": "assets/sprites/verified/seated-calf-raise.jpg",
+      "target": "assets/sprites/verified/female/seated-calf-raise.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "seated-hamstring-curl",
+      "source": "assets/sprites/verified/seated-hamstring-curl.jpg",
+      "target": "assets/sprites/verified/female/seated-hamstring-curl.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "shoulder-press",
+      "source": "assets/sprites/verified/shoulder-press.jpg",
+      "target": "assets/sprites/verified/female/shoulder-press.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "tricep-overhead",
+      "source": "assets/sprites/verified/tricep-overhead.jpg",
+      "target": "assets/sprites/verified/female/tricep-overhead.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "tricep-pushdown",
+      "source": "assets/sprites/verified/tricep-pushdown.jpg",
+      "target": "assets/sprites/verified/female/tricep-pushdown.jpg",
+      "prompt": "training"
+    },
+    {
+      "key": "warmup-ankle-dorsi",
+      "source": "assets/sprites/verified/warmup-ankle-dorsi.jpg",
+      "target": "assets/sprites/verified/female/warmup-ankle-dorsi.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-arm-elbow-curl",
+      "source": "assets/sprites/verified/warmup-arm-elbow-curl.jpg",
+      "target": "assets/sprites/verified/female/warmup-arm-elbow-curl.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-chest-open",
+      "source": "assets/sprites/verified/warmup-chest-open.jpg",
+      "target": "assets/sprites/verified/female/warmup-chest-open.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-core-plank",
+      "source": "assets/sprites/verified/warmup-core-plank.jpg",
+      "target": "assets/sprites/verified/female/warmup-core-plank.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-dislocate",
+      "source": "assets/sprites/verified/warmup-dislocate.jpg",
+      "target": "assets/sprites/verified/female/warmup-dislocate.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-glute-bridge",
+      "source": "assets/sprites/verified/warmup-glute-bridge.jpg",
+      "target": "assets/sprites/verified/female/warmup-glute-bridge.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-hip-mobility",
+      "source": "assets/sprites/verified/warmup-hip-mobility.jpg",
+      "target": "assets/sprites/verified/female/warmup-hip-mobility.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-joint-circles",
+      "source": "assets/sprites/verified/warmup-joint-circles.jpg",
+      "target": "assets/sprites/verified/female/warmup-joint-circles.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-rotator",
+      "source": "assets/sprites/verified/warmup-rotator.jpg",
+      "target": "assets/sprites/verified/female/warmup-rotator.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-scapular",
+      "source": "assets/sprites/verified/warmup-scapular.jpg",
+      "target": "assets/sprites/verified/female/warmup-scapular.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "warmup-ytw-scapular",
+      "source": "assets/sprites/verified/warmup-ytw-scapular.jpg",
+      "target": "assets/sprites/verified/female/warmup-ytw-scapular.jpg",
+      "prompt": "warmup"
+    },
+    {
+      "key": "wide-cable-pulldown",
+      "source": "assets/sprites/verified/wide-cable-pulldown.jpg",
+      "target": "assets/sprites/verified/female/wide-cable-pulldown.jpg",
+      "prompt": "training"
+    }
+  ]
+}

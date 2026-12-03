@@ -65,8 +65,17 @@ function jpegDimensions(buffer) {
   }
   throw Error('JPEG sin dimensiones');
 }
-for (const file of fs.readdirSync(path.join(root, 'assets/sprites/verified'))) {
+const maleFiles = fs.readdirSync(path.join(root, 'assets/sprites/verified'), { withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith('.jpg')).map(entry => entry.name).sort();
+const femaleFiles = fs.readdirSync(path.join(root, 'assets/sprites/verified/female')).sort();
+assert.deepEqual(femaleFiles, maleFiles, 'Cada lámina masculina necesita su equivalente femenino');
+for (const file of maleFiles) {
   assert.deepEqual(jpegDimensions(fs.readFileSync(path.join(root, 'assets/sprites/verified', file))), [1536, 512]);
+  const femalePath = `assets/sprites/verified/female/${file}`;
+  const female = fs.readFileSync(path.join(root, femalePath));
+  assert.deepEqual(jpegDimensions(female), [1536, 512]);
+  assert.ok(cachedPaths.has(femalePath), `Debe estar disponible sin conexión: ${femalePath}`);
+  assert.ok(!female.equals(fs.readFileSync(path.join(root, 'assets/sprites/verified', file))), 'La versión femenina debe ser una imagen propia');
 }
 const type = name => v.detectExerciseAnimationType({ name });
 assert.equal(type('Prensa de piernas inclinada'), 'leg-press');
@@ -90,5 +99,5 @@ for (const entry of v.EXERCISE_LIBRARY) {
   assert.ok(cachedPaths.has(media.spriteUrl));
   assert.ok(fs.existsSync(path.join(root, media.spriteUrl)));
 }
-assert.equal(fs.readdirSync(path.join(root, 'assets/sprites/verified')).length, 54);
-console.log(`PASS: ${exercises} ejercicios de rutina, ${warmups} calentamientos, 43 fichas y 54 láminas JPEG uniformes verificadas.`);
+assert.equal(maleFiles.length, 54);
+console.log(`PASS: ${exercises} ejercicios de rutina, ${warmups} calentamientos, 43 fichas y 108 láminas JPEG para ambos perfiles verificadas.`);

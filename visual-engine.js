@@ -82,7 +82,12 @@
     };
   }
 
-  function getWarmupStepVisual(step, day) {
+  function getSpriteAssetUrl(assetUrl, gender = 'male') {
+    if (gender !== 'female' || !assetUrl || assetUrl.includes('/verified/female/')) return assetUrl;
+    return assetUrl.replace('assets/sprites/verified/', 'assets/sprites/verified/female/');
+  }
+
+  function getWarmupStepVisual(step, day, gender = 'male') {
     // El grupo muscular del día NO forma parte de la búsqueda: ocultaba los pasos específicos.
     const text = String(step?.label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     let type = step?.visualType;
@@ -107,7 +112,7 @@
       else if (/escapular|toracica/.test(text)) type = 'scapular';
     }
     if (exerciseType && EXERCISE_SPRITE_CATALOG[exerciseType]) {
-      const info = EXERCISE_SPRITE_CATALOG[exerciseType];
+      const info = getExerciseSpriteInfo({ spriteType: exerciseType }, gender);
       const single = info.row === 'single';
       return {
         type: exerciseType, title: step.label, instruction: text.includes('aproximacion')
@@ -117,8 +122,9 @@
         frameStyle: `background-size:300% ${single ? 100 : 200}%;animation-name:${info.row === 'bottom' ? 'playSpriteBottom' : 'playWarmupSprite'};`
       };
     }
-    return WARMUP_SPRITE_CATALOG[type] || { type: 'unavailable', title: step?.label || 'Calentamiento',
+    const visual = WARMUP_SPRITE_CATALOG[type] || { type: 'unavailable', title: step?.label || 'Calentamiento',
       instruction: 'Sigue las indicaciones de este paso.', imgUrl: '', animUrl: '', row: 'single', frameStyle: '' };
+    return { ...visual, imgUrl: getSpriteAssetUrl(visual.imgUrl, gender), animUrl: getSpriteAssetUrl(visual.animUrl, gender) };
   }
 
   // Clasifica cada ejercicio (preconfigurado o personalizado) en su patrón biomecánico exacto
@@ -205,7 +211,7 @@
   }
 
   // Mapeo de spritesheets rasterizados para cada ejercicio (Sin SVGs de animación)
-  function getExerciseSpriteInfo(exercise) {
+  function getExerciseSpriteInfo(exercise, gender = 'male') {
     // Las alternativas heredaban el sprite del músculo aunque cambiara la máquina o el gesto.
     const alternative = exercise?.categoryType || exercise?.isSwappedAlternative;
     const type = detectExerciseAnimationType(alternative
@@ -241,15 +247,15 @@
       /zancada cruzada|bulgara|buenos dias|colgado|arnold|cruces invertidos/i.test(
         String(exercise.name).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
     );
-    return info && !unsupportedVariant ? info : {
+    return info && !unsupportedVariant ? { ...info, spriteUrl: getSpriteAssetUrl(info.spriteUrl, gender) } : {
       spriteUrl: '', row: 'single', cssModifier: 'sprite-unavailable',
       label: 'Sin referencia visual para esta variante', title: exercise?.name || 'Ejercicio'
     };
   }
 
   // Genera el contenedor de imagen/sprite rasterizado del ejercicio (Cero SVGs y sin texto superpuesto sobre la imagen)
-  function renderExerciseSprite(exercise) {
-    const info = getExerciseSpriteInfo(exercise);
+  function renderExerciseSprite(exercise, gender = 'male') {
+    const info = getExerciseSpriteInfo(exercise, gender);
 
     return `
       <div class="exercise-sprite-box ${info.cssModifier}" data-sprite-type="${detectExerciseAnimationType(exercise)}" role="button" tabindex="0" title="Toca para abrir el Visor Técnico de 3 Fases" aria-label="Demostración visual del ejercicio ${exercise.name}. Toca para ampliar las 3 fases">
@@ -259,8 +265,8 @@
   }
 
   // Compatibilidad hacia atrás (retorna el componente de imagen/sprite rasterizado sin SVGs)
-  function renderExerciseIllustrationSVG(exercise) {
-    return renderExerciseSprite(exercise);
+  function renderExerciseIllustrationSVG(exercise, gender = 'male') {
+    return renderExerciseSprite(exercise, gender);
   }
 
   // Determina qué zonas anatómicas se iluminan según el día seleccionado y los músculos trabajados
@@ -1626,7 +1632,7 @@
   // Módulo Legend 1: Semáforo de Recuperación Muscular (24h/48h/72h) y Readiness Score
   function calculateReadinessAndMuscleRecovery(state, analytics) {
     const readiness = state?.readiness || { sleepHours: 7.5, energyLevel: 4, domsLevel: 2 };
-    const sleep = Math.max(3, Math.min(12, Number(readiness.sleepHours) || 7.5));
+    const sleep = Math.max(0, Math.min(24, Number.isFinite(Number(readiness.sleepHours)) ? Number(readiness.sleepHours) : 7.5));
     const energy = Math.max(1, Math.min(5, Number(readiness.energyLevel) || 4));
     const doms = Math.max(1, Math.min(5, Number(readiness.domsLevel) || 2));
 
@@ -1706,7 +1712,7 @@
 
   function generateCsvReportContent(state, daysOrder = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']) {
     const rows = [];
-    rows.push(['REPORTE OFICIAL GYM RUTINAS PRO - PLANIFICADOR 4x12']);
+    rows.push(['REPORTE OFICIAL RENDO FIT - PLANIFICADOR 4x12']);
     rows.push(['Fecha Exportacion', new Date().toISOString(), 'Plantilla Activa', state?.activeTemplate || 'default_ppl']);
     rows.push([]);
 

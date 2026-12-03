@@ -14,6 +14,9 @@ fs.mkdirSync(target, { recursive: true });
 const webFiles = [
   'index.html',
   'styles.css',
+  'interface.css',
+  'interface-theme.js',
+  'interface.js',
   'routines-data.js',
   'visual-engine.js',
   'app.js',

@@ -38,5 +38,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Gym Rutinas Pro servidor activo en http://localhost:${port} y http://127.0.0.1:${port}`);
+  console.log(`Rendo Fit servidor activo en http://localhost:${port} y http://127.0.0.1:${port}`);
 });

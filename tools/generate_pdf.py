@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generador de Especificación Técnica en PDF para Gym Rutinas Pro
+Generador de Especificación Técnica en PDF para Rendo Fit
 Arquitectura de Información, Estructura de Pantallas, Modelo de Datos y Funciones.
 """
 
@@ -30,7 +30,7 @@ class TechDocPDF(FPDF):
             return  # Portada sin cabecera repetitiva
         self.set_font('DejaVu', 'B', 8)
         self.set_text_color(100, 116, 139) # #64748B
-        self.cell(0, 7, 'GYM RUTINAS PRO · ESPECIFICACIÓN DE ESTRUCTURA Y FUNCIONES v2.1', align='L')
+        self.cell(0, 7, 'RENDO FIT · ESPECIFICACIÓN DE ESTRUCTURA Y FUNCIONES v2.1', align='L')
         self.set_font('DejaVu', '', 8)
         self.cell(0, 7, 'DOCUMENTO TÉCNICO', align='R', new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_draw_color(226, 232, 240)
@@ -45,7 +45,7 @@ class TechDocPDF(FPDF):
         self.set_draw_color(226, 232, 240)
         self.set_line_width(0.3)
         self.line(self.l_margin, self.get_y() - 2, self.w - self.r_margin, self.get_y() - 2)
-        self.cell(0, 7, 'Gym Rutinas Pro · Arquitectura Web Modular (0% SVG · Vanilla JS)', align='L')
+        self.cell(0, 7, 'Rendo Fit · Arquitectura Web Modular (0% SVG · Vanilla JS)', align='L')
         self.cell(0, 7, f'Página {self.page_no()}', align='R')
 
     def chapter_title(self, num, title):
@@ -127,7 +127,7 @@ def build_pdf(output_path):
     pdf.set_y(8)
     pdf.set_font('DejaVu', 'B', 18)
     pdf.set_text_color(255, 255, 255)
-    pdf.cell(0, 8, 'GYM RUTINAS PRO', align='C', new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(0, 8, 'RENDO FIT', align='C', new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     
     pdf.set_font('DejaVu', '', 10)
     pdf.set_text_color(56, 189, 248) # Sky blue
@@ -144,7 +144,7 @@ def build_pdf(output_path):
     # =========================================================================
     pdf.chapter_title(1, 'Resumen Ejecutivo y Filosofía Arquitectural')
     pdf.body_p(
-        'Gym Rutinas Pro es una Progressive Web App (PWA) de alto rendimiento orientada a la periodización '
+        'Rendo Fit es una Progressive Web App (PWA) de alto rendimiento orientada a la periodización '
         'del entrenamiento de fuerza, la hipertrofia muscular y la rehabilitación biomecánica. El sistema está '
         'concebido bajo principios de diseño de máxima fluidez táctil y cero dependencias pesadas:'
     )
@@ -164,7 +164,7 @@ def build_pdf(output_path):
 
     pdf.section_title('1. Pantalla Principal (#screen-home)')
     pdf.bullet('Avatar del Atleta (Superior Izquierda)', 'Insignia interactiva (#home-user-avatar-badge) que muestra el avatar estilizado en arte 9-bits suave, nombre del atleta y peso corporal. Al hacer clic, navega a la pantalla de Perfil (#screen-profile).')
-    pdf.bullet('Título Central (#home-brand-title)', 'Nombre central de la aplicación "Gym Rutinas Pro" con subtítulo de sincronización biomecánica.')
+    pdf.bullet('Título Central (#home-brand-title)', 'Nombre central de la aplicación "Rendo Fit" con subtítulo de sincronización biomecánica.')
     pdf.bullet('Copa de Progresión (#home-trophy-badge)', 'Acceso directo a la vitrina de medallas y trofeos (#trophy-cabinet-dialog), con cálculo de meses de disciplina y animación pendular.')
     pdf.bullet('Botonera Central Hero', 'Tres accesos únicos con arte visual estilizado: Entrenamiento (botón central de mayor jerarquía visual), Estadísticas y Configuración (Opciones extras).')
 

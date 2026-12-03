@@ -352,8 +352,8 @@ body.animations-paused * {
 
 .day-hero-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 12px;
   align-items: center;
 }
 
@@ -981,8 +981,13 @@ body.animations-paused .phase-pill-dot {
   justify-content: center;
 }
 
-.btn-step-load:active {
+.btn-step-load:active:not(:disabled) {
   transform: scale(0.95);
+}
+
+.btn-step-load:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .btn-toggle-unit {
@@ -3653,6 +3658,20 @@ html:active-view-transition-type(backward)::view-transition-new(root) {
   transform: translateY(0);
 }
 
+.btn-modify-day-cta {
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .day-secondary-menu {
   position: relative;
 }
@@ -5118,6 +5137,7 @@ body.animations-paused .focus-sprite-frame {
     align-items: stretch;
   }
   .btn-start-workout-cta,
+  .btn-modify-day-cta,
   .btn-switch-rest-today {
     flex: 1 1 auto;
     width: 100%;
@@ -7665,8 +7685,8 @@ details.anatomy-collapsible[open] > summary::after {
   display: none !important;
 }
 
-/* La pestaña de resumen semanal solo debe encontrarse en la pantalla de entrenamiento */
-body:not([data-active-screen="plan"]) #header-metrics-drawer {
+/* La pestaña de resumen semanal solo debe encontrarse en la pantalla de estadísticas */
+body:not([data-active-screen="stats"]) #header-metrics-drawer {
   display: none !important;
 }
 
@@ -9266,3 +9286,51 @@ details.corrective-therapy-collapsible[open]::details-content {
 #exercise-dialog input,
 #exercise-dialog select,
 #exercise-dialog textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+
+.focus-warmup-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.btn-prev-warmup-cta {
+  min-height: 46px;
+  padding: 10px 16px;
+}
+
+.warmup-step-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.warmup-step-timer-digits {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-step-pill.is-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* Garantizar que [hidden] nunca sea sobrescrito por display: flex o grid */
+[hidden],
+.focus-warmup-view[hidden],
+.focus-exercise-card[hidden],
+.focus-stepper-card[hidden],
+.btn-prev-warmup-cta[hidden],
+.btn-stepper-arrow[hidden] {
+  display: none !important;
+}

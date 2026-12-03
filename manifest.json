@@ -1,6 +1,6 @@
 {
-  "name": "Gym Rutinas Pro — Planificador Semanal",
-  "short_name": "Gym Rutinas",
+  "name": "Rendo Fit",
+  "short_name": "Rendo Fit",
   "description": "Rutinas de gimnasio de Lunes a Sábado con reprogramación al Domingo, seguimiento de series, pesos en kg y niveles de polea.",
   "start_url": "./index.html",
   "display": "standalone",

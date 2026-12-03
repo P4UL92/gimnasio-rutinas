@@ -14,6 +14,19 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+
+  function normalizeUsername(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function hasUsername() {
+    const name = normalizeUsername(state.userProfile?.username || state.userProfile?.name);
+    return name.length >= 2 && name.length <= 30 && (Boolean(state.userProfile?.username) || name.toLowerCase() !== 'atleta');
+  }
+
   const isTestEnvironment = (typeof window !== 'undefined' && Boolean(window.__TEST_MODE__));
 
   function createInitialState() {
@@ -52,6 +65,7 @@
       journalNotesByDay: {},
       warmupByDay: {},
       workoutWarmupCompletedByDay: {},
+      activeWarmupStepByDay: {},
       progressionHistory: [],
       bodyMetrics: [],
       history: [],
@@ -126,6 +140,9 @@
       if (!parsed.workoutWarmupCompletedByDay || typeof parsed.workoutWarmupCompletedByDay !== 'object') {
         parsed.workoutWarmupCompletedByDay = {};
       }
+      if (!parsed.activeWarmupStepByDay || typeof parsed.activeWarmupStepByDay !== 'object') {
+        parsed.activeWarmupStepByDay = {};
+      }
       if (!parsed.activeTemplate) {
         parsed.activeTemplate = 'default_ppl';
       }
@@ -189,6 +206,9 @@
   let restTimerInterval = null;
   let restTotalSeconds = 75;
   let restRemainingSeconds = 0;
+  let warmupTimerInterval = null;
+  let warmupTimerRemaining = 0;
+  let warmupTimerStepId = null;
   let wakeLockSentinel = null;
 
   function saveState() {
@@ -732,13 +752,22 @@
     const ex = day.exercises.find(item => item.id === exerciseId);
     if (!ex) return;
 
-    const prevVal = Number(ex.loadValue) || 0;
+    const parsedPrev = Number(ex.loadValue);
+    const prevVal = Number.isFinite(parsedPrev) ? parsedPrev : 0;
     const step = ex.loadType === 'nivel' ? 1 : 2.5;
-    const nextVal = Math.max(0, Number((prevVal + deltaDirection * step).toFixed(1)));
+    const minVal = ex.loadType === 'nivel' ? 1 : 0;
+    const nextVal = Math.max(minVal, Number((prevVal + deltaDirection * step).toFixed(1)));
     ex.loadValue = nextVal;
+
+    const unitLabel = ex.loadType === 'nivel' ? `Nivel ${nextVal}` : `${nextVal} kg`;
     if (nextVal > prevVal) {
       recordProgressionEntry(dayId, ex, prevVal, nextVal);
+    } else if (nextVal < prevVal) {
+      showCelebrationToast(`⚖️ Carga ajustada: ${unitLabel}`);
+    } else if (deltaDirection < 0) {
+      showCelebrationToast(`ℹ️ Carga mínima alcanzada (${unitLabel})`);
     }
+
     saveState();
     renderAll();
   }
@@ -756,12 +785,16 @@
 
     if (newState) {
       triggerHaptic([45]);
+      const totalSets = Number(ex.sets) || 4;
       const doneInEx = ex.completedSets.filter(Boolean).length;
-      if (doneInEx === (Number(ex.sets) || 4)) {
-        showCelebrationToast(`🔥 ¡4 series de ${ex.name} completadas!`);
+      if (doneInEx >= totalSets) {
+        stopRestTimer();
+        renderWorkoutFocusScreen();
+        showCelebrationToast(`🔥 ¡${totalSets} series de ${ex.name} completadas! Toca para continuar.`);
         playCompletionTone();
+      } else {
+        startRestTimer(ex.restSeconds || 75, `${ex.name} (Serie ${setIndex + 1}/${ex.sets})`);
       }
-      startRestTimer(ex.restSeconds || 75, `${ex.name} (Serie ${setIndex + 1}/${ex.sets})`);
     }
   }
 
@@ -786,15 +819,9 @@
     const durationMs = getStopwatchElapsedMs();
     const durationText = formatStopwatchDurationText(durationMs);
     const journalInput = document.getElementById('session-journal-note');
-    let sessionNote = options.customNote;
-    if (!sessionNote) {
-      sessionNote = (journalInput?.value || state.journalNotesByDay?.[state.selectedDay] || '').trim();
-      if (!sessionNote) {
-        sessionNote = isTruncated
-          ? `Sesión truncada por el usuario tras ${doneSets} de ${totalSets} series completadas.`
-          : '4×12 completado con buena técnica y control excéntrico.';
-      }
-    }
+    const sessionNote = Object.prototype.hasOwnProperty.call(options, 'customNote')
+      ? String(options.customNote ?? '').trim()
+      : String(state.journalNotesByDay?.[state.selectedDay] ?? journalInput?.value ?? '').trim();
 
     let totalRepsDone = 0;
     for (const ex of day.exercises) {
@@ -1026,9 +1053,11 @@
 
   function restoreOriginalSchedule() {
     stopRestTimer();
+    stopWarmupStepTimer();
     const fresh = createInitialState();
     state.schedule = fresh.schedule;
     state.workoutWarmupCompletedByDay = {};
+    state.activeWarmupStepByDay = {};
     saveState();
     renderAll();
   }
@@ -2037,7 +2066,7 @@
 
   function closeProfileOnboardingDialog() {
     const dialog = document.getElementById('profile-onboarding-dialog');
-    if (!dialog) return;
+    if (!dialog || !hasUsername()) return;
     if (typeof dialog.close === 'function') {
       try { dialog.close(); } catch (_) {}
     }
@@ -2128,7 +2157,53 @@
   function getActiveFocusExercise() {
     if (typeof state.activeExerciseIndex === 'number' && state.activeExerciseIndex < 0) return null;
     const day = state.schedule[state.selectedDay];
-    return day?.exercises?.[state.activeExerciseIndex || 0] || null;
+    const idx = typeof state.activeExerciseIndex === 'number' ? state.activeExerciseIndex : 0;
+    return day?.exercises?.[idx] || null;
+  }
+
+  function getMaxUnlockedExerciseIndex(dayId = state.selectedDay) {
+    const day = state.schedule[dayId];
+    const exercises = day?.exercises || [];
+    if (exercises.length === 0) return 0;
+    const firstPending = exercises.findIndex(ex => !isExerciseCompleted(ex));
+    return firstPending === -1 ? exercises.length - 1 : firstPending;
+  }
+
+  function stopWarmupStepTimer() {
+    if (warmupTimerInterval) {
+      clearInterval(warmupTimerInterval);
+      warmupTimerInterval = null;
+    }
+    warmupTimerStepId = null;
+    warmupTimerRemaining = 0;
+  }
+
+  function parseWarmupDurationSeconds(durationStr) {
+    const raw = String(durationStr || '').toLowerCase();
+    const minMatch = raw.match(/(\d+)\s*min/);
+    if (minMatch) return Math.max(30, Number(minMatch[1]) * 60);
+    const secMatch = raw.match(/(\d+)\s*s/);
+    if (secMatch) return Math.max(15, Number(secMatch[1]));
+    return 60;
+  }
+
+  function getWarmupStepsForDay(day) {
+    if (!day || !GYM_VISUALS || typeof GYM_VISUALS.getWarmupProtocolForDay !== 'function') return [];
+    const steps = [...GYM_VISUALS.getWarmupProtocolForDay(day)];
+    const condKey = state.userProfile?.physicalCondition || state.userProfile?.limitations || 'none';
+    const condObj = (typeof THERAPEUTIC_CONDITIONS !== 'undefined' && THERAPEUTIC_CONDITIONS[condKey]) ? THERAPEUTIC_CONDITIONS[condKey] : null;
+    if (state.integratedTherapyActive && condObj && Array.isArray(condObj.exercises)) {
+      for (const th of condObj.exercises) {
+        steps.push({
+          id: th.id,
+          label: `${condObj.icon} ${th.name} [Correctivo]`,
+          duration: th.duration || '2-3 min',
+          isTherapy: true,
+          therapyData: th
+        });
+      }
+    }
+    return steps;
   }
 
   // Rest Timer with CSS Conic Ring Progress (0% SVG)
@@ -2445,6 +2520,7 @@
         volumePillEl.style.display = 'none';
       }
       if (exceptionBtn) {
+        exceptionBtn.style.display = 'none';
         exceptionBtn.hidden = true;
       }
       if (anatomyCollapsible) {
@@ -2519,7 +2595,7 @@
     );
 
     if (setsCounterEl) {
-      setsCounterEl.textContent = `${doneSets} / ${totalSets} series`;
+      setsCounterEl.textContent = `${day.exercises.length} ejercicios · ${doneSets}/${totalSets} series`;
       setsCounterEl.style.display = '';
     }
     if (durationEl) {
@@ -2552,14 +2628,17 @@
     }
 
     if (exceptionBtn && exceptionLabel) {
-      if (state.selectedDay === 'domingo') {
+      if (state.selectedDay === 'domingo' || !isViewingToday) {
+        exceptionBtn.style.display = 'none';
         exceptionBtn.hidden = true;
       } else if (day.status === 'skipped_to_sunday') {
+        exceptionBtn.style.display = '';
         exceptionBtn.hidden = false;
         exceptionLabel.textContent = 'Revertir excepción y entrenar hoy';
       } else {
+        exceptionBtn.style.display = '';
         exceptionBtn.hidden = false;
-        exceptionLabel.textContent = 'No entrenaré hoy → Mover al Domingo';
+        exceptionLabel.textContent = 'Modificar / Reprogramar día';
       }
     }
 
@@ -2594,16 +2673,7 @@
       }
     }
 
-    if (daySecondaryMenu) {
-      if (state.selectedDay === 'domingo') {
-        daySecondaryMenu.hidden = true;
-      } else {
-        daySecondaryMenu.hidden = !isViewingToday;
-      }
-      if (daySecondaryMenu.hidden) {
-        daySecondaryMenu.open = false;
-      }
-    }
+
 
     const headerStartBtn = document.getElementById('btn-header-start-day');
     if (headerStartBtn) {
@@ -2633,7 +2703,7 @@
     const illustrationWrap = document.createElement('div');
     illustrationWrap.className = 'exercise-illustration-wrap';
     if (GYM_VISUALS) {
-      illustrationWrap.innerHTML = GYM_VISUALS.renderExerciseIllustrationSVG(ex);
+      illustrationWrap.innerHTML = GYM_VISUALS.renderExerciseIllustrationSVG(ex, state.userProfile?.gender);
     }
     illustrationWrap.addEventListener('click', () => openSpriteViewerDialog(ex));
     illustrationWrap.addEventListener('keydown', e => {
@@ -3195,9 +3265,11 @@
     const prCount = (state.progressionHistory || []).length;
 
     const summaryPayload = {
+      username: state.userProfile?.username || state.userProfile?.name || 'Atleta',
+      palette: document.documentElement.dataset.palette || 'green',
       dayName: currentDay.dayName,
       title: currentDay.title,
-      weeklyVolumeKg: analytics.completedWeeklyVolumeKg || analytics.totalWeeklyVolumeKg,
+      weeklyVolumeKg: analytics.completedWeeklyVolumeKg,
       completedSets: analytics.completedSetsCount,
       plannedSets: analytics.plannedSetsCount,
       prCount,
@@ -3214,28 +3286,34 @@
 
         // Fondo Oscuro Táctico
         const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#070b14');
-        grad.addColorStop(1, '#111c33');
+        const theme = getComputedStyle(document.documentElement);
+        const surface = theme.getPropertyValue('--ui-surface').trim() || '#1e2521';
+        const soft = theme.getPropertyValue('--ui-soft').trim() || '#29322b';
+        const ink = theme.getPropertyValue('--ui-ink').trim() || '#edf1e7';
+        const muted = theme.getPropertyValue('--ui-muted').trim() || '#b1bcae';
+        const accent = theme.getPropertyValue('--accent-emerald').trim() || '#b9d995';
+        grad.addColorStop(0, surface);
+        grad.addColorStop(1, soft);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
         // Borde Esmeralda
-        ctx.strokeStyle = '#10b981';
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 4;
         ctx.strokeRect(12, 12, w - 24, h - 24);
 
         // Cabecera
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = accent;
         ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('GYM RUTINAS PRO · REPORTE TÁCTICO ANDROID', 36, 56);
+        ctx.fillText(`RENDO FIT · PROGRESO DE ${summaryPayload.username.toLocaleUpperCase('es')}`, 36, 56, w - 72);
 
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = ink;
         ctx.font = 'bold 30px sans-serif';
-        ctx.fillText(`${currentDay.dayName}: ${currentDay.title}`, 36, 102);
+        ctx.fillText(`${currentDay.dayName}: ${currentDay.title}`, 36, 102, w - 72);
 
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = muted;
         ctx.font = '18px sans-serif';
-        ctx.fillText(`Estándar: 4 series × 12 reps · Marcas Base: Nivel 6 | 20 kg | 10 kg`, 36, 138);
+        ctx.fillText('Tu constancia y tus avances de esta semana', 36, 138);
 
         // Bloques de KPIs
         const boxes = [
@@ -3247,26 +3325,26 @@
         boxes.forEach((b, idx) => {
           const bx = 36 + idx * 218;
           const by = 175;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.fillStyle = surface;
           ctx.fillRect(bx, by, 202, 110);
-          ctx.strokeStyle = b.color;
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 2;
           ctx.strokeRect(bx, by, 202, 110);
 
-          ctx.fillStyle = '#94a3b8';
+          ctx.fillStyle = muted;
           ctx.font = 'bold 13px sans-serif';
           ctx.fillText(b.label, bx + 14, by + 34);
 
-          ctx.fillStyle = '#f8fafc';
+          ctx.fillStyle = ink;
           ctx.font = 'bold 21px sans-serif';
           ctx.fillText(b.val, bx + 14, by + 74);
         });
 
         // Pie de tarjeta
-        ctx.fillStyle = '#cbd5e1';
+        ctx.fillStyle = muted;
         ctx.font = '16px sans-serif';
         const dateNow = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
-        ctx.fillText(`Generado el ${dateNow} · 100% Sprites Rasterizados · 0% SVGs`, 36, 345);
+        ctx.fillText(`${summaryPayload.username} · ${dateNow} · Tu ritmo, tu progreso.`, 36, 345, w - 72);
       }
     } catch (_) {
       // En entornos headless sin soporte nativo de canvas 2D se conserva dataset.renderedSummary
@@ -3284,7 +3362,7 @@
       if (dataUrl && dataUrl.startsWith('data:image')) {
         const a = document.createElement('a');
         a.href = dataUrl;
-        a.download = `gym-rutinas-pro-${state.selectedDay}.png`;
+        a.download = `rendo-fit-${state.selectedDay}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3304,13 +3382,19 @@
     const summaryLine = document.getElementById('calc-plate-summary-line');
     const tbody1rm = document.getElementById('calc-1rm-tbody');
 
-    const targetKg = Number(targetInput?.value) || 60;
+    const targetKg = Math.max(0, Number(targetInput?.value ?? 60) || 0);
     const barKg = Number(barSelect?.value ?? 20);
     const repsDone = Number(repsInput?.value) || 12;
 
     const breakdown = GYM_VISUALS.calculatePlateBreakdown(targetKg, barKg);
     const e1rm = GYM_VISUALS.calculateE1RM('kg', targetKg, repsDone);
     const zones = GYM_VISUALS.calculate1RMZones(e1rm);
+    const perSideText = document.getElementById('calc-per-side-text');
+    if (perSideText) perSideText.textContent = barKg === 0 ? `Carga en máquina: ${targetKg} kg` : `${breakdown.perSideKg} kg por cada lado`;
+    const pulleyLabel = document.getElementById('calc-pulley-equiv');
+    if (pulleyLabel) pulleyLabel.textContent = `≈ Nivel ${breakdown.pulleyEquivalentLevel} en polea`;
+    const maximumLabel = document.getElementById('calc-e1rm-badge');
+    if (maximumLabel) maximumLabel.textContent = `1RM Est: ${e1rm} kg`;
 
     if (platesVisual) {
       platesVisual.innerHTML = '';
@@ -3422,7 +3506,7 @@
   let activeWarmupPreviewTarget = null;
 
   function getWarmupStepVisual(step, day) {
-    return GYM_VISUALS.getWarmupStepVisual(step, day);
+    return GYM_VISUALS.getWarmupStepVisual(step, day, state.userProfile?.gender);
   }
 
   function openWarmupPreviewDialog(step, visual, dayId = state.selectedDay) {
@@ -3612,35 +3696,9 @@
   function renderExercisesList() {
     const listEl = document.getElementById('exercises-list');
     const headingEl = document.getElementById('exercises-heading');
+    const statusSection = document.getElementById('plan-status-section');
     if (!listEl) return;
     listEl.innerHTML = '';
-
-    const query = (state.searchQuery || '').trim().toLowerCase();
-
-    if (query) {
-      if (headingEl) {
-        headingEl.textContent = `Resultados de búsqueda para "${state.searchQuery}"`;
-      }
-      let matches = 0;
-      for (const dayKey of DAYS_ORDER) {
-        const day = state.schedule[dayKey];
-        for (const ex of day.exercises) {
-          const haystack = `${day.dayName} ${ex.name} ${ex.muscle} ${ex.equipment} ${ex.note}`.toLowerCase();
-          if (haystack.includes(query)) {
-            matches += 1;
-            const card = createExerciseCard(dayKey, ex);
-            listEl.appendChild(card);
-          }
-        }
-      }
-      if (matches === 0) {
-        const emptyLi = document.createElement('li');
-        emptyLi.className = 'empty-day-box';
-        emptyLi.innerHTML = '<h3>Sin coincidencias</h3><p>No se encontraron ejercicios con ese término.</p>';
-        listEl.appendChild(emptyLi);
-      }
-      return;
-    }
 
     const currentDay = state.schedule[state.selectedDay];
     if (!currentDay) return;
@@ -3650,6 +3708,8 @@
     }
 
     if (currentDay.exercises.length === 0) {
+      if (statusSection) statusSection.hidden = false;
+      listEl.hidden = false;
       const emptyLi = document.createElement('li');
       emptyLi.className = 'empty-day-box';
 
@@ -3745,9 +3805,9 @@
       return;
     }
 
-    for (const ex of currentDay.exercises) {
-      listEl.appendChild(createExerciseCard(state.selectedDay, ex));
-    }
+    // En la ventana de entrenamiento no se renderizan tarjetas ni imágenes de ejercicios
+    listEl.hidden = true;
+    if (statusSection) statusSection.hidden = true;
   }
 
   function renderAnalyticsDashboard() {
@@ -3817,7 +3877,8 @@
     const centerTotalEl = document.getElementById('donut-center-total');
     const tbodyEl = document.getElementById('muscle-stats-tbody');
 
-    const entries = Object.entries(data.muscleMap);
+    const entries = Object.entries(data.muscleMap).map(([name, item], index) =>
+      [name, { ...item, color: `var(--chart-color-${index + 1}, ${item.color})` }]);
     const totalPlannedSets = entries.reduce((acc, [, item]) => acc + item.sets, 0) || 1;
 
     if (centerTotalEl) {
@@ -3865,7 +3926,7 @@
       if (!state.history || state.history.length === 0) {
         const emptyLi = document.createElement('li');
         emptyLi.className = 'history-item';
-        emptyLi.textContent = 'Aún no has guardado sesiones. Pulsa "🏆 Registrar Sesión" al finalizar tu día.';
+        emptyLi.textContent = 'Aquí aparecerán tus entrenamientos cuando termines o registres una sesión. El borrador de arriba es independiente del historial.';
         historyList.appendChild(emptyLi);
       } else {
         for (const item of state.history) {
@@ -3878,7 +3939,7 @@
             minute: '2-digit'
           });
           const durBadge = item.durationText ? ` · ⏱️ ${item.durationText}` : '';
-          const noteLine = item.sessionNote ? `<div><small>📝 ${item.sessionNote}</small></div>` : '';
+          const noteLine = item.sessionNote ? `<div class="history-session-note"><small>${escapeHtml(item.sessionNote)}</small></div>` : '';
           const statusBadge = item.status === 'completed'
             ? '<span class="history-badge-completed">✓ Culminado</span>'
             : '<span class="history-badge-truncated">⚠️ Truncado</span>';
@@ -3886,10 +3947,10 @@
           li.innerHTML = `
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <strong>${item.dayName}: ${item.title}</strong>
+                <strong>${escapeHtml(item.dayName)}: ${escapeHtml(item.title)}</strong>
                 ${statusBadge}
               </div>
-              <div><small>📅 ${dateStr}${durBadge}</small></div>
+              <div><small>${escapeHtml(dateStr)}${escapeHtml(durBadge)}</small></div>
               ${noteLine}
             </div>
             <div style="text-align: right;">
@@ -3897,6 +3958,16 @@
               <div><span>🏋️ ${item.volumeKg} kg</span> · <small>${item.totalRepsDone || 0} reps</small></div>
             </div>
           `;
+          const editor = document.createElement('details'); editor.className = 'history-note-editor';
+          const summary = document.createElement('summary'); summary.textContent = item.sessionNote ? 'Editar o borrar nota' : 'Añadir una nota';
+          const label = document.createElement('label'); label.textContent = `Nota de la sesión de ${item.dayName}`;
+          const input = document.createElement('textarea'); input.rows = 3; input.maxLength = 1000; input.value = item.sessionNote || ''; label.append(input);
+          const actions = document.createElement('div'); actions.className = 'journal-actions';
+          const save = document.createElement('button'); save.type = 'button'; save.className = 'btn-secondary'; save.textContent = 'Guardar nota';
+          save.addEventListener('click', () => updateHistorySessionNote(item.id, input.value));
+          const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'btn-ghost'; clear.textContent = 'Borrar nota'; clear.disabled = !item.sessionNote;
+          clear.addEventListener('click', () => updateHistorySessionNote(item.id, ''));
+          actions.append(save, clear); editor.append(summary, label, actions); li.append(editor);
           historyList.appendChild(li);
         }
       }
@@ -4095,7 +4166,7 @@
         alts.forEach(alt => {
           const catInfo = categoryLabels[alt.category] || { badge: '⚡ Alternativa', cls: 'cat-generic' };
           const spriteInfo = (GYM_VISUALS && typeof GYM_VISUALS.getExerciseSpriteInfo === 'function')
-            ? GYM_VISUALS.getExerciseSpriteInfo(alt)
+            ? GYM_VISUALS.getExerciseSpriteInfo(alt, state.userProfile?.gender)
             : { spriteUrl: '', cssModifier: 'sprite-unavailable', row: 'single' };
           const rowClass = spriteInfo.row === 'bottom' ? 'sprite-row-bottom' : 'sprite-row-top';
 
@@ -4445,7 +4516,7 @@
 
     const condVal = p.physicalCondition || p.limitations || 'none';
 
-    if (nameInput) nameInput.value = p.name || 'Atleta';
+    if (nameInput) { nameInput.value = hasUsername() ? (p.username || p.name || '') : ''; nameInput.setCustomValidity(''); }
     if (genderSelect) genderSelect.value = p.gender || 'male';
     if (ageInput) ageInput.value = p.age || 28;
     if (weightInput) weightInput.value = p.weightKg || 75;
@@ -4457,9 +4528,10 @@
     if (condSelect) condSelect.value = condVal;
 
     if (btnCancel) {
-      btnCancel.hidden = Boolean(isFirstTime && !p.configured);
+      btnCancel.hidden = !hasUsername();
     }
-
+    document.getElementById('btn-close-profile-dialog').hidden = !hasUsername();
+    dialog.setAttribute('closedby', hasUsername() ? 'any' : 'none');
     updateProfilePreviewFromInputs();
 
     if (typeof dialog.showModal === 'function') {
@@ -4473,13 +4545,18 @@
     }
     dialog.hidden = false;
     dialog.setAttribute('open', '');
+    nameInput?.focus({preventScroll: true});
   }
 
   function saveUserProfile(profileData) {
+    const username = normalizeUsername(profileData.username ?? profileData.name ?? 'Atleta');
+    if (username.length < 2 || username.length > 30) throw new RangeError('Escribe un nombre de usuario de 2 a 30 caracteres.');
+    const previousProfile = state.userProfile || {};
     const condVal = (profileData.physicalCondition || profileData.limitations || 'none').trim();
     state.userProfile = {
       configured: true,
-      name: (profileData.name || 'Atleta').trim(),
+      name: username,
+      username,
       gender: profileData.gender || 'male',
       age: Number(profileData.age) || 28,
       weightKg: Number(profileData.weightKg) || 75,
@@ -4492,16 +4569,17 @@
       updatedAt: new Date().toISOString()
     };
 
-    if (GYM_VISUALS && typeof GYM_VISUALS.generatePersonalizedSchedule === 'function') {
+    const trainingChanged = !previousProfile.configured || ['gender', 'age', 'weightKg', 'heightCm', 'fitnessLevel', 'primaryGoal', 'daysPerWeek', 'physicalCondition']
+      .some(key => state.userProfile[key] !== (key === 'physicalCondition' ? (previousProfile.physicalCondition || previousProfile.limitations || 'none') : previousProfile[key]));
+    if (trainingChanged && GYM_VISUALS && typeof GYM_VISUALS.generatePersonalizedSchedule === 'function') {
       state.schedule = GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE);
     }
-
-    enforceRestDaysCount();
+    if (trainingChanged) enforceRestDaysCount();
     saveState();
     renderAll();
-    playScheduleRecalcAnimation();
+    if (trainingChanged) playScheduleRecalcAnimation();
     triggerHaptic([60, 40, 80]);
-    showCelebrationToast(`🎯 Rutina personalizada generada para ${state.userProfile.name}`);
+    showCelebrationToast(trainingChanged ? `Rutina personalizada para ${username}` : `Nombre de usuario actualizado: ${username}`);
     return state.userProfile;
   }
 
@@ -4743,7 +4821,7 @@
       <div class="profile-summary-grid">
         <div class="profile-metric-tile">
           <span class="pm-label">Atleta</span>
-          <strong class="pm-val">${p.name || 'Atleta'} (${genderLabel})</strong>
+          <strong class="pm-val">${escapeHtml(p.username || p.name || 'Atleta')} (${genderLabel})</strong>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Biometría</span>
@@ -5545,7 +5623,7 @@
       state.readiness = { sleepHours: 7.5, energyLevel: 4, domsLevel: 2 };
     }
     if (partial.sleepHours !== undefined) {
-      state.readiness.sleepHours = Math.max(3, Math.min(12, Number(partial.sleepHours) || 7.5));
+      state.readiness.sleepHours = Math.max(0, Math.min(24, Number.isFinite(Number(partial.sleepHours)) ? Number(partial.sleepHours) : state.readiness.sleepHours));
     }
     if (partial.energyLevel !== undefined) {
       state.readiness.energyLevel = Math.max(1, Math.min(5, Number(partial.energyLevel) || 4));
@@ -5664,7 +5742,29 @@
       inputEl.value = state.journalNotesByDay[dayId];
     }
     saveState();
+    renderJournalControls();
     return state.journalNotesByDay[dayId];
+  }
+
+  function renderJournalControls() {
+    const note = state.journalNotesByDay?.[state.selectedDay] || '';
+    const label = document.getElementById('journal-day-label');
+    if (label) label.textContent = `Nota para ${state.schedule[state.selectedDay]?.dayName || 'este entrenamiento'}`;
+    const clear = document.getElementById('btn-clear-journal-note'); if (clear) clear.disabled = !note;
+    const status = document.getElementById('journal-note-status');
+    if (status) status.textContent = note ? 'Borrador guardado en este dispositivo' : 'Sin borrador para este día';
+    const tags = note.split(' · ');
+    document.querySelectorAll('.btn-journal-tag').forEach(button => button.setAttribute('aria-pressed', String(tags.includes(button.dataset.tag))));
+  }
+
+  function updateHistorySessionNote(recordId, value) {
+    const record = state.history.find(item => item.id === recordId); if (!record) return false;
+    record.sessionNote = String(value ?? '').slice(0, 1000).trim();
+    const mirror = state.schedule[record.dayId]?.lastSessionRecord;
+    if (mirror?.id === recordId) mirror.sessionNote = record.sessionNote;
+    saveState(); renderAnalyticsDashboard();
+    showCelebrationToast(record.sessionNote ? 'Nota de la sesión guardada' : 'Nota borrada. El entrenamiento se conserva en tu historial.');
+    return true;
   }
 
   function exportWorkoutCsv() {
@@ -5675,7 +5775,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `gym-rutinas-pro-reporte-${state.selectedDay}.csv`;
+      a.download = `rendo-fit-reporte-${state.selectedDay}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -5745,17 +5845,17 @@
 
     const metricsDrawer = document.getElementById('header-metrics-drawer');
     if (metricsDrawer) {
-      metricsDrawer.hidden = (activeScreen !== 'plan');
+      metricsDrawer.hidden = (activeScreen !== 'stats');
     }
 
     const appHeader = document.querySelector('.app-header');
     if (appHeader) {
-      appHeader.hidden = isWorkout || (activeScreen === 'home');
+      appHeader.hidden = isWorkout;
     }
 
     const bottomNav = document.getElementById('bottom-app-nav');
     if (bottomNav) {
-      bottomNav.hidden = isWorkout || (activeScreen === 'home');
+      bottomNav.hidden = isWorkout;
     }
 
     const appFooter = document.querySelector('.app-footer');
@@ -5768,6 +5868,7 @@
     } else if (activeScreen === 'profile') {
       renderUserProfileScreen();
     }
+    document.dispatchEvent(new Event('gym:screen-change'));
   }
 
   function switchAppScreen(targetScreen, options = {}) {
@@ -5810,6 +5911,7 @@
     const exercises = day?.exercises || [];
 
     state.workoutWarmupCompletedByDay = state.workoutWarmupCompletedByDay || {};
+    state.activeWarmupStepByDay = state.activeWarmupStepByDay || {};
     let isWarmupDone = Boolean(state.workoutWarmupCompletedByDay[targetDayId]);
 
     let targetIdx = 0;
@@ -5818,7 +5920,10 @@
       state.workoutWarmupCompletedByDay[targetDayId] = true;
       isWarmupDone = true;
     } else if (!isWarmupDone) {
-      targetIdx = -1; // Fase inicial de calentamiento obligatoria
+      targetIdx = -1; // Fase inicial de calentamiento obligatoria (paso a paso)
+      if (typeof state.activeWarmupStepByDay[targetDayId] !== 'number' || state.activeWarmupStepByDay[targetDayId] < 0) {
+        state.activeWarmupStepByDay[targetDayId] = 0;
+      }
     } else {
       const firstIncomplete = exercises.findIndex(ex => {
         const total = Number(ex.sets) || 4;
@@ -5897,6 +6002,7 @@
 
   function exitWorkoutScreen() {
     stopRestTimer();
+    stopWarmupStepTimer();
     switchAppScreen('plan', { instant: true });
     renderAll();
     return state.activeScreen;
@@ -5907,59 +6013,157 @@
     if (!listEl) return;
     listEl.innerHTML = '';
 
-    if (!day || !GYM_VISUALS || typeof GYM_VISUALS.getWarmupProtocolForDay !== 'function') return;
-    const steps = GYM_VISUALS.getWarmupProtocolForDay(day);
+    const steps = getWarmupStepsForDay(day);
+    if (steps.length === 0) return;
 
-    for (let i = 0; i < steps.length; i++) {
-      const step = steps[i];
-      const visual = getWarmupStepVisual(step, day);
+    state.activeWarmupStepByDay = state.activeWarmupStepByDay || {};
+    const dayId = state.selectedDay;
+    const rawStepIdx = Number(state.activeWarmupStepByDay[dayId] || 0);
+    const stepIdx = Math.max(0, Math.min(steps.length - 1, rawStepIdx));
+    state.activeWarmupStepByDay[dayId] = stepIdx;
 
-      const card = document.createElement('div');
-      card.className = 'warmup-exercise-card exercise-card is-warmup-focus-card';
-      card.innerHTML = `
-        <header class="exercise-card-header warmup-card-header">
-          <div class="warmup-card-title-row">
-            <span class="badge-warmup-tag">🔥 CALENTAMIENTO · PASO ${i + 1} DE ${steps.length}</span>
-            <span class="warmup-dur-pill">⏱️ ${step.duration}</span>
-          </div>
-          <h3 class="exercise-name warmup-exercise-name">${visual.title || step.label}</h3>
-        </header>
+    const warmupHeading = document.getElementById('focus-warmup-heading');
+    if (warmupHeading) {
+      warmupHeading.textContent = `🔥 Calentamiento — Paso ${stepIdx + 1} de ${steps.length}`;
+    }
 
-        <div class="exercise-visual-layout warmup-visual-layout">
-          <div class="warmup-animated-frame warmup-sprite-box exercise-sprite-box" title="Recorrido de calentamiento en 3 fases: Inicio → Recorrido → Activación">
-            <div class="warmup-sprite-frame" style="background-image: url('${visual.animUrl || visual.imgUrl}');${visual.frameStyle || ''}"></div>
-            <div class="sprite-overlay-bottom">
-              <div class="sprite-phase-pills" aria-hidden="true">
-                <span class="phase-pill-dot dot-1"></span>
-                <span class="phase-pill-dot dot-2"></span>
-                <span class="phase-pill-dot dot-3"></span>
-                <span class="phase-pill-text">1·2·3 FASES</span>
-              </div>
-              <span class="sprite-zoom-hint">Animación</span>
+    const prevWarmupBtn = document.getElementById('btn-prev-focus-warmup');
+    if (prevWarmupBtn) {
+      prevWarmupBtn.hidden = true;
+      prevWarmupBtn.disabled = true;
+    }
+
+    const finishWarmupBtn = document.getElementById('btn-finish-focus-warmup');
+    if (finishWarmupBtn) {
+      finishWarmupBtn.textContent = stepIdx < steps.length - 1
+        ? `✓ Paso completado — Siguiente (${stepIdx + 2}/${steps.length})`
+        : '✓ Calentamiento Terminado — Continuar al Ejercicio 1';
+    }
+
+    const step = steps[stepIdx];
+    const visual = step.isTherapy
+      ? { ...getWarmupStepVisual({ id: 'w1', label: step.label }, day), title: step.label, instruction: `${step.therapyData.instruction} (🎯 ${step.therapyData.prescription})` }
+      : getWarmupStepVisual(step, day);
+
+    const defaultSecs = parseWarmupDurationSeconds(step.duration);
+    const isTimingThis = Boolean(warmupTimerInterval && warmupTimerStepId === step.id);
+    const shownSecs = isTimingThis ? warmupTimerRemaining : defaultSecs;
+    const mins = Math.floor(shownSecs / 60);
+    const secs = shownSecs % 60;
+    const timerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    const card = document.createElement('div');
+    card.className = 'warmup-exercise-card exercise-card is-warmup-focus-card';
+    card.innerHTML = `
+      <header class="exercise-card-header warmup-card-header">
+        <div class="warmup-card-title-row">
+          <span class="badge-warmup-tag">🔥 CALENTAMIENTO · PASO ${stepIdx + 1} DE ${steps.length}</span>
+          <span class="warmup-dur-pill">⏱️ ${step.duration}</span>
+        </div>
+        <h3 class="exercise-name warmup-exercise-name">${visual.title || step.label}</h3>
+      </header>
+
+      <div class="exercise-visual-layout warmup-visual-layout">
+        <div class="warmup-animated-frame warmup-sprite-box exercise-sprite-box" title="Recorrido de calentamiento en 3 fases: Inicio → Recorrido → Activación">
+          <div class="warmup-sprite-frame" style="background-image: url('${visual.animUrl || visual.imgUrl}');${visual.frameStyle || ''}"></div>
+          <div class="sprite-overlay-bottom">
+            <div class="sprite-phase-pills" aria-hidden="true">
+              <span class="phase-pill-dot dot-1"></span>
+              <span class="phase-pill-dot dot-2"></span>
+              <span class="phase-pill-dot dot-3"></span>
+              <span class="phase-pill-text">1·2·3 FASES</span>
             </div>
-          </div>
-
-          <div class="warmup-details-col">
-            <div class="warmup-phases-strip">
-              <span class="warmup-phase-item"><strong class="phase-num">1</strong> Inicio</span>
-              <span class="warmup-phase-arrow">→</span>
-              <span class="warmup-phase-item"><strong class="phase-num">2</strong> Recorrido</span>
-              <span class="warmup-phase-arrow">→</span>
-              <span class="warmup-phase-item is-peak"><strong class="phase-num">3</strong> Activación</span>
-            </div>
-            <div class="warmup-instruction-box">
-              <strong class="warmup-instruction-label">🎯 Recorrido Biomecánico y Técnica:</strong>
-              <p class="warmup-exercise-desc">${visual.instruction}</p>
-            </div>
+            <span class="sprite-zoom-hint">Animación</span>
           </div>
         </div>
-      `;
-      listEl.appendChild(card);
+
+        <div class="warmup-details-col">
+          <div class="warmup-phases-strip">
+            <span class="warmup-phase-item"><strong class="phase-num">1</strong> Inicio</span>
+            <span class="warmup-phase-arrow">→</span>
+            <span class="warmup-phase-item"><strong class="phase-num">2</strong> Recorrido</span>
+            <span class="warmup-phase-arrow">→</span>
+            <span class="warmup-phase-item is-peak"><strong class="phase-num">3</strong> Activación</span>
+          </div>
+          <div class="warmup-instruction-box">
+            <strong class="warmup-instruction-label">🎯 Recorrido Biomecánico y Técnica:</strong>
+            <p class="warmup-exercise-desc">${visual.instruction}</p>
+          </div>
+          <div class="warmup-step-timer-row">
+            <span id="warmup-step-timer-digits" class="warmup-step-timer-digits">${timerText}</span>
+            <button type="button" id="btn-warmup-step-timer" class="btn-secondary btn-sm">
+              ${isTimingThis ? '⏹️ Detener tiempo' : `⏱️ Iniciar tiempo (${defaultSecs}s)`}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(card);
+
+    const timerBtn = card.querySelector('#btn-warmup-step-timer');
+    if (timerBtn) {
+      timerBtn.addEventListener('click', () => {
+        if (warmupTimerInterval && warmupTimerStepId === step.id) {
+          stopWarmupStepTimer();
+          renderFocusWarmupContent(day);
+          return;
+        }
+        stopWarmupStepTimer();
+        warmupTimerStepId = step.id;
+        warmupTimerRemaining = defaultSecs;
+        renderFocusWarmupContent(day);
+        warmupTimerInterval = setInterval(() => {
+          warmupTimerRemaining -= 1;
+          const digitsEl = document.getElementById('warmup-step-timer-digits');
+          if (warmupTimerRemaining <= 0) {
+            stopWarmupStepTimer();
+            playCompletionTone();
+            showCelebrationToast(`✅ Tiempo de "${visual.title || step.label}" completado.`);
+            renderFocusWarmupContent(day);
+            return;
+          }
+          if (digitsEl) {
+            const m = Math.floor(warmupTimerRemaining / 60);
+            const s = warmupTimerRemaining % 60;
+            digitsEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          }
+        }, 1000);
+      });
     }
+  }
+
+  function advanceWarmupStepOrFinish() {
+    const dayId = state.selectedDay;
+    const day = state.schedule[dayId];
+    const steps = getWarmupStepsForDay(day);
+    state.activeWarmupStepByDay = state.activeWarmupStepByDay || {};
+    const currentIdx = Number(state.activeWarmupStepByDay[dayId] || 0);
+    stopWarmupStepTimer();
+
+    if (currentIdx < steps.length - 1) {
+      state.activeWarmupStepByDay[dayId] = currentIdx + 1;
+      triggerHaptic([30]);
+      saveState();
+      renderWorkoutFocusScreen();
+    } else {
+      finishWorkoutWarmupAndUnlock();
+    }
+  }
+
+  function prevWarmupStep() {
+    const dayId = state.selectedDay;
+    state.activeWarmupStepByDay = state.activeWarmupStepByDay || {};
+    const currentIdx = Number(state.activeWarmupStepByDay[dayId] || 0);
+    if (currentIdx <= 0) return;
+    stopWarmupStepTimer();
+    state.activeWarmupStepByDay[dayId] = currentIdx - 1;
+    saveState();
+    renderWorkoutFocusScreen();
   }
 
   function finishWorkoutWarmupAndUnlock() {
     const dayId = state.selectedDay;
+    stopWarmupStepTimer();
     state.workoutWarmupCompletedByDay = state.workoutWarmupCompletedByDay || {};
     state.workoutWarmupCompletedByDay[dayId] = true;
     state.activeExerciseIndex = 0;
@@ -5977,8 +6181,9 @@
     state.workoutWarmupCompletedByDay = state.workoutWarmupCompletedByDay || {};
     const isWarmupDone = Boolean(state.workoutWarmupCompletedByDay[dayId]);
 
-    // Si se selecciona la fase de calentamiento (-1)
+    // Si el calentamiento ya terminó, no se puede volver atrás al calentamiento
     if (numIdx === -1) {
+      if (isWarmupDone) return null;
       state.activeExerciseIndex = -1;
       saveState();
       renderWorkoutFocusScreen();
@@ -5994,6 +6199,13 @@
 
     if (exercises.length === 0) return null;
     const clamped = Math.max(0, Math.min(exercises.length - 1, numIdx || 0));
+    const requiredIdx = getMaxUnlockedExerciseIndex(dayId);
+    if (clamped !== requiredIdx) {
+      showCelebrationToast(`🔒 Solo se muestra el ejercicio activo actual (Ejercicio ${requiredIdx + 1}).`);
+      triggerHaptic([60, 40, 60]);
+      return null;
+    }
+
     state.activeExerciseIndex = clamped;
     saveState();
     renderWorkoutFocusScreen();
@@ -6068,55 +6280,45 @@
       return null;
     }
 
-    // Una vez culminados, RECIÉN se muestra el primer ejercicio para el músculo
+    // Una vez culminado el calentamiento, SOLO se muestra el ejercicio activo actual (1 a la vez)
     if (stepperCard) stepperCard.hidden = false;
     if (focusWarmupView) focusWarmupView.hidden = true;
     if (focusExerciseCard) focusExerciseCard.hidden = false;
-    if (prevBtn) prevBtn.hidden = false;
-    if (nextBtn) nextBtn.hidden = false;
-
-    if (pillsContainer) {
-      pillsContainer.innerHTML = '';
-
-      // Píldora de calentamiento culminado para poder revisarlo si se desea
-      const warmupPill = document.createElement('button');
-      warmupPill.type = 'button';
-      warmupPill.className = 'focus-step-pill focus-step-warmup is-completed';
-      warmupPill.dataset.exerciseIndex = '-1';
-      warmupPill.setAttribute('aria-label', 'Revisar Calentamiento Articular');
-      warmupPill.textContent = '✓ Calentamiento';
-      warmupPill.addEventListener('click', () => selectFocusExercise(-1));
-      pillsContainer.appendChild(warmupPill);
-
-      exercises.forEach((item, i) => {
-        const itemTotal = Number(item.sets) || 4;
-        const itemDone = (item.completedSets || []).filter(Boolean).length;
-        const isAllDone = itemDone === itemTotal && itemTotal > 0;
-
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = `focus-step-pill ${i === state.activeExerciseIndex ? 'is-active' : ''} ${isAllDone ? 'is-completed' : ''}`;
-        pill.dataset.exerciseIndex = String(i);
-        pill.setAttribute('aria-label', `Ir a ejercicio ${i + 1}: ${item.name}`);
-        pill.textContent = isAllDone ? `✓ ${i + 1}` : `${i + 1}`;
-        pill.addEventListener('click', () => selectFocusExercise(i));
-        pillsContainer.appendChild(pill);
-      });
+    if (prevBtn) {
+      prevBtn.hidden = true;
+      prevBtn.disabled = true;
+    }
+    if (nextBtn) {
+      nextBtn.hidden = true;
+      nextBtn.disabled = true;
     }
 
     const idx = state.activeExerciseIndex;
     const ex = exercises[idx];
 
+    if (pillsContainer && ex) {
+      pillsContainer.innerHTML = '';
+      const activeTotal = Number(ex.sets) || 4;
+      const activeDone = (ex.completedSets || []).filter(Boolean).length;
+      const isActiveDone = activeDone === activeTotal && activeTotal > 0;
+
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `focus-step-pill is-active ${isActiveDone ? 'is-completed' : ''}`;
+      pill.dataset.exerciseIndex = String(idx);
+      pill.setAttribute('aria-label', `Ejercicio actual ${idx + 1}: ${ex.name}`);
+      pill.textContent = isActiveDone ? `✓ Ejercicio ${idx + 1}` : `Ejercicio ${idx + 1}`;
+      pillsContainer.appendChild(pill);
+    }
+
     if (counterLabel) {
       counterLabel.textContent = `Ejercicio ${idx + 1} de ${exercises.length}`;
     }
-    if (prevBtn) prevBtn.disabled = idx <= 0;
-    if (nextBtn) nextBtn.disabled = idx >= exercises.length - 1;
 
     // 1. Ilustración / Sprite en 3 Fases (Solo imagen limpia sin texto superpuesto)
     const spriteStage = document.getElementById('focus-sprite-stage');
     if (spriteStage && GYM_VISUALS) {
-      const spriteInfo = GYM_VISUALS.getExerciseSpriteInfo(ex);
+      const spriteInfo = GYM_VISUALS.getExerciseSpriteInfo(ex, state.userProfile?.gender);
       const rowClass = spriteInfo.row === 'bottom' ? 'sprite-row-bottom' : 'sprite-row-top';
       const animType = GYM_VISUALS.detectExerciseAnimationType(ex);
       spriteStage.innerHTML = `
@@ -6153,6 +6355,12 @@
     }
     if (loadMain) loadMain.textContent = badgeInfo.main;
     if (loadSub) loadSub.textContent = badgeInfo.sub;
+    const minusLoadBtn = document.getElementById('btn-focus-load-minus');
+    if (minusLoadBtn) {
+      const minVal = ex.loadType === 'nivel' ? 1 : 0;
+      const curVal = Number(ex.loadValue);
+      minusLoadBtn.disabled = (Number.isFinite(curVal) ? curVal : 0) <= minVal;
+    }
     const repsSummaryText = formatExerciseRepsSummary(ex);
     const totalSets = Number(ex.sets) || 4;
     const doneCount = (ex.completedSets || []).filter(Boolean).length;
@@ -6228,12 +6436,15 @@
     const actionIcon = document.getElementById('focus-btn-action-icon');
     const actionText = document.getElementById('focus-btn-action-text');
 
+    const allDayDone = exercises.length > 0 && exercises.every(isExerciseCompleted);
     if (actionBtn && actionText) {
       actionBtn.classList.remove('is-resting-state', 'is-all-completed');
       if (isAllDone) {
         actionBtn.classList.add('is-all-completed');
-        if (actionIcon) actionIcon.textContent = '🏆';
-        actionText.textContent = 'Ejercicio completado...';
+        if (actionIcon) actionIcon.textContent = allDayDone ? '🏆' : '✓';
+        actionText.textContent = allDayDone
+          ? '¡Último ejercicio terminado! Finalizar sesión'
+          : 'Ejercicio terminado → Siguiente ejercicio';
       } else if (isResting) {
         actionBtn.classList.add('is-resting-state');
         if (actionIcon) actionIcon.textContent = '⚡';
@@ -6458,6 +6669,16 @@
     } else {
       pauseSessionStopwatch();
       resetSessionStopwatch();
+      state.workoutWarmupCompletedByDay = state.workoutWarmupCompletedByDay || {};
+      state.activeWarmupStepByDay = state.activeWarmupStepByDay || {};
+      state.workoutWarmupCompletedByDay[state.selectedDay] = false;
+      state.activeWarmupStepByDay[state.selectedDay] = 0;
+      if (day && Array.isArray(day.exercises)) {
+        day.exercises.forEach(ex => {
+          ex.completedSets = Array.from({ length: Number(ex.sets) || 4 }, () => false);
+        });
+      }
+      saveState();
       exitWorkoutScreen();
       showCelebrationToast('Sesión cancelada sin registrar.');
     }
@@ -6818,6 +7039,7 @@
     if (journalInput) {
       journalInput.value = (state.journalNotesByDay && state.journalNotesByDay[state.selectedDay]) || '';
     }
+    renderJournalControls();
 
     document.querySelectorAll('.btn-template-select').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.template === (state.activeTemplate || 'default_ppl'));
@@ -6827,6 +7049,7 @@
     renderWeeklySummary();
     renderDayTabs();
     renderDayHero();
+    renderSwapDaySelector();
     renderWarmupChecklist();
     renderCorrectiveTherapyPanel();
     renderTherapeuticRehabHub();
@@ -6845,6 +7068,7 @@
     renderHomeDashboard();
     renderUserProfileScreen();
     renderWeeklyMatrix();
+    document.dispatchEvent(new Event('gym:render'));
   }
 
   // Visor Técnico Pantalla Completa de 3 Fases
@@ -6894,7 +7118,7 @@
     const e1rmEl = document.getElementById('sprite-viewer-e1rm');
     const setsRepsEl = document.getElementById('sprite-viewer-sets-reps');
 
-    const info = GYM_VISUALS.getExerciseSpriteInfo(exercise);
+    const info = GYM_VISUALS.getExerciseSpriteInfo(exercise, state.userProfile?.gender);
     const e1rm = typeof GYM_VISUALS.calculateE1RM === 'function'
       ? GYM_VISUALS.calculateE1RM(exercise.loadType, exercise.loadValue, exercise.reps)
       : 0;
@@ -6932,6 +7156,41 @@
   }
 
   // Dialog Modal Controllers
+  function getSwapDayLabel(day) {
+    const muscles = day.exercises?.length
+      ? (day.muscleGroup || day.title || [...new Set(day.exercises.map(ex => ex.muscle).filter(Boolean))].join(' · ') || 'Entrenamiento')
+      : 'Descanso';
+    const uniqueMuscles = [...new Set(muscles.split('·').map(value => value.trim()).filter(Boolean))].join(' · ');
+    return `${day.dayName} · ${uniqueMuscles}`;
+  }
+
+  function renderSwapDaySelector() {
+    const select = document.getElementById('swap-target-day');
+    if (!select) return;
+    const previous = select.value || 'domingo';
+    select.replaceChildren();
+    for (const dayId of DAYS_ORDER) {
+      const day = state.schedule[dayId];
+      if (!day) continue;
+      const option = document.createElement('option');
+      option.value = dayId;
+      option.textContent = getSwapDayLabel(day);
+      option.disabled = dayId === state.selectedDay;
+      select.append(option);
+    }
+    select.value = [...select.options].some(option => option.value === previous && !option.disabled)
+      ? previous : ([...select.options].find(option => !option.disabled)?.value || '');
+    renderSwapDayPreview();
+  }
+
+  function renderSwapDayPreview() {
+    const preview = document.getElementById('swap-day-preview');
+    const source = state.schedule[state.selectedDay];
+    const target = state.schedule[document.getElementById('swap-target-day')?.value];
+    if (preview) preview.textContent = source && target
+      ? `Intercambiarás ${getSwapDayLabel(source)} con ${getSwapDayLabel(target)}.` : '';
+  }
+
   function openExceptionDialog() {
     const currentDay = state.schedule[state.selectedDay];
     if (!currentDay) return;
@@ -6942,6 +7201,7 @@
     }
 
     const dialog = document.getElementById('exception-dialog');
+    renderSwapDaySelector();
     const descEl = document.getElementById('exception-dialog-desc');
     if (descEl) {
       descEl.innerHTML = `Configura qué hacer con la rutina de <strong>${currentDay.dayName} (${currentDay.title})</strong> si hoy no se entrenará:`;
@@ -6980,7 +7240,7 @@
     document.getElementById('edit-load-type').value = entry.loadType;
     document.getElementById('edit-sprite-type').value = entry.spriteType;
     const preview = document.getElementById('exercise-library-preview');
-    if (preview) preview.innerHTML = GYM_VISUALS.renderExerciseSprite(entry);
+    if (preview) preview.innerHTML = GYM_VISUALS.renderExerciseSprite(entry, state.userProfile?.gender);
   }
 
   function openExerciseDialog(exerciseToEdit = null) {
@@ -7053,105 +7313,52 @@
   // CONTROLADOR DE EXPANSIÓN Y CONTRACCIÓN SUAVE DE PANELES (COLLAPSIBLES)
   // =========================================================================
   function initSmoothCollapsibles() {
-    const collapsibles = document.querySelectorAll(
-      'details.overview-accordion, details.warmup-checklist-card, details.anatomy-collapsible, details.header-metrics-drawer'
-    );
-
-    collapsibles.forEach(details => {
-      if (details.dataset.smoothBound === 'true') return;
+    const controllers = new Map();
+    document.querySelectorAll('details').forEach(details => {
+      const summary = details.querySelector(':scope > summary');
+      if (!summary || details.dataset.smoothBound === 'true') return;
       details.dataset.smoothBound = 'true';
-
-      const summary = details.querySelector('summary');
-      if (!summary) return;
-
-      let isAnimating = false;
-
-      summary.addEventListener('click', event => {
-        // En navegadores o entornos sin animate (ej. Node/JSDOM en tests) o si se pide reduced motion
-        if (typeof details.animate !== 'function' || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)) {
-          return; // Comportamiento nativo de toggle
+      let animation = null, targetOpen = details.open;
+      const groupName = details.getAttribute('name');
+      function setOpen(open) {
+        const start = details.getBoundingClientRect().height;
+        if (animation) { animation.onfinish = null; animation.cancel(); animation = null; }
+        targetOpen = open;
+        if (open) delete details.dataset.panelClosing;
+        else details.dataset.panelClosing = 'true';
+        const motionOff = document.documentElement.dataset.uiMotion === 'off' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (typeof details.animate !== 'function' || motionOff) {
+          details.open = open;
+          if (groupName) details.setAttribute('name', groupName);
+          details.style.overflow = '';
+          delete details.dataset.panelClosing;
+          return;
         }
-
-        event.preventDefault();
-        if (isAnimating) return;
-
-        const isOpen = details.open;
-
-        if (isOpen) {
-          // --- CONTRACCIÓN SUAVE (SHRINK) ---
-          isAnimating = true;
-          details.style.overflow = 'hidden';
-          const startHeight = details.offsetHeight;
-          const endHeight = summary.offsetHeight;
-
-          const anim = details.animate([
-            { height: `${startHeight}px`, opacity: 1 },
-            { height: `${endHeight}px`, opacity: 0.92 }
-          ], {
-            duration: 280,
-            easing: 'cubic-bezier(0.2, 0, 0, 1)'
-          });
-
-          const finishShrink = () => {
-            details.open = false;
-            details.style.height = '';
-            details.style.overflow = '';
-            isAnimating = false;
-          };
-
-          anim.onfinish = finishShrink;
-          anim.oncancel = finishShrink;
-        } else {
-          // Si pertenece a un grupo de acordeón exclusivo (name="gym-info", etc.)
-          const groupName = details.getAttribute('name');
-          if (groupName) {
-            document.querySelectorAll(`details[name="${groupName}"][open]`).forEach(sibling => {
-              if (sibling !== details) {
-                const sibSummary = sibling.querySelector('summary');
-                const sibStartHeight = sibling.offsetHeight;
-                const sibEndHeight = sibSummary ? sibSummary.offsetHeight : 44;
-                sibling.style.overflow = 'hidden';
-                const sibAnim = sibling.animate([
-                  { height: `${sibStartHeight}px`, opacity: 1 },
-                  { height: `${sibEndHeight}px`, opacity: 0.92 }
-                ], {
-                  duration: 260,
-                  easing: 'cubic-bezier(0.2, 0, 0, 1)'
-                });
-                sibAnim.onfinish = () => {
-                  sibling.open = false;
-                  sibling.style.height = '';
-                  sibling.style.overflow = '';
-                };
-              }
-            });
-          }
-
-          // --- EXPANSIÓN SUAVE (EXPAND) ---
-          isAnimating = true;
-          const startHeight = summary.offsetHeight;
-          details.open = true;
-          details.style.overflow = 'hidden';
-          const targetHeight = details.offsetHeight;
-
-          const anim = details.animate([
-            { height: `${startHeight}px`, opacity: 0.88 },
-            { height: `${targetHeight}px`, opacity: 1 }
-          ], {
-            duration: 320,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
-          });
-
-          const finishExpand = () => {
-            details.style.height = '';
-            details.style.overflow = '';
-            isAnimating = false;
-          };
-
-          anim.onfinish = finishExpand;
-          anim.oncancel = finishExpand;
-        }
-      });
+        // Native named details must not hide a sibling before its closing ends.
+        if (!open && groupName) details.removeAttribute('name');
+        if (open && groupName) controllers.forEach((controller, sibling) => {
+          if (sibling !== details && controller.groupName === groupName && sibling.open) controller.setOpen(false);
+        });
+        details.open = true;
+        details.style.overflow = 'hidden';
+        const style = getComputedStyle(details);
+        const collapsed = summary.getBoundingClientRect().height +
+          ['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n, key) => n + (parseFloat(style[key]) || 0), 0);
+        const end = open ? details.getBoundingClientRect().height : collapsed;
+        animation = details.animate([{height: start + 'px'}, {height: end + 'px'}], {
+          duration: 240, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'both'
+        });
+        const current = animation;
+        current.onfinish = () => {
+          details.open = targetOpen;
+          current.onfinish = null; current.cancel(); animation = null;
+          details.style.overflow = '';
+          delete details.dataset.panelClosing;
+          if (groupName) details.setAttribute('name', groupName);
+        };
+      }
+      controllers.set(details, {setOpen, groupName});
+      summary.addEventListener('click', event => { event.preventDefault(); setOpen(animation ? !targetOpen : !details.open); });
     });
   }
 
@@ -7205,11 +7412,13 @@
       btn.addEventListener('click', () => {
         const tagText = btn.dataset.tag || '';
         const current = (state.journalNotesByDay && state.journalNotesByDay[state.selectedDay]) || '';
-        const nextText = current ? `${current} · ${tagText}` : tagText;
+        const parts = current ? current.split(' · ') : [];
+        const nextText = parts.includes(tagText) ? parts.filter(part => part !== tagText).join(' · ') : [...parts, tagText].join(' · ');
         setSessionJournalNote(nextText, state.selectedDay);
       });
     });
 
+    document.getElementById('btn-clear-journal-note')?.addEventListener('click', () => setSessionJournalNote('', state.selectedDay));
     document.getElementById('btn-export-csv')?.addEventListener('click', () => {
       exportWorkoutCsv();
     });
@@ -7334,6 +7543,7 @@
     document.getElementById('btn-close-switch-rest-dialog')?.addEventListener('click', closeSwitchRestConfirmDialog);
 
     const exceptionRadios = document.querySelectorAll('input[name="exceptionMode"]');
+    document.getElementById('swap-target-day')?.addEventListener('change', renderSwapDayPreview);
     const swapWrap = document.getElementById('swap-day-selector-wrap');
     exceptionRadios.forEach(radio => {
       radio.addEventListener('change', () => {
@@ -7682,8 +7892,11 @@
     document.getElementById('btn-exit-workout-screen')?.addEventListener('click', () => {
       exitWorkoutScreen();
     });
+    document.getElementById('btn-prev-focus-warmup')?.addEventListener('click', () => {
+      prevWarmupStep();
+    });
     document.getElementById('btn-finish-focus-warmup')?.addEventListener('click', () => {
-      finishWorkoutWarmupAndUnlock();
+      advanceWarmupStepOrFinish();
     });
     document.getElementById('btn-focus-clock-toggle')?.addEventListener('click', () => {
       toggleSessionStopwatch();
@@ -7720,7 +7933,12 @@
       const totalSets = Number(ex.sets) || 4;
       const doneCount = (ex.completedSets || []).filter(Boolean).length;
       if (doneCount === totalSets) {
-        advanceFromCompletedExercise();
+        const dayEx = state.schedule[state.selectedDay]?.exercises || [];
+        if (dayEx.length > 0 && dayEx.every(isExerciseCompleted)) {
+          finishWorkoutSession();
+        } else {
+          advanceFromCompletedExercise();
+        }
         return;
       }
 
@@ -7929,7 +8147,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'gym-rutinas-pro-backup.json';
+      a.download = 'rendo-fit-backup.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -7981,13 +8199,22 @@
     const btnCancelProfile = document.getElementById('btn-cancel-profile');
     if (btnCancelProfile) {
       btnCancelProfile.addEventListener('click', () => {
-        document.getElementById('profile-onboarding-dialog')?.close();
+        closeProfileOnboardingDialog();
       });
     }
+    document.getElementById('profile-onboarding-dialog')?.addEventListener('cancel', event => {
+      if (!hasUsername()) event.preventDefault();
+    });
     const profileForm = document.getElementById('profile-form');
     if (profileForm) {
       profileForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        const usernameInput = document.getElementById('profile-name-input');
+        const username = normalizeUsername(usernameInput?.value);
+        if (username.length < 2 || username.length > 30) {
+          usernameInput?.setCustomValidity('Escribe un nombre de usuario de 2 a 30 caracteres.');
+          usernameInput?.reportValidity(); return;
+        }
         const profileData = {
           name: document.getElementById('profile-name-input')?.value,
           gender: document.getElementById('profile-gender-select')?.value,
@@ -8005,7 +8232,7 @@
         saveUserProfile(profileData);
         document.getElementById('profile-onboarding-dialog')?.close();
       });
-      profileForm.addEventListener('input', updateProfilePreviewFromInputs);
+      profileForm.addEventListener('input', () => { document.getElementById('profile-name-input')?.setCustomValidity(''); updateProfilePreviewFromInputs(); });
       profileForm.addEventListener('change', updateProfilePreviewFromInputs);
     }
 
@@ -8149,8 +8376,18 @@
   }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if (isLocalHost) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          regs.forEach(reg => reg.unregister().catch(() => {}));
+        }).catch(() => {});
+        if (typeof caches !== 'undefined' && caches.keys) {
+          caches.keys().then(keys => keys.forEach(k => caches.delete(k).catch(() => {}))).catch(() => {});
+        }
+      } else {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     });
   }
 
@@ -8236,6 +8473,7 @@
     getSmartProgressionSuggestions,
     applySmartProgressionSuggestion,
     setSessionJournalNote,
+    updateHistorySessionNote,
     exportWorkoutCsv,
     // APIs Focus UI v1.8 (Navegación Multi-Pantalla, Modo Entrenamiento Activo por Ejercicio y Menús Agrupados)
     switchAppScreen,
@@ -8335,9 +8573,9 @@
   bindEvents();
   renderAll();
 
-  if (typeof window !== 'undefined' && !window.__TEST_MODE__ && !state.userProfile?.configured) {
+  if (typeof window !== 'undefined' && !window.__TEST_MODE__ && (!state.userProfile?.configured || !hasUsername())) {
     setTimeout(() => {
       openProfileOnboardingDialog(true);
-    }, 450);
+    }, 0);
   }
 })();

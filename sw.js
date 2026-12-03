@@ -1,8 +1,11 @@
-const CACHE_NAME = 'gym-rutinas-pro-v16';
+const CACHE_NAME = 'rendo-fit-v24';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './interface.css',
+  './interface-theme.js',
+  './interface.js',
   './routines-data.js',
   './visual-engine.js',
   './app.js',
@@ -65,6 +68,9 @@ const ASSETS = [
   './assets/sprites/verified/warmup-joint-circles.jpg',
   './assets/sprites/verified/warmup-ytw-scapular.jpg'
 ];
+// Las versiones de ambos perfiles se conservan también sin conexión.
+ASSETS.push(...ASSETS.filter(asset => asset.startsWith('./assets/sprites/verified/'))
+  .map(asset => asset.replace('/verified/', '/verified/female/')));
 
 self.addEventListener('install', event => {
   self.skipWaiting();

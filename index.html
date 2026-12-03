@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
+<html lang="es"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0f17">
-  <title>Gym Rutinas Pro — Planificador Lunes a Sábado + Domingo</title>
+  <title>Rendo Fit · Tu ritmo, tu progreso</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
-</head>
+<link rel="stylesheet" href="interface.css"><script src="interface-theme.js"></script></head>
 <body>
   <header class="app-header">
     <div class="brand-row">
@@ -27,11 +26,11 @@
 
       <div class="brand-identity" id="header-brand-title" role="button" tabindex="0" title="Ir al Menú Principal">
         <span class="brand-icon-badge" aria-hidden="true">
-          <img src="assets/icons/icon-192.png" alt="Gym Rutinas Pro" class="brand-logo-img" width="36" height="36">
-        </span>
+          <img src="assets/icons/icon-192.png" alt="Rendo Fit" class="brand-logo-img" width="36" height="36">
+        <span class="ui-brand-mark" aria-hidden="true"><b></b><b></b><b></b></span></span>
         <div class="brand-identity-text">
           <h1 id="header-screen-title" class="header-screen-title">Entrenamiento</h1>
-        </div>
+        <span class="brand-tagline">Rendo Fit · TU RITMO. TU PROGRESO.</span></div>
       </div>
 
       <!-- Trofeo animado en la esquina superior derecha -->
@@ -52,41 +51,7 @@
           <span id="header-profile-tag" class="btn-profile-tag">Mi Perfil</span>
         </button>
       </div>
-    </div>
-
-    <!-- Barra compacta para Resumen Semanal mostrada en pantalla de entrenamiento (contraída por defecto) -->
-    <details id="header-metrics-drawer" class="header-metrics-drawer">
-      <summary class="header-metrics-summary">
-        <span class="compact-stat-pill">📊 Semana: <strong id="compact-week-pct">0%</strong></span>
-        <span class="compact-drawer-toggle">Resumen Semanal ▾</span>
-      </summary>
-      <div class="header-metrics-body">
-        <section class="weekly-summary-bar" aria-label="Progreso semanal">
-          <div class="summary-metrics">
-            <div class="metric-chip">
-              <span class="metric-label">Series Completadas</span>
-              <strong id="metric-sets-done">0 / 144</strong>
-            </div>
-            <div class="metric-chip">
-              <span class="metric-label">Tonelaje / Volumen</span>
-              <strong id="metric-volume-kg">0 kg</strong>
-            </div>
-            <div class="metric-chip">
-              <span class="metric-label">Días Activos</span>
-              <strong id="metric-days-status">Lun–Sáb (Dom libre)</strong>
-            </div>
-            <div class="metric-chip">
-              <span class="metric-label">Estándar Base</span>
-              <strong>4 × 12 reps</strong>
-            </div>
-          </div>
-          <div class="progress-track" role="region" aria-label="Porcentaje de entrenamiento semanal">
-            <progress id="weekly-progress-bar" class="workout-progress" value="0" max="100" style="--progress-hue: 160;"></progress>
-            <span id="weekly-progress-text" class="progress-caption">0% completado</span>
-          </div>
-        </section>
-      </div>
-    </details>
+    <button type="button" id="ui-theme-toggle" class="ui-theme-toggle" aria-label="Cambiar a modo noche"><i class="ui-icon ui-icon-moon" aria-hidden="true"></i><span id="ui-theme-label">Noche</span></button></div>
 
     <nav class="day-tabs-nav" id="day-tabs-nav" aria-label="Días de la semana">
       <ul id="day-tabs-list" class="day-tabs-list">
@@ -99,11 +64,7 @@
     <!-- =====================================================================
          PANTALLA 0: MENÚ PRINCIPAL (DASHBOARD)
          ===================================================================== -->
-    <div id="screen-home" class="app-screen-panel" data-screen-panel="home" hidden>
-      <section class="home-hero-section">
-        <!-- Parte Superior: Usuario con imagen/avatar (izquierda), Nombre de la App (centro superior) y símbolo de progreso (derecha) -->
-        <div class="home-user-trophy-bar">
-          <div class="home-user-avatar-badge" id="home-user-avatar-badge" role="button" tabindex="0" title="Ver Mi Perfil">
+    <div id="screen-home" class="app-screen-panel" data-screen-panel="home" hidden=""><section class="today-dashboard"><div class="page-intro"><div><p class="ui-overline" id="ui-today-date">TU ESPACIO DE ENTRENAMIENTO</p><h1 id="home-greeting-title">Vamos a por ello.</h1><p class="intro-copy">Un día a la vez. A tu ritmo.</p></div><div class="today-profile"><div class="home-user-avatar-badge" id="home-user-avatar-badge" role="button" tabindex="0" title="Ver Mi Perfil">
             <div class="user-avatar-circle" id="home-user-avatar-circle">
               <img id="home-user-avatar-img" class="user-avatar-raster-img" alt="Avatar Atleta" src="assets/avatars/avatar_male_stage1.jpg">
               <span class="user-avatar-symbol" id="home-user-avatar-symbol">🏋️‍♂️</span>
@@ -112,14 +73,7 @@
               <span class="user-avatar-name" id="home-user-name">Atleta</span>
               <span class="user-avatar-gender-pill" id="home-user-gender-pill">Hombre</span>
             </div>
-          </div>
-
-          <div class="home-brand-identity" id="home-brand-title">
-            <span class="eyebrow">ANDROID WORKOUT PLANNER</span>
-            <h1 class="home-app-title">Gym Rutinas Pro</h1>
-          </div>
-
-          <div class="home-trophy-badge" id="home-trophy-badge" role="button" tabindex="0" title="Ver Progreso y Trofeos">
+          </div></div></div><div class="today-week-slot"></div><div class="dashboard-grid"><article class="session-hero"><div class="session-hero-top"><span class="ui-label"><i class="ui-icon ui-icon-training" aria-hidden="true"></i> TU ENTRENAMIENTO</span><span id="home-today-day-tag" class="session-day-tag">Hoy</span></div><h2 id="home-today-muscle">Tu rutina de hoy</h2><p id="home-today-meta"></p><div class="session-route" aria-label="Etapas del entrenamiento"><span>01 Calentar</span><b aria-hidden="true">→</b><span>02 Entrenar</span><b aria-hidden="true">→</b><span>03 Recuperar</span></div><button type="button" id="btn-quick-start" class="ui-primary"><span id="ui-start-label">Comenzar entrenamiento</span><span aria-hidden="true">↗</span></button><p class="session-caption" id="ui-session-caption">Te guiamos ejercicio por ejercicio.</p></article><aside class="week-card"><div class="section-kicker"><span class="ui-overline">CADA SESIÓN CUENTA</span><span class="ui-icon ui-icon-stats" aria-hidden="true"></span></div><h2>Tu constancia</h2><div class="week-score"><strong id="ui-week-count">0</strong><span>sesiones completadas<br>esta semana</span></div><div class="ui-progress-track"><span id="ui-week-fill"></span></div><p id="ui-week-message">Tu próximo paso empieza hoy.</p><div class="today-trophy"><div class="home-trophy-badge" id="home-trophy-badge" role="button" tabindex="0" title="Ver Progreso y Trofeos">
             <div class="trophy-widget-box" id="home-trophy-widget-box">
               <span class="trophy-widget-symbol" id="home-trophy-symbol">🥉</span>
               <div class="trophy-widget-meta">
@@ -127,58 +81,40 @@
                 <span class="trophy-widget-days-pill" id="home-trophy-days-pill">0 / 24 días</span>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- En el Centro: Entrenamiento (botón grande y llamativo), Estadísticas y Opciones extras -->
-        <div class="home-center-container">
-          <!-- 1. ENTRENAMIENTO: Botón más grande y resaltante con símbolo de entrenamiento -->
-          <button type="button" id="btn-home-start-workout" class="btn-home-hero-workout" title="Iniciar sesión de entrenamiento de hoy">
+          </div></div><button type="button" id="ui-open-progress" class="ui-text-button">Ver mi progreso <span aria-hidden="true">→</span></button></aside></div><section class="routine-preview"><div class="section-heading"><div><p class="ui-overline">TODO LO QUE NECESITAS</p><h2>Tu recorrido de hoy</h2></div><button type="button" id="ui-open-plan" class="ui-text-button">Organizar semana <span aria-hidden="true">→</span></button></div><ol id="ui-routine-preview"></ol><div class="ui-rest-note" id="ui-rest-note" hidden=""><i class="ui-icon ui-icon-rest" aria-hidden="true"></i><h3>Hoy también avanzas descansando.</h3><p>Recupera energía. Tu próxima rutina estará aquí.</p></div></section><div class="home-utility-links"><button type="button" id="btn-home-start-workout" class="btn-home-hero-workout" title="Iniciar sesión de entrenamiento de hoy">
             <div class="hero-workout-icon-box">
               <img src="assets/icons/menu_icon_training.jpg" alt="Entrenamiento" class="menu-hero-icon-img" width="68" height="68">
               <span class="hero-workout-icon" style="display:none;" aria-hidden="true">⚡🏋️‍♂️</span>
             </div>
             <div class="hero-workout-content">
-              <span class="hero-workout-badge">INICIAR ENTRENAMIENTO</span>
-              <strong class="hero-workout-title">ENTRENAMIENTO</strong>
-              <span class="hero-workout-desc" id="hero-workout-desc">Rutina del día · Toca para abrir tu entrenamiento</span>
+              <span class="hero-workout-badge">TU SEMANA</span>
+              <strong class="hero-workout-title">Ver rutina</strong>
+              <span class="hero-workout-desc" id="hero-workout-desc">Consulta u organiza tus días</span>
             </div>
             <div class="hero-workout-arrow">➔</div>
-          </button>
-
-          <!-- 2. ESTADÍSTICAS -->
-          <button type="button" id="btn-home-stats" class="btn-home-nav-card btn-home-stats" title="Ver estadísticas y seguimiento personal">
+          </button><button type="button" id="btn-home-stats" class="btn-home-nav-card btn-home-stats" title="Ver estadísticas y seguimiento personal">
             <div class="nav-card-icon-box">
               <img src="assets/icons/menu_icon_stats.jpg" alt="Estadísticas" class="menu-nav-icon-img" width="52" height="52">
               <span class="nav-card-icon" style="display:none;" aria-hidden="true">📊</span>
             </div>
             <div class="nav-card-content">
-              <strong class="nav-card-title">Estadísticas y Seguimiento</strong>
-              <span class="nav-card-desc">Historial de sesiones, marcas, volumen y constancia</span>
+              <strong class="nav-card-title">Mi progreso</strong>
+              <span class="nav-card-desc">Sesiones, constancia y marcas</span>
             </div>
             <div class="nav-card-arrow">➔</div>
-          </button>
-
-          <!-- 3. OPCIONES EXTRAS -->
-          <button type="button" id="btn-home-hub" class="btn-home-nav-card btn-home-hub" title="Ver opciones extras y configuración">
+          </button><button type="button" id="btn-home-hub" class="btn-home-nav-card btn-home-hub" title="Ver opciones extras y configuración">
             <div class="nav-card-icon-box">
               <img src="assets/icons/menu_icon_extras.png" alt="Opciones Extras" class="menu-nav-icon-img" width="52" height="52">
               <span class="nav-card-icon" style="display:none;" aria-hidden="true">⚙️</span>
             </div>
             <div class="nav-card-content">
-              <strong class="nav-card-title">Opciones Extras y Configuración</strong>
-              <span class="nav-card-desc">Calculadora 1RM, discos de barra, hidratación y ajustes</span>
+              <strong class="nav-card-title">Mis ajustes</strong>
+              <span class="nav-card-desc">Perfil y preferencias</span>
             </div>
             <div class="nav-card-arrow">➔</div>
-          </button>
-
-          <!-- Acceso programático para compatibilidad de suite -->
-          <button type="button" id="btn-home-profile" class="btn-home-profile-hidden" style="display:none;" aria-hidden="true">
+          </button><button type="button" id="btn-home-profile" class="btn-home-profile-hidden" style="display:none;" aria-hidden="true">
             Mi Perfil
-          </button>
-        </div>
-      </section>
-    </div>
+          </button></div><div class="home-brand-identity" hidden=""><span class="eyebrow">TU RITMO. TU PROGRESO.</span><h1 class="home-app-title">Rendo Fit</h1></div></section></div>
 
     <!-- =====================================================================
          PANTALLA 1: PLANIFICADOR DEL DÍA (VENTANA DE ENTRENAMIENTO)
@@ -197,99 +133,33 @@
             <h2 id="day-title">Lunes: Espalda y Bíceps</h2>
             <p id="day-subtitle" class="day-subtitle" style="display: none;"></p>
             <div class="day-hero-stats">
-              <span id="day-sets-counter" class="day-sets-pill">0 / 24 series</span>
+              <span id="day-sets-counter" class="day-sets-pill">6 ejercicios · 24 series</span>
               <span id="day-duration-pill" class="day-time-pill">~55 min</span>
-              <span id="day-volume-pill" class="day-time-pill">0 kg hoy</span>
             </div>
 
-            <!-- Botón Principal para Cambiar a la Pantalla de Entrenamiento Activo + Menú Agrupado -->
+            <!-- Solo las 3 acciones directas: Iniciar entrenamiento, Modificar día o Cambiar por día de descanso -->
             <div class="day-primary-cta-bar">
               <button type="button" id="btn-start-day-workout" class="btn-start-workout-cta">
                 Iniciar día de ejercicio
               </button>
-              <button type="button" id="btn-switch-rest-today" class="btn-switch-rest-today" title="Cambiar el día de descanso semanal a hoy y recalcular la semana">
+
+
+            <details class="day-organize-menu"><summary>Organizar este día</summary><div class="day-organize-actions"><button type="button" id="btn-open-exception" class="btn-warning-outline btn-modify-day-cta" title="Modificar, reprogramar o mover el entrenamiento del día">
+                <span aria-hidden="true">📅</span>
+                <span id="btn-exception-label">Mover entrenamiento</span>
+              </button><button type="button" id="btn-switch-rest-today" class="btn-switch-rest-today" title="Cambiar el día de descanso semanal a hoy y recalcular la semana">
                 <span aria-hidden="true">🌿</span>
                 <span>Cambiar día de descanso a hoy</span>
-              </button>
-
-              <details id="day-secondary-menu" class="day-secondary-menu">
-                <summary class="btn-secondary day-secondary-trigger">
-                  ⋯ Opciones del Día
-                </summary>
-                <div class="day-action-bar" id="day-action-bar">
-                  <button type="button" id="btn-open-exception" class="btn-warning-outline">
-                    <span aria-hidden="true">📅</span>
-                    <span id="btn-exception-label">No entrenaré hoy → Mover al Domingo</span>
-                  </button>
-                  <button type="button" id="btn-add-exercise" class="btn-primary-outline">
-                    + Agregar Ejercicio
-                  </button>
-                  <button type="button" id="btn-log-workout" class="btn-primary">
-                    🏆 Registrar Sesión
-                  </button>
-                </div>
-              </details>
-            </div>
+              </button></div></details></div>
           </div>
-
-          <!-- Mapa Anatómico Corporal Agrupado en Desplegable para Pantallas Verticales -->
-          <details class="anatomy-collapsible" id="anatomy-collapsible">
-            <summary class="anatomy-collapsible-summary">
-              <span>🧬 Mapa Anatómico de Músculos</span>
-              <span class="anatomy-toggle-hint">Ver ▾</span>
-            </summary>
-            <div class="day-anatomy-panel" id="day-anatomy-panel" aria-label="Mapa anatómico de músculos">
-              <!-- Renderizado por visual-engine.js -->
-            </div>
-          </details>
         </div>
       </section>
 
-      <section aria-labelledby="exercises-heading" class="exercises-section">
-        <!-- Panel Informativo de Calentamiento Articular (Solo Muestra · 5 min) -->
-        <details id="warmup-checklist-card" class="warmup-checklist-card">
-          <summary class="warmup-summary">
-            <div class="warmup-summary-left">
-              <span class="warmup-badge">🔥 CALENTAMIENTO</span>
-              <strong id="warmup-title-text">Calentamiento (Músculo) - 5 min</strong>
-            </div>
-            <span id="warmup-progress-pill" class="warmup-progress-pill">4 pasos de activación</span>
-          </summary>
-          <div class="warmup-body">
-            <ul id="warmup-steps-list" class="warmup-steps-list">
-              <!-- Pasos de calentamiento generados por app.js -->
-            </ul>
-          </div>
-        </details>
-
-        <!-- Panel Informativo de Ejercicios Correctivos y Terapia Articular (Contraído por defecto) -->
-        <details id="corrective-therapy-collapsible" class="overview-accordion corrective-therapy-collapsible">
-          <summary class="therapy-summary" id="therapy-summary">
-            <div class="therapy-summary-left">
-              <span class="therapy-badge" id="therapy-condition-icon">🩺</span>
-              <strong id="therapy-title-text">Terapia Articular & Ejercicios Correctivos: Pie Plano y Fascitis Plantar</strong>
-            </div>
-            <span id="therapy-condition-pill" class="therapy-condition-pill">Ejercicios Clínicos</span>
-          </summary>
-          <div class="therapy-body" id="therapy-body">
-            <div class="therapy-clinical-intro" id="therapy-clinical-intro">
-              <!-- Explicación biomecánica generada por app.js -->
-            </div>
-            <div class="therapy-actions-bar">
-              <button type="button" id="btn-apply-therapy-warmup" class="btn-primary btn-apply-therapy">
-                ➕ Integrar a mi Sesión de Calentamiento de Hoy
-              </button>
-            </div>
-            <div class="therapy-exercises-grid" id="therapy-exercises-grid">
-              <!-- Tarjetas de ejercicios terapéuticos generadas por app.js -->
-            </div>
-          </div>
-        </details>
-
-        <h2 id="exercises-heading" class="visually-hidden">Ejercicios</h2>
+      <section aria-labelledby="exercises-heading" class="exercises-section" id="plan-status-section">
+        <h2 id="exercises-heading" class="visually-hidden">Estado del día</h2>
 
         <ul id="exercises-list" class="exercises-list">
-          <!-- Tarjetas de ejercicios con sprites rasterizados de 3 fases renderizadas por app.js -->
+          <!-- Solo muestra estado compacto en día de descanso o día reprogramado -->
         </ul>
       </section>
     </div>
@@ -299,7 +169,7 @@
          Muestra en primer plano: Ilustración/Sprite, Peso/Nivel, Series/Reps y Temporizador de Descanso.
          Agrupa en un menú secundario: Máquina Ocupada, Modo Serie, RIR, TUT, Discos/1RM y Editar.
          ===================================================================== -->
-    <section id="workout-focus-screen" class="app-screen-panel workout-focus-screen" data-screen-panel="workout" aria-labelledby="focus-ex-title" hidden>
+    <section id="workout-focus-screen" class="app-screen-panel workout-focus-screen" data-screen-panel="workout" aria-labelledby="focus-ex-title" hidden="">
       <div class="focus-screen-topbar">
         <div class="focus-topbar-left">
           <button type="button" id="btn-focus-truncate-top" class="btn-truncate-pill" title="Truncar o finalizar la sesión antes de tiempo">
@@ -324,20 +194,18 @@
           </div>
           <button type="button" id="btn-focus-next-ex" class="btn-secondary btn-stepper-arrow">Siguiente ▶</button>
         </div>
-        <div id="focus-stepper-pills" class="focus-stepper-pills" role="tablist" aria-label="Selector rápido de ejercicio del día">
+        <div id="focus-stepper-pills" class="focus-stepper-pills" role="group" aria-label="Selector rápido de ejercicio del día">
           <!-- Píldoras 1..6 generadas por app.js -->
         </div>
       </div>
 
       <!-- Vista de Fase Inicial: Calentamiento de Entrenamiento (Opción Inicial Obligatoria) -->
-      <section class="focus-warmup-view" id="focus-warmup-view" hidden aria-label="Fase inicial de calentamiento">
+      <section class="focus-warmup-view" id="focus-warmup-view" hidden="" aria-label="Fase inicial de calentamiento">
         <header class="focus-warmup-header">
           <div class="focus-warmup-title-wrap">
-            <span class="eyebrow" id="focus-warmup-eyebrow">FASE INICIAL OBLIGATORIA DE ENTRENAMIENTO</span>
+            <span class="eyebrow" id="focus-warmup-eyebrow">PRIMERO, PREPARA TU CUERPO</span>
             <h2 id="focus-warmup-heading" class="focus-warmup-heading">🔥 Calentamiento y Activación Articular</h2>
-            <p id="focus-warmup-sub" class="focus-warmup-sub">
-              Completa los ejercicios preparatorios para desbloquear las series efectivas. Realiza las rotaciones y activaciones con cadencia controlada.
-            </p>
+            <p id="focus-warmup-sub" class="focus-warmup-sub">Sigue cada movimiento con calma. Después empezamos con tu rutina.</p>
           </div>
         </header>
 
@@ -346,8 +214,11 @@
         </div>
 
         <div class="focus-warmup-actions-bar">
+          <button type="button" id="btn-prev-focus-warmup" class="btn-secondary btn-prev-warmup-cta" hidden="">
+            ◀ Paso anterior
+          </button>
           <button type="button" id="btn-finish-focus-warmup" class="btn-primary btn-finish-warmup-cta">
-            ✓ Calentamiento Terminado — Continuar al Ejercicio 1
+            ✓ Paso completado — Siguiente
           </button>
         </div>
       </section>
@@ -363,7 +234,7 @@
                 🔥 Calentamiento
               </button>
               <button type="button" id="btn-focus-help" class="btn-focus-help" aria-expanded="false" title="Ver máquina, músculo y técnica de ejecución">
-                <span class="help-btn-icon">❓</span> Máquina & Info
+                <span class="help-btn-icon">❓</span> Máquina &amp; Info
               </button>
               <button type="button" id="btn-focus-swap-alt" class="btn-focus-swap-chip" title="Alternar ejercicio si la máquina está ocupada">
                 🔄 Máquina Ocupada
@@ -422,7 +293,7 @@
               <strong id="focus-active-set-counter" class="active-set-counter-pill">SERIE 1 DE 4</strong>
             </div>
             <!-- Mini-track horizontal discreto de series 1..4 -->
-            <div id="focus-sets-grid" class="focus-sets-grid focus-sets-mini-track" role="tablist" aria-label="Progreso de series">
+            <div id="focus-sets-grid" class="focus-sets-grid focus-sets-mini-track" role="group" aria-label="Progreso de series">
               <!-- Botones compactos de series generados por app.js -->
             </div>
           </div>
@@ -453,7 +324,7 @@
           <div class="focus-rest-info">
             <div class="focus-rest-badge-row">
               <span class="timer-badge">⏳ TEMPORIZADOR DE DESCANSO</span>
-              <span id="focus-rest-status-text" class="focus-rest-status">Listo para usar</span>
+              <span id="focus-rest-status-text" class="focus-rest-status">A tu ritmo</span>
             </div>
             <strong id="focus-rest-digits" class="focus-rest-digits">01:15</strong>
           </div>
@@ -468,8 +339,8 @@
         <!-- 6. Menú Agrupado de Opciones No Esenciales del Ejercicio -->
         <details id="focus-secondary-menu" class="focus-secondary-menu">
           <summary class="focus-secondary-summary">
-            <span>⚙️ Opciones Secundarias del Ejercicio</span>
-            <small>Técnica, TUT, 1RM, RIR y Nota ▾</small>
+            <span>Ajustar este ejercicio</span>
+            <small>Opcional</small>
           </summary>
           <div class="focus-secondary-body">
             <div class="focus-secondary-chips">
@@ -478,13 +349,14 @@
               <button type="button" id="btn-focus-calc" class="btn-rir-chip">🧮 Discos / 1RM</button>
               <button type="button" id="btn-focus-tut" class="btn-tut-stopwatch-focus">⏱️ Medir Serie (TUT 3-1-1)</button>
               <button type="button" id="btn-focus-edit" class="btn-edit-ex">✏️ Editar Ejercicio</button>
+              <button type="button" id="btn-add-exercise" class="btn-primary-outline">+ Agregar Ejercicio</button>
             </div>
             <p id="focus-ex-note" class="exercise-note-body">Mantén técnica estricta y controla la fase excéntrica.</p>
           </div>
         </details>
       </article>
 
-      <div class="focus-screen-footer">
+      <div class="focus-screen-footer"><button type="button" id="ui-save-exit" class="ui-text-button">Guardar y salir <span aria-hidden="true">↗</span></button>
         <button type="button" id="btn-focus-finish-workout" class="btn-primary btn-finish-day-wide">
           🏆 Terminar Sesión
         </button>
@@ -497,7 +369,7 @@
     <!-- =====================================================================
          PANTALLA 3: ESTADÍSTICAS, GRÁFICOS, MAPA SEMANAL E HISTORIAL
          ===================================================================== -->
-    <div id="screen-stats" class="app-screen-panel" data-screen-panel="stats" hidden>
+    <div id="screen-stats" class="app-screen-panel" data-screen-panel="stats" hidden="">
       <div class="screen-top-nav-bar" id="stats-top-nav-bar">
         <button type="button" id="btn-stats-back-home" class="btn-ghost btn-back-home" title="Volver al Menú Principal">
           ⬅ 🏠 Menú Principal
@@ -509,6 +381,39 @@
           </button>
         </div>
       </div>
+      <!-- Barra compacta para Resumen Semanal (exclusiva de Estadísticas, contraída por defecto) -->
+      <details id="header-metrics-drawer" class="header-metrics-drawer">
+        <summary class="header-metrics-summary">
+          <span class="compact-stat-pill">📊 Semana: <strong id="compact-week-pct">0%</strong></span>
+          <span class="compact-drawer-toggle">Resumen Semanal ▾</span>
+        </summary>
+        <div class="header-metrics-body">
+          <section class="weekly-summary-bar" aria-label="Progreso semanal">
+            <div class="summary-metrics">
+              <div class="metric-chip">
+                <span class="metric-label">Series Completadas</span>
+                <strong id="metric-sets-done">0 / 144</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Tonelaje / Volumen</span>
+                <strong id="metric-volume-kg">0 kg</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Días Activos</span>
+                <strong id="metric-days-status">Lun–Sáb (Dom libre)</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Estándar Base</span>
+                <strong>4 × 12 reps</strong>
+              </div>
+            </div>
+            <div class="progress-track" role="region" aria-label="Porcentaje de entrenamiento semanal">
+              <progress id="weekly-progress-bar" class="workout-progress" value="0" max="100" style="--progress-hue: 160;"></progress>
+              <span id="weekly-progress-text" class="progress-caption">0% completado</span>
+            </div>
+          </section>
+        </div>
+      </details>
       <!-- Panel de Estadísticas, Gráficos e Historial (Collapsible contraído por defecto) -->
       <details class="overview-accordion analytics-collapsible-drawer" id="stats-analytics-drawer">
         <summary class="overview-summary analytics-summary">
@@ -610,7 +515,7 @@
     <!-- =====================================================================
          PANTALLA 4: MENÚ AGRUPADO DE MÓDULOS Y HERRAMIENTAS EXTRAS
          ===================================================================== -->
-    <div id="screen-hub" class="app-screen-panel" data-screen-panel="hub" hidden>
+    <div id="screen-hub" class="app-screen-panel" data-screen-panel="hub" hidden="">
       <div class="screen-top-nav-bar" id="hub-top-nav-bar">
         <button type="button" id="btn-hub-back-home" class="btn-ghost btn-back-home" title="Volver al Menú Principal">
           ⬅ 🏠 Menú Principal
@@ -619,13 +524,13 @@
       </div>
       <section class="weekly-overview-section" aria-label="Módulos adicionales y herramientas">
         <div class="section-header-row">
-          <h2 class="section-title">🧰 Centro de Herramientas, Nutrición, Recuperación y Datos</h2>
-        </div>
+          <h2 class="section-title">A tu manera</h2>
+        </div><section class="appearance-card" aria-labelledby="appearance-title"><div><p class="ui-overline">HAZLO TUYO</p><h2 id="appearance-title">Una app que va contigo</h2><p>Elige cómo quieres verla y sentirla.</p></div><fieldset class="theme-choices"><legend>Apariencia</legend><button type="button" data-ui-theme="light" aria-pressed="false"><i class="ui-icon ui-icon-sun" aria-hidden="true"></i>Día</button><button type="button" data-ui-theme="dark" aria-pressed="false"><i class="ui-icon ui-icon-moon" aria-hidden="true"></i>Noche</button></fieldset><label class="ui-switch-row" for="ui-motion-toggle"><span><strong>Animaciones de la interfaz</strong><small>Transiciones y celebraciones suaves</small></span><input type="checkbox" id="ui-motion-toggle" checked=""></label></section>
 
       <!-- Acordeón 1: Mi Perfil Personalizado & Parámetros Biométricos (contraído por defecto) -->
       <details class="overview-accordion is-featured-accordion" name="gym-info">
         <summary>
-          <span class="summary-title">👤 Mi Perfil Personalizado & Parámetros Biométricos</span>
+          <span class="summary-title">Mi perfil de entrenamiento</span>
           <span class="badge badge-user-base" id="hub-profile-status-badge">Configurado</span>
         </summary>
         <div class="overview-content">
@@ -647,20 +552,50 @@
       </details>
 
       <!-- Acordeón: Centro de Terapia, Rehabilitación y Salud Articular (contraído por defecto) -->
-      <details class="overview-accordion" name="gym-info" id="therapeutic-rehab-accordion">
+
+
+      <!-- Acordeón: Herramientas y Ajustes de Rutina (Calculadora y Restauración) -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <details class="overview-accordion" name="gym-info">
         <summary>
-          <span class="summary-title">🩺 Centro de Terapia, Rehabilitación y Salud Articular</span>
+          <span class="summary-title">Guardar o recuperar mis datos</span>
+        </summary>
+        <div class="overview-content backup-controls">
+          <p class="overview-intro">
+            Tus pesos, niveles de polea, excepciones de domingo, estadísticas, bitácora y series completadas se guardan automáticamente en tu dispositivo Android.
+          </p>
+          <div class="backup-buttons-row">
+            <button type="button" id="btn-export-csv" class="btn-primary">📊 Exportar a Excel (.CSV)</button>
+            <button type="button" id="btn-export-json" class="btn-secondary">Exportar Respaldo (.json)</button>
+            <button type="button" id="btn-import-json-trigger" class="btn-secondary">Importar Rutina</button>
+            <input type="file" id="input-import-json" accept="application/json" hidden="">
+          </div>
+        </div>
+      </details>
+      <details id="ui-optional-tools" class="optional-tools"><summary><span><strong>Herramientas opcionales</strong><small>Calculadoras, nutrición, medidas y más</small></span></summary><div class="optional-tools-body"><details class="overview-accordion" name="gym-info" id="therapeutic-rehab-accordion">
+        <summary>
+          <span class="summary-title">Movilidad y recuperación</span>
           <span class="badge badge-therapy-hub" id="rehab-hub-condition-badge">Salud Articular</span>
         </summary>
         <div class="overview-content" id="therapeutic-hub-content">
           <!-- Renderizado dinámicamente con guías biomecánicas y ejercicios por app.js -->
         </div>
-      </details>
-
-      <!-- Acordeón: Herramientas y Ajustes de Rutina (Calculadora y Restauración) -->
-      <details class="overview-accordion" name="gym-info" id="tools-settings-accordion">
+      </details><details class="overview-accordion" name="gym-info" id="tools-settings-accordion">
         <summary>
-          <span class="summary-title">⚙️ Herramientas y Ajustes de Rutina</span>
+          <span class="summary-title">Opciones de entrenamiento</span>
         </summary>
         <div class="overview-content">
           <p class="overview-intro">
@@ -673,16 +608,11 @@
             <button type="button" id="btn-restore-schedule" class="btn-ghost" title="Restaurar o reiniciar días">
               🗓️ Restaura Días
             </button>
-            <a href="prototype.html" id="link-open-prototype-studio" class="btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="Abrir Estudio de Prototipado Interactivo con las 6 Pantallas en Vivo">
-              🎨 Estudio Prototipo (6 Pantallas)
-            </a>
           </div>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info">
+      </details><details class="overview-accordion" name="gym-info">
         <summary>
-          <span class="summary-title">⚖️ Registro Corporal y Medidas Antropométricas</span>
+          <span class="summary-title">Registro corporal</span>
         </summary>
         <div class="overview-content">
           <p class="overview-intro">
@@ -718,15 +648,13 @@
             <!-- Historial antropométrico -->
           </ul>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info">
+      </details><details class="overview-accordion" name="gym-info">
         <summary>
-          <span class="summary-title">🧩 Plantillas de Rutina y Tarjeta Resumen Compartible (PNG)</span>
+          <span class="summary-title">Rutinas y tarjeta de progreso</span>
         </summary>
         <div class="overview-content">
           <p class="overview-intro">
-            Alterna el enfoque táctico de tu semana (conservando intactas tus marcas base de Lunes: <strong>Nivel 6, 20 kg y 10 kg</strong>) o genera una tarjeta gráfica PNG de tu progreso para compartir.
+            Puedes cambiar la distribución de tu rutina o descargar una imagen con tu nombre y tu progreso semanal. Cambiar de rutina sustituye la planificación actual.
           </p>
           <div class="templates-selector-grid" id="templates-selector-grid">
             <button type="button" class="btn-template-select is-active" data-template="default_ppl">
@@ -738,7 +666,7 @@
               <small>Frecuencia 2 con énfasis en Espalda y Bíceps</small>
             </button>
             <button type="button" class="btn-template-select" data-template="densidad_poleas">
-              <strong>Alta Densidad (Dropsets & Superseries)</strong>
+              <strong>Alta Densidad (Dropsets &amp; Superseries)</strong>
               <small>Activa biseries, dropsets y RIR 1 en poleas</small>
             </button>
           </div>
@@ -751,11 +679,9 @@
             </div>
           </div>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info" id="nutrition-accordion">
+      </details><details class="overview-accordion" name="gym-info" id="nutrition-accordion">
         <summary>
-          <span class="summary-title">🥗 Nutrición Deportiva, Macros, Agua y Creatina (Pre / Post-Entreno)</span>
+          <span class="summary-title">Nutrición e hidratación</span>
         </summary>
         <div class="overview-content">
           <p class="overview-intro">
@@ -831,16 +757,14 @@
             </div>
           </div>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info" id="gamification-accordion">
+      </details><details class="overview-accordion" name="gym-info" id="gamification-accordion">
         <summary>
-          <span class="summary-title">🏅 Gamificación: Racha, Heatmap Mensual (28 Días) y Medallas</span>
+          <span class="summary-title">Logros y constancia</span>
         </summary>
         <div class="overview-content">
           <div class="gamification-header-row">
             <p class="overview-intro" style="margin: 0;">
-              Visualiza tu mapa de calor de los últimos 28 días y desbloquea trofeos tácticos superando tus marcas de Lunes a Sábado.
+              Consulta tu actividad de los últimos 28 días y los logros que vas desbloqueando con tus entrenamientos.
             </p>
             <span id="streak-badge-pill" class="warmup-progress-pill is-done">🔥 Racha: 1 Semana Activa</span>
           </div>
@@ -853,16 +777,14 @@
             <!-- 6 medallas generadas por app.js -->
           </div>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info" id="recovery-readiness-accordion">
+      </details><details class="overview-accordion" name="gym-info" id="recovery-readiness-accordion">
         <summary>
-          <span class="summary-title">🔋 Semáforo de Recuperación Muscular (24h/48h/72h) y Readiness Score</span>
+          <span class="summary-title">Cómo me estoy recuperando</span>
         </summary>
         <div class="overview-content">
           <div class="gamification-header-row">
             <p class="overview-intro" style="margin: 0;">
-              Evalúa tu sueño, energía del Sistema Nervioso Central y agujetas (DOMS) para conocer tu disposición hoy y el estado de supercompensación de cada grupo muscular.
+              Anota cuánto dormiste, tu energía y tus molestias musculares. El resumen se actualiza con tus respuestas y las sesiones registradas.
             </p>
             <span id="readiness-score-pill" class="warmup-progress-pill is-done">🟢 Readiness: 88% · Óptimo</span>
           </div>
@@ -870,23 +792,23 @@
           <div class="readiness-form-grid">
             <div class="form-field">
               <label for="readiness-sleep-hours">Horas de Sueño Anoche</label>
-              <input type="number" id="readiness-sleep-hours" step="0.5" min="3" max="12" value="7.5">
+              <input type="number" id="readiness-sleep-hours" step="0.01" min="0" max="24" value="7.5">
             </div>
             <div class="form-field">
-              <label for="readiness-energy-level">Energía / SNC (1 a 5)</label>
+              <label for="readiness-energy-level">¿Cuánta energía tienes? (1 a 5)</label>
               <select id="readiness-energy-level">
                 <option value="5">5 — Explosivo / Motivación Total</option>
-                <option value="4" selected>4 — Fuerte / Enfoque Sólido</option>
+                <option value="4" selected="">4 — Fuerte / Enfoque Sólido</option>
                 <option value="3">3 — Normal / Estándar</option>
                 <option value="2">2 — Cansado / Estrés Laboral</option>
                 <option value="1">1 — Agotado / Sin Energía</option>
               </select>
             </div>
             <div class="form-field">
-              <label for="readiness-doms-level">Agujetas / Dolor Muscular (DOMS)</label>
+              <label for="readiness-doms-level">Molestias musculares</label>
               <select id="readiness-doms-level">
                 <option value="1">1 — Sin agujetas (100% suelto)</option>
-                <option value="2" selected>2 — Tensión muscular ligera</option>
+                <option value="2" selected="">2 — Tensión muscular ligera</option>
                 <option value="3">3 — Agujetas moderadas</option>
                 <option value="4">4 — Dolor muscular alto</option>
                 <option value="5">5 — Muy adolorido / Rígido</option>
@@ -903,16 +825,16 @@
             <!-- Tarjetas de recuperación muscular generadas por app.js -->
           </div>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info" id="history-journal-accordion">
+      </details><details class="overview-accordion" name="gym-info" id="history-journal-accordion">
         <summary>
-          <span class="summary-title">🏆 Historial de Entrenamientos y Bitácora de Sensaciones</span>
+          <span class="summary-title">Historial y notas</span>
         </summary>
         <div class="overview-content">
           <div class="journal-entry-box">
-            <label for="session-journal-note"><strong>📝 Bitácora de Sensaciones del Día Activo</strong> (se adjunta al pulsar "🏆 Registrar Sesión")</label>
-            <input type="text" id="session-journal-note" placeholder="Ej: Gran bombeo en dorsal con Nivel 6, agarre firme y sin molestia en codos...">
+            <label for="session-journal-note"><strong id="journal-day-label">Nota del entrenamiento</strong></label>
+            <p id="journal-note-help" class="overview-intro">Se guarda al escribir y se adjunta cuando registras la sesión. Puedes editarla o borrarla.</p>
+            <textarea id="session-journal-note" rows="3" maxlength="1000" aria-describedby="journal-note-help journal-note-status" placeholder="¿Cómo te sentiste? Anota lo que quieras recordar para la próxima sesión."></textarea>
+            <div class="journal-actions"><span id="journal-note-status" role="status" aria-live="polite"></span><button type="button" id="btn-clear-journal-note" class="btn-secondary">Borrar borrador</button></div>
             <div class="journal-tags-row">
               <button type="button" class="btn-journal-tag" data-tag="🔥 Gran bombeo muscular">🔥 Gran bombeo</button>
               <button type="button" class="btn-journal-tag" data-tag="⚡ Fuerza alta en 4×12">⚡ Fuerza alta</button>
@@ -925,31 +847,13 @@
             <!-- Historial de sesiones -->
           </ul>
         </div>
-      </details>
-
-      <details class="overview-accordion" name="gym-info">
-        <summary>
-          <span class="summary-title">💾 Respaldo de Datos y Reporte Excel (.CSV / .JSON)</span>
-        </summary>
-        <div class="overview-content backup-controls">
-          <p class="overview-intro">
-            Tus pesos, niveles de polea, excepciones de domingo, estadísticas, bitácora y series completadas se guardan automáticamente en tu dispositivo Android.
-          </p>
-          <div class="backup-buttons-row">
-            <button type="button" id="btn-export-csv" class="btn-primary">📊 Exportar a Excel (.CSV)</button>
-            <button type="button" id="btn-export-json" class="btn-secondary">Exportar Respaldo (.json)</button>
-            <button type="button" id="btn-import-json-trigger" class="btn-secondary">Importar Rutina</button>
-            <input type="file" id="input-import-json" accept="application/json" hidden>
-          </div>
-        </div>
-      </details>
-      </section>
+      </details></div></details></section>
     </div>
 
     <!-- =====================================================================
          PANTALLA 5: MI PERFIL (INFORMACIÓN DEL USUARIO Y MODIFICACIÓN)
          ===================================================================== -->
-    <div id="screen-profile" class="app-screen-panel" data-screen-panel="profile" hidden>
+    <div id="screen-profile" class="app-screen-panel" data-screen-panel="profile" hidden="">
       <div class="screen-top-nav-bar" id="profile-top-nav-bar">
         <button type="button" id="btn-profile-back-home" class="btn-ghost btn-back-home" title="Volver al Menú Principal">
           ⬅ 🏠 Menú Principal
@@ -1030,7 +934,7 @@
                     <span class="avatar-perk-pill" id="avatar-preview-perk-attire">🎽 Atuendo: Algodón clásico holgado</span>
                   </div>
                   <div class="avatar-preview-actions">
-                    <button type="button" id="btn-reset-avatar-preview" class="btn-ghost btn-sm-reset-preview" hidden>
+                    <button type="button" id="btn-reset-avatar-preview" class="btn-ghost btn-sm-reset-preview" hidden="">
                       ↩️ Volver a mi etapa actual
                     </button>
                   </div>
@@ -1060,22 +964,9 @@
   </main>
 
   <!-- Barra de Navegación Inferior estilo Android (3 Opciones Principales de Fuerza) -->
-  <nav id="bottom-app-nav" class="bottom-app-nav" aria-label="Navegación principal de pantallas">
-    <button type="button" class="bottom-nav-btn is-active" data-nav-screen="plan" aria-current="page">
-      <span class="bottom-nav-icon gym-strength-icon" aria-hidden="true">🏋️</span>
-      <span class="bottom-nav-label">Rutina</span>
-    </button>
-    <button type="button" class="bottom-nav-btn" data-nav-screen="stats">
-      <span class="bottom-nav-icon gym-strength-icon" aria-hidden="true">📈</span>
-      <span class="bottom-nav-label">Progreso</span>
-    </button>
-    <button type="button" class="bottom-nav-btn" data-nav-screen="hub">
-      <span class="bottom-nav-icon gym-strength-icon" aria-hidden="true">⚙️</span>
-      <span class="bottom-nav-label">Menú / Extras</span>
-    </button>
-  </nav>
+  <nav id="bottom-app-nav" class="bottom-app-nav" aria-label="Navegación principal"><div class="rail-brand"><span class="ui-brand-mark" aria-hidden="true"><b></b><b></b><b></b></span><strong>Rendo <span>Fit</span></strong><small>TU RITMO. TU PROGRESO.</small></div><button type="button" class="bottom-nav-btn" data-nav-screen="home"><span class="bottom-nav-icon gym-strength-icon ui-icon ui-icon-home" aria-hidden="true"></span><span class="bottom-nav-label">Hoy</span></button><button type="button" class="bottom-nav-btn" data-nav-screen="stats"><span class="bottom-nav-icon gym-strength-icon ui-icon ui-icon-stats" aria-hidden="true"></span><span class="bottom-nav-label">Progreso</span></button><button type="button" class="bottom-nav-btn" data-nav-screen="hub"><span class="bottom-nav-icon gym-strength-icon ui-icon ui-icon-settings" aria-hidden="true"></span><span class="bottom-nav-label">Ajustes</span></button><div class="rail-note"><span class="rail-note-orbit" aria-hidden="true">✳</span><strong>Pequeños pasos.<br>Grandes cambios.</strong><p>Tu única comparación<br>eres tú.</p></div></nav>
 
-  <aside id="rest-timer-bar" class="rest-timer-bar" aria-live="polite" hidden>
+  <aside id="rest-timer-bar" class="rest-timer-bar" aria-live="polite" hidden="">
     <div class="timer-mode-switcher" style="display: none !important;" aria-hidden="true">
       <button type="button" id="btn-mode-rest" class="timer-mode-tab is-active">⏳ Descanso</button>
       <button type="button" id="btn-mode-stopwatch" class="timer-mode-tab">⏱️ Cronómetro</button>
@@ -1103,7 +994,7 @@
     </div>
 
     <!-- Panel 2: Cronómetro Flotante -->
-    <div id="panel-timer-stopwatch" class="timer-panel-content" hidden>
+    <div id="panel-timer-stopwatch" class="timer-panel-content" hidden="">
       <div class="timer-info">
         <span class="timer-badge timer-badge-live">⏱️ VIVO</span>
         <div>
@@ -1120,7 +1011,7 @@
   </aside>
 
   <!-- Toast de Celebración -->
-  <div id="celebration-toast" class="celebration-toast" role="status" aria-live="polite" hidden></div>
+  <div id="celebration-toast" class="celebration-toast" role="status" aria-live="polite" hidden=""></div>
 
   <!-- Contenedor de Animación de Horarios (Explosión de Burbujas y Fuegos Artificiales, 0% SVG) -->
   <div id="schedule-fx-container" class="schedule-fx-container" aria-hidden="true"></div>
@@ -1130,30 +1021,29 @@
     <form method="dialog" id="profile-form" class="dialog-form">
       <header class="dialog-header">
         <div>
-          <span class="eyebrow">CALIBRACIÓN BIOMÉTRICA & OBJETIVO PERSONAL</span>
-          <h2 id="profile-dialog-title">Perfil de Entrenamiento Único</h2>
+          <span class="eyebrow">CALIBRACIÓN BIOMÉTRICA &amp; OBJETIVO PERSONAL</span>
+          <h2 id="profile-dialog-title">Tu punto de partida</h2>
         </div>
         <button type="button" id="btn-close-profile-dialog" class="btn-icon-close btn-close-danger" aria-label="Cerrar modal de perfil">✕</button>
       </header>
 
       <div class="dialog-body profile-dialog-body">
-        <p class="dialog-lead">
-          Configura tus parámetros personales. El sistema calibrará dinámicamente tus cargas en kg y niveles, volumen, repeticiones y descansos adaptados a tu cuerpo:
-        </p>
+        <p class="dialog-lead">Cuéntanos un poco sobre ti para adaptar tu rutina. Podrás cambiar estos datos después.</p>
 
         <!-- Sección 1: Datos Biométricos -->
         <fieldset class="profile-fieldset">
           <legend class="profile-legend">1. Datos Biométricos</legend>
           <div class="form-row-2">
             <div class="form-field">
-              <label for="profile-name-input">Nombre o Apodo</label>
-              <input type="text" id="profile-name-input" placeholder="Ej. Eder" value="Atleta" required maxlength="30">
+              <label for="profile-name-input">Nombre de usuario</label>
+              <input type="text" id="profile-name-input" name="username" autocomplete="nickname" placeholder="¿Cómo quieres que te llamemos?" required="" minlength="2" maxlength="30" aria-describedby="profile-username-help">
+              <small id="profile-username-help">De 2 a 30 caracteres. Tu perfil se guarda en este dispositivo; no necesitas una cuenta en línea.</small>
             </div>
             <div class="form-field">
-              <label for="profile-gender-select">Sexo Biológico (Calibración de fuerza relativa)</label>
+              <label for="profile-gender-select">Perfil para adaptar la rutina</label>
               <select id="profile-gender-select">
-                <option value="male" selected>Hombre (Calibración base de fuerza tren sup/inf)</option>
-                <option value="female">Mujer (Ratios adaptados: mayor capacidad de volumen)</option>
+                <option value="male" selected="">Masculino</option>
+                <option value="female">Femenino</option>
               </select>
             </div>
           </div>
@@ -1161,15 +1051,15 @@
           <div class="form-row-3">
             <div class="form-field">
               <label for="profile-age-input">Edad (años)</label>
-              <input type="number" id="profile-age-input" min="14" max="95" value="28" required>
+              <input type="number" id="profile-age-input" min="14" max="95" value="28" required="">
             </div>
             <div class="form-field">
               <label for="profile-weight-input">Peso Corporal (kg)</label>
-              <input type="number" id="profile-weight-input" min="35" max="220" step="0.5" value="75" required>
+              <input type="number" id="profile-weight-input" min="35" max="220" step="0.5" value="75" required="">
             </div>
             <div class="form-field">
               <label for="profile-height-input">Altura (cm)</label>
-              <input type="number" id="profile-height-input" min="120" max="230" value="175" required>
+              <input type="number" id="profile-height-input" min="120" max="230" value="175" required="">
             </div>
           </div>
         </fieldset>
@@ -1182,14 +1072,14 @@
               <label for="profile-level-select">Nivel de Condición Física</label>
               <select id="profile-level-select">
                 <option value="beginner">🟢 Principiante (Adaptación neuromuscular, RIR 3-4)</option>
-                <option value="intermediate" selected>🟡 Intermedio (Sobrecarga progresiva estándar, RIR 1-2)</option>
+                <option value="intermediate" selected="">🟡 Intermedio (Sobrecarga progresiva estándar, RIR 1-2)</option>
                 <option value="advanced">🔴 Avanzado (Alta intensidad y microcargas, RIR 0-1)</option>
               </select>
             </div>
             <div class="form-field">
               <label for="profile-goal-select">Objetivo Principal</label>
               <select id="profile-goal-select">
-                <option value="hypertrophy" selected>💪 Hipertrofia Muscular (4×10-12 reps · 75s descanso)</option>
+                <option value="hypertrophy" selected="">💪 Hipertrofia Muscular (4×10-12 reps · 75s descanso)</option>
                 <option value="strength">🏋️ Fuerza Máxima y Potencia (4-5×6-8 reps · 90-120s descanso)</option>
                 <option value="fat_loss">🔥 Definición y Pérdida de Grasa (3-4×12-15 reps · 60s descanso)</option>
                 <option value="health">🧘 Salud Articular y Acondicionamiento (3×12-15 reps · 60-75s)</option>
@@ -1205,7 +1095,7 @@
             <div class="form-field">
               <label for="profile-days-select">Días Semanales Disponibles</label>
               <select id="profile-days-select">
-                <option value="6" selected>6 Días (Lunes a Sábado + Domingo Comodín/Descanso)</option>
+                <option value="6" selected="">6 Días (Lunes a Sábado + Domingo Comodín/Descanso)</option>
                 <option value="5">5 Días (Lunes a Viernes + Fin de semana libre/comodín)</option>
                 <option value="4">4 Días (Torso / Pierna A y B)</option>
                 <option value="3">3 Días (Frecuencia Óptima 3x semana)</option>
@@ -1214,7 +1104,7 @@
             <div class="form-field">
               <label for="profile-conditions-select">Condición Física, Lesiones o Restricciones</label>
               <select id="profile-conditions-select" name="physicalCondition">
-                <option value="none" selected>✨ Ninguna restricción (Entrenamiento estándar completo)</option>
+                <option value="none" selected="">✨ Ninguna restricción (Entrenamiento estándar completo)</option>
                 <option value="flat_feet_fasciitis">🦶 Pie Plano / Fascitis Plantar (Arco colapsado, dolor de talón y fascia)</option>
                 <option value="knees">🦵 Molestia en Rodillas (Tendinitis rotuliana, condromalacia)</option>
                 <option value="lower_back">🛡️ Molestia Lumbar / Espalda Baja (Hernia, sobrecarga axial)</option>
@@ -1223,7 +1113,7 @@
               </select>
               <!-- Selector compatible con versiones previas -->
               <select id="profile-limitations-select" style="display:none;" aria-hidden="true" tabindex="-1">
-                <option value="none" selected>Ninguna (Entrenamiento 100% completo)</option>
+                <option value="none" selected="">Ninguna (Entrenamiento 100% completo)</option>
                 <option value="flat_feet_fasciitis">Pie Plano / Fascitis Plantar</option>
                 <option value="lower_back">Molestia Lumbar / Espalda baja (Sustituye cargas axiales)</option>
                 <option value="shoulders">Molestia en Hombros (Protección articular y plano escapular)</option>
@@ -1279,7 +1169,7 @@
       </div>
 
       <div class="swap-dialog-actions">
-        <button type="button" id="btn-restore-swap-original" class="btn-secondary" hidden>
+        <button type="button" id="btn-restore-swap-original" class="btn-secondary" hidden="">
           ↩️ Restaurar Ejercicio Original
         </button>
       </div>
@@ -1435,7 +1325,7 @@
 
         <div class="exception-options">
           <label class="radio-card">
-            <input type="radio" name="exceptionMode" value="move_to_sunday" checked>
+            <input type="radio" name="exceptionMode" value="move_to_sunday" checked="">
             <span class="radio-card-body">
               <strong>Pasar este entrenamiento al Domingo (Comodín)</strong>
               <small>Marca este día como descanso por excepción y traslada sus ejercicios íntegros al día Domingo.</small>
@@ -1475,17 +1365,10 @@
           </label>
         </div>
 
-        <div id="swap-day-selector-wrap" class="form-field" hidden>
+        <div id="swap-day-selector-wrap" class="form-field" hidden="">
           <label for="swap-target-day">Selecciona el día con el que deseas intercambiar:</label>
-          <select id="swap-target-day" name="swapTargetDay">
-            <option value="domingo">Domingo</option>
-            <option value="lunes">Lunes</option>
-            <option value="martes">Martes</option>
-            <option value="miercoles">Miércoles</option>
-            <option value="jueves">Jueves</option>
-            <option value="viernes">Viernes</option>
-            <option value="sabado">Sábado</option>
-          </select>
+          <select id="swap-target-day" name="swapTargetDay" aria-describedby="swap-day-preview"></select>
+          <small id="swap-day-preview" aria-live="polite"></small>
         </div>
       </div>
       <footer class="dialog-footer">
@@ -1516,7 +1399,7 @@
 
         <div class="form-field">
           <label for="edit-exercise-name">Nombre del ejercicio *</label>
-          <input type="text" id="edit-exercise-name" required placeholder="Ej. Espalda en polea agarre estrecho">
+          <input type="text" id="edit-exercise-name" required="" placeholder="Ej. Espalda en polea agarre estrecho">
         </div>
 
         <div class="form-row-2">
@@ -1541,22 +1424,22 @@
           </div>
           <div class="form-field">
             <label for="edit-load-value">Valor (kg o Nivel)</label>
-            <input type="number" id="edit-load-value" step="0.5" min="0" max="500" inputmode="decimal" required>
+            <input type="number" id="edit-load-value" step="0.5" min="0" max="500" inputmode="decimal" required="">
           </div>
         </div>
 
         <div class="form-row-3">
           <div class="form-field">
             <label for="edit-sets">Series</label>
-            <input type="number" id="edit-sets" min="1" max="10" inputmode="numeric" value="4" required>
+            <input type="number" id="edit-sets" min="1" max="10" inputmode="numeric" value="4" required="">
           </div>
           <div class="form-field">
             <label for="edit-reps">Repeticiones</label>
-            <input type="number" id="edit-reps" min="1" max="50" inputmode="numeric" value="12" required>
+            <input type="number" id="edit-reps" min="1" max="50" inputmode="numeric" value="12" required="">
           </div>
           <div class="form-field">
             <label for="edit-rest">Descanso (seg)</label>
-            <input type="number" id="edit-rest" min="15" max="300" step="5" inputmode="numeric" value="75" required>
+            <input type="number" id="edit-rest" min="15" max="300" step="5" inputmode="numeric" value="75" required="">
           </div>
         </div>
 
@@ -1624,7 +1507,7 @@
         </div>
       </div>
       <footer class="dialog-footer">
-        <button type="button" id="btn-delete-exercise" class="btn-danger-ghost" hidden>Eliminar</button>
+        <button type="button" id="btn-delete-exercise" class="btn-danger-ghost" hidden="">Eliminar</button>
         <div class="dialog-footer-right">
           <button type="submit" value="cancel" class="btn-ghost">Cancelar</button>
           <button type="submit" value="save" id="btn-save-exercise" class="btn-primary">Guardar Cambios</button>
@@ -1848,27 +1731,27 @@
 
       <div class="restore-days-list" id="restore-days-checkboxes">
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="lunes" checked>
+          <input type="checkbox" name="restoreDayOption" value="lunes" checked="">
           <span><strong>Lunes:</strong> Espalda y Bíceps</span>
         </label>
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="martes" checked>
+          <input type="checkbox" name="restoreDayOption" value="martes" checked="">
           <span><strong>Martes:</strong> Pecho, Hombro y Tríceps</span>
         </label>
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="miercoles" checked>
+          <input type="checkbox" name="restoreDayOption" value="miercoles" checked="">
           <span><strong>Miércoles:</strong> Piernas y Glúteos</span>
         </label>
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="jueves" checked>
+          <input type="checkbox" name="restoreDayOption" value="jueves" checked="">
           <span><strong>Jueves:</strong> Espalda y Bíceps</span>
         </label>
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="viernes" checked>
+          <input type="checkbox" name="restoreDayOption" value="viernes" checked="">
           <span><strong>Viernes:</strong> Pecho, Hombro y Tríceps</span>
         </label>
         <label class="restore-day-item">
-          <input type="checkbox" name="restoreDayOption" value="sabado" checked>
+          <input type="checkbox" name="restoreDayOption" value="sabado" checked="">
           <span><strong>Sábado:</strong> Piernas y Glúteos</span>
         </label>
         <label class="restore-day-item">
@@ -2144,7 +2027,7 @@
         </section>
 
         <!-- PESTAÑA 2: Recuperación, Próximo Estímulo y Seguimiento Biométrico -->
-        <section id="results-tab-recovery" class="results-tab-panel" role="tabpanel" aria-labelledby="tab-btn-recovery" hidden>
+        <section id="results-tab-recovery" class="results-tab-panel" role="tabpanel" aria-labelledby="tab-btn-recovery" hidden="">
           <div class="results-next-banner">
             <div class="results-next-header-row">
               <div>
@@ -2197,7 +2080,7 @@
         </section>
 
         <!-- PESTAÑA 3: Sobrecarga Progresiva, Alternativas y Acciones Finales -->
-        <section id="results-tab-overload" class="results-tab-panel" role="tabpanel" aria-labelledby="tab-btn-overload" hidden>
+        <section id="results-tab-overload" class="results-tab-panel" role="tabpanel" aria-labelledby="tab-btn-overload" hidden="">
           <!-- Tabla / Lista de Sobrecarga Progresiva Ejercicio por Ejercicio -->
           <h4 class="results-subsection-title">🚀 Cargas y Repeticiones Proyectadas (Sobrecarga Progresiva)</h4>
           <div id="results-progressions-list" class="results-progressions-list">
@@ -2278,11 +2161,12 @@
   </dialog>
 
   <footer class="app-footer">
-    <p>Gym Rutinas Pro v2.5 Élite · Sprites 3 Fases, Visor Técnico, Coach de Voz, Calculadora 1RM, Registro Corporal y Modo Nativo · Android (Capacitor 7)</p>
+    <p>Rendo Fit · Hecho para ir a tu ritmo.</p>
   </footer>
 
   <script src="routines-data.js"></script>
   <script src="visual-engine.js"></script>
   <script src="app.js"></script>
-</body>
-</html>
+
+
+<div id="ui-action-feedback" class="ui-action-feedback" role="status" aria-live="polite"></div><script src="interface.js"></script></body></html>

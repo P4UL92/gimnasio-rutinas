@@ -1,6 +1,10 @@
-# 🏋️‍♂️ Gym Rutinas Pro — Planificador Android (Lunes a Sábado + Excepción Domingo)
+# 🏋️‍♂️ Rendo Fit — Planificador Android (Lunes a Sábado + Excepción Domingo)
 
-El catálogo visual incluye **43 ejercicios con imágenes uniformes de tres fases** y 11 secuencias de calentamiento. Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md).
+La nueva interfaz organiza la aplicación en **Hoy, Progreso y Ajustes**, con inicio directo, modos **día/noche** persistentes y animaciones que pueden desactivarse. Consulta [las decisiones de diseño y la validación](docs/rediseno-interfaz.md). Para probarla: `npm start` y abrir `http://localhost:8080`.
+
+El registro pide tu nombre de usuario y permite elegir **Verde, Azul, Violeta o Coral**. Puedes cambiar el color en Apariencia y editar o borrar las notas de tus sesiones en Herramientas opcionales. Consulta [las herramientas y la personalización](docs/ajustes-y-personalizacion.md).
+
+El catálogo visual incluye **43 ejercicios con imágenes uniformes de tres fases** y 11 secuencias de calentamiento, con versiones masculinas y femeninas según el perfil guardado. Ambas versiones están disponibles sin conexión. Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md) y [las versiones femeninas](docs/imagenes-perfil-femenino.md).
 
 Aplicación Android (Capacitor 7 + PWA Offline) diseñada para gestionar y registrar tu rutina semanal de gimnasio de **Lunes a Sábado**, con soporte para **reprogramar al día Domingo** aquellos días que por excepción no se pueda entrenar.
 
@@ -77,7 +81,7 @@ npm run android:prepare
 ```
 
 ### 2. Descarga directa del APK desde GitHub Actions
-Cada `git push` a la rama `main` ejecuta automáticamente el flujo `.github/workflows/build_apk.yml` que compila el instalador `app-debug.apk` con Java 21 + Capacitor 7 y lo publica en la sección **Actions** (`GymRutinasPro-Android-APK`) y en **Releases**.
+Cada `git push` a la rama `main` ejecuta automáticamente el flujo `.github/workflows/build_apk.yml` que compila el instalador `app-debug.apk` con Java 21 + Capacitor 7 y lo publica en la sección **Actions** (`RendoFit-Android-APK`) y en **Releases**.
 
 ### 3. Compilación local de APK
 ```bash

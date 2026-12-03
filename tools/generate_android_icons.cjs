@@ -62,7 +62,7 @@ function encodeRGBAtoPNG(width, height, rgbaBuffer) {
   ]);
 }
 
-// Render Tactical Gym Rutinas Pro Emblem (Dumbbell + Pulley Cable + Emerald Shield)
+// Render Tactical Rendo Fit Emblem (Dumbbell + Pulley Cable + Emerald Shield)
 function renderGymIconRGBA(width, height, options = {}) {
   const { roundMask = false, transparentBg = false } = options;
   const buf = Buffer.alloc(width * height * 4);

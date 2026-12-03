@@ -57,46 +57,34 @@ const doc = window.document;
 const allDomSvgs = doc.querySelectorAll('svg');
 assert.equal(allDomSvgs.length, 0, 'El DOM completo debe tener 0 etiquetas <svg> (100% libre de SVGs)');
 
-const exerciseSprites = doc.querySelectorAll('.exercise-sprite-box');
-assert.equal(exerciseSprites.length, 6, 'Cada uno de los 6 ejercicios del día debe renderizar su componente de sprite rasterizado');
-const spriteFrames = doc.querySelectorAll('.exercise-sprite-frame');
-assert.equal(spriteFrames.length, 6, 'Cada ejercicio debe tener su fotograma de animación por sprite');
+// En la ventana de entrenamiento (#screen-plan) NO se muestran tarjetas ni imágenes de ejercicios ni mapa anatómico
+assert.equal(doc.querySelectorAll('#screen-plan #exercises-list .exercise-card').length, 0, 'La ventana de entrenamiento no debe mostrar tarjetas de ejercicios');
+assert.equal(doc.querySelectorAll('#screen-plan .exercise-sprite-box').length, 0, 'La ventana de entrenamiento no debe mostrar imágenes de ejercicios');
+assert.equal(doc.getElementById('anatomy-collapsible'), null, 'La ventana de entrenamiento no debe incluir mapa anatómico');
 
-// 2.1 Verificar que el nombre del ejercicio esté como TÍTULO de la card (arriba) y que la imagen NO tenga texto superpuesto
-const renderedCards = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.equal(renderedCards.length, 6, 'Deben renderizarse las 6 cards de ejercicios del día');
-renderedCards.forEach((card, idx) => {
-  const firstChild = card.firstElementChild;
-  assert.ok(firstChild && firstChild.classList.contains('exercise-card-header'), `La card ${idx + 1} debe tener el encabezado con el título en la parte superior`);
-  const titleEl = firstChild.querySelector('h3.exercise-card-title');
-  assert.ok(titleEl && titleEl.textContent.trim().length > 0, `La card ${idx + 1} debe mostrar el nombre del ejercicio como título de la card`);
-  const spriteBox = card.querySelector('.exercise-sprite-box');
-  assert.ok(spriteBox, `La card ${idx + 1} debe incluir el contenedor de imagen del ejercicio`);
-  assert.equal(spriteBox.textContent.trim(), '', `La imagen del ejercicio en la card ${idx + 1} NO debe contener texto superpuesto`);
-  assert.equal(spriteBox.querySelectorAll('.sprite-overlay-badge, .sprite-overlay-bottom').length, 0, 'No deben existir overlays de texto sobre la imagen del ejercicio');
-});
+// Las imágenes de ejercicios se muestran al iniciar el ejercicio del día en #workout-focus-screen
+app.startDayWorkoutSession('lunes', 0);
+const focusSpriteBox = doc.querySelector('#focus-sprite-stage .focus-sprite-box');
+const focusSpriteFrame = doc.querySelector('#focus-sprite-stage .focus-sprite-frame');
+assert.ok(focusSpriteBox, 'La ventana del ejercicio iniciado debe mostrar el contenedor de sprite');
+assert.ok(focusSpriteFrame, 'La ventana del ejercicio iniciado debe mostrar el fotograma del ejercicio');
+assert.equal(focusSpriteBox.textContent.trim(), '', 'La imagen del ejercicio en #workout-focus-screen NO debe contener texto superpuesto');
+app.exitWorkoutScreen();
 
-const anatomyRasterImg = doc.querySelector('#day-anatomy-panel .anatomy-raster-img');
-assert.ok(anatomyRasterImg, 'Debe renderizar el mapa anatómico corporal rasterizado');
 assert.ok(fs.existsSync(path.join(root, 'assets/sprites/anatomy_body_map.jpg')), 'El archivo anatomy_body_map.jpg debe existir en disco');
-const activeHotspots = doc.querySelectorAll('#day-anatomy-panel .anatomy-hotspot.is-active');
-assert.ok(activeHotspots.length >= 4, 'El mapa anatómico debe iluminar los hotspots musculares activos del día');
-
-// Validación de correspondencia anatómica estricta por día (Cero falsos positivos)
-app.selectDay('miercoles');
-const wedActiveTags = [...doc.querySelectorAll('#day-anatomy-panel .muscle-zone.is-active')].map(el => el.textContent.trim());
-assert.ok(!wedActiveTags.includes('Bíceps Braquial'), 'Miércoles de pierna NO debe tener tag activo de Bíceps Braquial');
-assert.ok(!wedActiveTags.includes('Pectoral'), 'Miércoles de pierna NO debe tener tag activo de Pectoral');
+// Validación de correspondencia anatómica estricta por día mediante GYM_VISUALS.renderAnatomyMapSVG
+const wedContainer = doc.createElement('div');
+wedContainer.innerHTML = window.GYM_VISUALS.renderAnatomyMapSVG(state.schedule.miercoles);
+const wedActiveTags = [...wedContainer.querySelectorAll('.muscle-zone.is-active')].map(el => el.textContent.trim());
+assert.ok(!wedActiveTags.includes('Bíceps Braquial'), 'Miércoles de pierna NO debe activar Bíceps Braquial');
+assert.ok(!wedActiveTags.includes('Pectoral'), 'Miércoles de pierna NO debe activar Pectoral');
 assert.ok(wedActiveTags.includes('Cuádriceps') && wedActiveTags.includes('Gemelos / Sóleo'), 'Miércoles debe incluir Cuádriceps y Gemelos');
-const wedActiveBicepsDots = doc.querySelectorAll('#day-anatomy-panel .anatomy-hotspot.is-active[title="Bíceps Braquial"]');
-assert.equal(wedActiveBicepsDots.length, 0, 'Miércoles no debe tener hotspots activos de bíceps');
 
-app.selectDay('jueves');
-const thuActiveTags = [...doc.querySelectorAll('#day-anatomy-panel .muscle-zone.is-active')].map(el => el.textContent.trim());
-assert.ok(!thuActiveTags.includes('Pectoral'), 'Jueves de Hombro/Core NO debe incluir Pectoral');
+const thuContainer = doc.createElement('div');
+thuContainer.innerHTML = window.GYM_VISUALS.renderAnatomyMapSVG(state.schedule.jueves);
+const thuActiveTags = [...thuContainer.querySelectorAll('.muscle-zone.is-active')].map(el => el.textContent.trim());
+assert.ok(!thuActiveTags.includes('Pectoral'), 'Jueves de Hombro/Core NO debe activar Pectoral');
 assert.ok(thuActiveTags.includes('Deltoides') && thuActiveTags.includes('Core / Abdomen'), 'Jueves debe incluir Deltoides y Core');
-const thuActiveChestDots = doc.querySelectorAll('#day-anatomy-panel .anatomy-hotspot.is-active[title="Pectoral Mayor"]');
-assert.equal(thuActiveChestDots.length, 0, 'Jueves no debe tener hotspots activos de pectoral');
 app.selectDay('lunes');
 
 const barCols = doc.querySelectorAll('#daily-bars-chart .bar-col');
@@ -160,16 +148,22 @@ assert.ok(doc.getElementById('sprite-viewer-stage').classList.contains('mode-ful
 app.setSpriteViewerSpeed('1.4s');
 assert.equal(doc.getElementById('sprite-viewer-frame').style.animationDuration, '1.4s', 'El visor debe ajustar la velocidad de cadencia');
 
-// 6. Verificar Descripción de Calentamiento Articular (5 min) en Pantalla Principal
-const warmupItems = doc.querySelectorAll('#warmup-steps-list .warmup-step-item');
-assert.equal(warmupItems.length, 4, 'Debe mostrar los 4 pasos de calentamiento articular específicos del día');
-const descCard = doc.querySelector('#warmup-steps-list .warmup-desc-card');
-assert.ok(descCard, 'Debe contener tarjetas descriptivas del ejercicio de calentamiento');
-const descTitle = doc.querySelector('#warmup-steps-list .warmup-desc-title');
-assert.ok(descTitle && descTitle.textContent.includes('Deslizamientos escapulares'), 'Debe mostrar el título del paso de calentamiento');
-const descText = doc.querySelector('#warmup-steps-list .warmup-desc-text');
-assert.ok(descText && descText.textContent.length > 20, 'Debe mostrar la explicación técnica del ejercicio');
-assert.ok(doc.getElementById('warmup-progress-pill').textContent.includes('pasos de activación'), 'El pill debe contener el contador de pasos de activación');
+// 6. Verificar Calentamiento Articular únicamente al iniciar el entrenamiento (#focus-warmup-view)
+assert.equal(doc.getElementById('warmup-checklist-card'), null, 'La ventana de entrenamiento no debe mostrar panel de calentamiento');
+app.restoreOriginalSchedule();
+app.startDayWorkoutSession('lunes', null);
+const warmupFocusCards = doc.querySelectorAll('#focus-warmup-exercises-list .warmup-exercise-card');
+assert.equal(warmupFocusCards.length, 1, 'Debe mostrar exactamente 1 paso de calentamiento a la vez');
+const firstWarmupTitle = warmupFocusCards[0].querySelector('.warmup-exercise-name');
+assert.ok(firstWarmupTitle && firstWarmupTitle.textContent.includes('Deslizamientos escapulares'), 'Debe mostrar el título del paso 1 de calentamiento');
+const firstWarmupDesc = warmupFocusCards[0].querySelector('.warmup-exercise-desc');
+assert.ok(firstWarmupDesc && firstWarmupDesc.textContent.length > 20, 'Debe mostrar la explicación técnica del ejercicio');
+assert.ok(doc.getElementById('btn-warmup-step-timer'), 'Cada paso de calentamiento debe incluir temporizador opcional');
+assert.equal(doc.getElementById('btn-prev-focus-warmup').hidden, true, 'No debe mostrarse retroceso en el calentamiento paso a paso');
+doc.getElementById('btn-finish-focus-warmup').click();
+assert.ok(doc.getElementById('focus-warmup-heading').textContent.includes('Paso 2 de 4'), 'Al completar el paso 1 debe avanzar al paso 2 de 4');
+assert.equal(doc.getElementById('btn-prev-focus-warmup').hidden, true, 'Solo se muestra el paso actual del calentamiento');
+app.exitWorkoutScreen();
 
 // 7. Verificar Modo Nativo (WakeLock)
 app.toggleWakeLock(true);
@@ -400,7 +394,7 @@ const loggedOk = app.logCurrentWorkoutSession();
 assert.equal(loggedOk, true, 'Debe registrar la sesión correctamente');
 assert.equal(app.getState().history[0].sessionNote, 'Gran bombeo dorsal Nivel 6, sin fatiga articular', 'La sesión registrada en el historial debe conservar la nota de sensaciones');
 const csvContent = app.exportWorkoutCsv();
-assert.ok(csvContent.includes('REPORTE OFICIAL GYM RUTINAS PRO'), 'El archivo CSV debe incluir el encabezado oficial');
+assert.ok(csvContent.includes('REPORTE OFICIAL RENDO FIT'), 'El archivo CSV debe incluir el encabezado oficial');
 assert.ok(csvContent.includes('Gran bombeo dorsal Nivel 6, sin fatiga articular'), 'El archivo CSV debe incluir las notas de la bitácora de sesiones');
 assert.ok(csvContent.includes(exPoleaEstrecho.name), 'El archivo CSV debe incluir el plan semanal de ejercicios');
 
@@ -408,7 +402,10 @@ assert.ok(csvContent.includes(exPoleaEstrecho.name), 'El archivo CSV debe inclui
 assert.equal(doc.getElementById('header-tools-menu'), null, 'El botón/menú de opciones NO debe existir en la cabecera');
 assert.ok(doc.querySelector('#screen-hub #btn-open-calc-dialog'), 'La calculadora de discos debe estar dentro de la pestaña Menú/Extras (#screen-hub)');
 assert.ok(doc.querySelector('#screen-hub #btn-restore-schedule'), 'Restaura Días debe estar dentro de la pestaña Menú/Extras (#screen-hub)');
-assert.ok(doc.getElementById('day-secondary-menu'), 'Debe existir el menú desplegable de opciones secundarias del día');
+assert.equal(doc.getElementById('day-secondary-menu'), null, 'No debe existir menú desplegable secundario en la ventana de entrenamiento reducida');
+assert.ok(doc.getElementById('btn-start-day-workout'), 'Debe existir el botón iniciar entrenamiento');
+assert.ok(doc.getElementById('btn-open-exception'), 'Debe existir el botón directo para modificar/reprogramar el día');
+assert.ok(doc.getElementById('btn-switch-rest-today'), 'Debe existir el botón para cambiar día de descanso a hoy');
 assert.equal(doc.querySelectorAll('.ex-card-options-menu').length, 0, 'Las tarjetas de ejercicio en pantalla principal no contienen menú de opciones secundarias (solo muestra)');
 assert.ok(doc.getElementById('bottom-app-nav'), 'Debe existir la barra de navegación inferior estilo Android');
 
@@ -424,8 +421,24 @@ assert.equal(doc.querySelectorAll('#focus-sets-grid .btn-focus-set').length, 4, 
 assert.ok(doc.getElementById('focus-rest-digits').textContent.includes(':'), 'Debe mostrar el temporizador de descanso integrado en la pantalla del ejercicio');
 assert.ok(doc.getElementById('focus-secondary-menu'), 'Las opciones no esenciales del ejercicio activo deben estar agrupadas en #focus-secondary-menu');
 
+// Probar botones + y - de carga en el ejercicio activo
+doc.getElementById('btn-focus-load-plus').click();
+assert.equal(doc.getElementById('focus-load-main').textContent, 'Nivel 7', 'Botón + debe aumentar la carga a Nivel 7');
+doc.getElementById('btn-focus-load-minus').click();
+assert.equal(doc.getElementById('focus-load-main').textContent, 'Nivel 6', 'Botón - debe disminuir la carga a Nivel 6');
+
+// Flujo secuencial estricto: no permite saltar al ejercicio 3 sin terminar los anteriores
+const blockedJump27 = app.selectFocusExercise(2);
+assert.equal(blockedJump27, null, 'No debe permitir saltar al ejercicio 3 sin completar los anteriores');
+
+// Completar ejercicios 1 y 2 para desbloquear ejercicio 3
+const lunesEx27 = app.getState().schedule.lunes.exercises;
+for (let s = 0; s < 4; s++) {
+  lunesEx27[0].completedSets[s] = true;
+  lunesEx27[1].completedSets[s] = true;
+}
 const switchedEx = app.selectFocusExercise(2);
-assert.equal(switchedEx.id, 'lun-biceps-press-polea', 'El selector paso a paso debe cambiar al ejercicio 3 (Bíceps en polea)');
+assert.equal(switchedEx.id, 'lun-biceps-press-polea', 'Tras completar los anteriores, debe avanzar al ejercicio 3 (Bíceps en polea)');
 assert.equal(doc.getElementById('focus-load-main').textContent, '10 kg', 'La pantalla activa debe actualizar el peso a 10 kg');
 
 app.exitWorkoutScreen();
@@ -838,13 +851,7 @@ console.log('Ejecutando Suite 33: Máquina y Músculo Directos en Tarjetas y Ayu
 // 33.1 Seleccionar día lunes y verificar presencia directa de máquina y músculo en tarjetas (solo muestra)
 app.selectDay('lunes');
 const mondayCards = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.ok(mondayCards.length > 0, 'Deben existir tarjetas de ejercicios en la vista de rutina');
-const firstCard = mondayCards[0];
-
-const cardPillEquip = firstCard.querySelector('.exercise-preview-pill.pill-equip');
-const cardPillMuscle = firstCard.querySelector('.exercise-preview-pill.pill-muscle');
-assert.equal(cardPillEquip, null, 'Máquina / Implemento debe haber sido eliminado de la tarjeta según solicitud');
-assert.equal(cardPillMuscle, null, 'Músculo Principal debe haber sido eliminado de la tarjeta según solicitud');
+assert.equal(mondayCards.length, 0, 'No deben existir tarjetas ni imágenes de ejercicios en la ventana de entrenamiento');
 
 // 33.4 Verificar botón de ayuda e información en la pantalla de entrenamiento (Focus Mode)
 const focusHelpBtn = doc.getElementById('btn-focus-help');
@@ -980,22 +987,21 @@ btnRestoreInModal.click();
 assert.equal(doc.getElementById('focus-ex-title').textContent.trim(), origTitle, 'Debe restaurarse el título original tras pulsar restaurar en el panel');
 assert.equal(doc.querySelector('#focus-sprite-stage .focus-sprite-box')?.dataset.animType, origAnimType, 'Debe restaurarse el sprite original');
 
-// 35.5 Culminación de ejercicio: quitar "REPETICIONES A REALIZAR..." y mostrar solo botón "Ejercicio completado..."
+// 35.5 Culminación de ejercicio: sin descanso forzado en la última serie y botón directo al siguiente
 const dayObj35 = app.getState().schedule['lunes'];
 const suite35Ex = dayObj35.exercises[0];
-// Marcar todas las series del primer ejercicio
-for (let s = 0; s < 4; s++) {
+for (let s = 0; s < 3; s++) {
   suite35Ex.completedSets[s] = true;
 }
-app.stopRestTimer();
-app.renderWorkoutFocusScreen();
+app.toggleSetCompletion('lunes', suite35Ex.id, 3);
+assert.ok(doc.getElementById('focus-rest-card').classList.contains('is-hidden'), 'Tras la última serie NO debe activarse descanso forzado');
 
 const repsNumberBox = doc.getElementById('focus-reps-number-box');
 assert.ok(!repsNumberBox || repsNumberBox.style.display === 'none', 'En ejercicio culminado debe ocultarse el cuadro de repeticiones a realizar');
 const actionBtnCompleted = doc.getElementById('btn-focus-action-set');
-assert.ok(actionBtnCompleted.textContent.includes('Ejercicio completado...'), 'El botón de acción debe decir "Ejercicio completado..."');
+assert.ok(actionBtnCompleted.textContent.includes('Ejercicio terminado → Siguiente ejercicio'), 'El botón de acción debe indicar pasar al siguiente ejercicio');
 
-// Al presionar el botón de ejercicio completado, debe avanzar al siguiente ejercicio
+// Al presionar el botón de ejercicio terminado, debe avanzar al siguiente ejercicio
 actionBtnCompleted.click();
 assert.equal(app.getState().activeExerciseIndex, 1, 'Debe haber avanzado automáticamente al Ejercicio 2');
 
@@ -1191,7 +1197,7 @@ assert.equal(app.getState().activeExerciseIndex, 1, 'Habiendo completado Ejercic
 
 // Caso 2: Ejercicio 0 concluido, Ejercicio 1 YA CULMINADO, Ejercicio 2 pendiente
 // -> al concluirse Ejercicio 0, debe saltar Ejercicio 1 y mostrar Ejercicio 2
-app.selectFocusExercise(0);
+app.startDayWorkoutSession('lunes', 0);
 assert.equal(app.getState().activeExerciseIndex, 0);
 for (let s = 0; s < 4; s++) {
   suite38Exercises[0].completedSets[s] = true;
@@ -1208,7 +1214,7 @@ suite38Exercises.forEach((ex, idx) => {
   const isPending = idx === 1; // Solo el ejercicio 1 está incompleto
   ex.completedSets = Array.from({ length: Number(ex.sets) || 4 }, () => !isPending);
 });
-app.selectFocusExercise(2);
+app.startDayWorkoutSession('lunes', 2);
 assert.equal(app.getState().activeExerciseIndex, 2);
 const advResult3 = app.advanceFromCompletedExercise('lunes');
 assert.ok(advResult3, 'Debe avanzar hacia el ejercicio pendiente');
@@ -1506,61 +1512,34 @@ app.closeMoveMuscleDialog();
 // =========================================================================
 console.log('Ejecutando Suite 43: Tarjetas Solo Muestra, Sin Opciones en Otro Día, Sin Búsqueda y Sin Desbordes...');
 
-// 43.1 Ocultar '...Opciones del día' al ver otro día
+// 43.1 Ocultar botón de modificar/reprogramar al ver otro día
 const currentDayToday = app.detectDefaultDay();
 const dayNotToday = currentDayToday === 'lunes' ? 'martes' : 'lunes';
 app.selectDay(dayNotToday);
-const dayMenuNotToday = doc.getElementById('day-secondary-menu');
-assert.ok(dayMenuNotToday, 'Debe existir el elemento #day-secondary-menu');
-assert.equal(dayMenuNotToday.hidden, true, 'El botón ...Opciones del día NO debe mostrarse en días distintos al actual');
+const modifyBtnNotToday = doc.getElementById('btn-open-exception');
+assert.ok(modifyBtnNotToday, 'Debe existir el botón directo #btn-open-exception');
+assert.equal(modifyBtnNotToday.hidden, true, 'El botón Modificar / Reprogramar día NO debe mostrarse en días distintos al actual');
 
 // Al volver al día actual
 app.selectDay(currentDayToday);
 if (currentDayToday === 'domingo') {
-  assert.equal(doc.getElementById('day-secondary-menu').hidden, true, 'En domingo NO debe haber botón de opciones del día');
+  assert.equal(doc.getElementById('btn-open-exception').hidden, true, 'En domingo NO debe haber botón de modificar día');
 } else {
-  assert.equal(doc.getElementById('day-secondary-menu').hidden, false, 'El botón ...Opciones del día debe mostrarse en el día actual');
+  assert.equal(doc.getElementById('btn-open-exception').hidden, false, 'El botón Modificar / Reprogramar día debe mostrarse en el día actual');
 }
 
 // 43.2 Retiro de la opción de buscar ejercicio en la rutina
 assert.equal(doc.getElementById('exercise-search-input'), null, 'La barra de búsqueda de ejercicio debe estar removida de la interfaz del día');
 assert.equal(doc.querySelector('.exercise-search-bar'), null, 'El contenedor exercise-search-bar debe estar removido');
 
-// 43.3 Tarjetas de ejercicios de la pantalla principal solo de muestra (nada de modificación)
+// 43.3 Ventana de entrenamiento sin tarjetas ni imágenes de ejercicios
 app.selectDay('lunes');
 const previewCards = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.equal(previewCards.length, 6, 'Deben renderizarse las 6 tarjetas de ejercicios');
+assert.equal(previewCards.length, 0, 'No deben renderizarse tarjetas de ejercicios en la ventana de entrenamiento');
+assert.equal(doc.querySelectorAll('#screen-plan img:not(.brand-logo-img)').length, 0, 'No deben mostrarse imágenes de ejercicios en la ventana de entrenamiento');
 
-previewCards.forEach((card, idx) => {
-  // Debe tener encabezado con el título
-  const title = card.querySelector('h3.exercise-card-title');
-  assert.ok(title && title.textContent.trim().length > 0, `Card ${idx + 1} debe mostrar el nombre del ejercicio`);
-
-  // Textos de Carga y Reps eliminados de las tarjetas según solicitud 10
-  const pillLoad = card.querySelector('.exercise-preview-pill.pill-load');
-  const pillReps = card.querySelector('.exercise-preview-pill.pill-reps');
-  const pillEquip = card.querySelector('.exercise-preview-pill.pill-equip');
-  const pillMuscle = card.querySelector('.exercise-preview-pill.pill-muscle');
-
-  assert.equal(pillLoad, null, `Card ${idx + 1} NO debe mostrar Carga / Nivel según solicitud 10`);
-  assert.equal(pillReps, null, `Card ${idx + 1} NO debe mostrar Series y Reps según solicitud 10`);
-  assert.equal(pillEquip, null, `Card ${idx + 1} NO debe mostrar Máquina/Implemento`);
-  assert.equal(pillMuscle, null, `Card ${idx + 1} NO debe mostrar Músculo Principal`);
-
-  // NO debe tener botones de Ver Ejercicio, Opciones y Técnica, ni Marca actual
-  assert.equal(card.querySelector('.btn-open-ex-focus'), null, `Card ${idx + 1} NO debe tener el botón de Ver ejercicio`);
-  assert.equal(card.querySelector('.ex-card-options-menu'), null, `Card ${idx + 1} NO debe tener el menú de Opciones y Técnica`);
-  assert.equal(card.querySelector('.badge-user-base'), null, `Card ${idx + 1} NO debe tener el texto de Marca actual`);
-
-  // NO debe tener controles de modificación interactivos
-  assert.equal(card.querySelectorAll('.btn-step-load').length, 0, `Card ${idx + 1} no debe tener botones de aumentar/disminuir carga`);
-  assert.equal(card.querySelectorAll('.btn-set-check').length, 0, `Card ${idx + 1} no debe tener botones interactivos de series`);
-  assert.equal(card.querySelectorAll('.btn-tut-stopwatch').length, 0, `Card ${idx + 1} no debe tener botones de cronómetro TUT`);
-});
-
-// 43.4 Calentamientos solo de muestra
-const warmupCards = doc.querySelectorAll('#warmup-steps-list .warmup-step-item');
-assert.ok(warmupCards.length > 0, 'Deben mostrarse los pasos de calentamiento');
+// 43.4 Calentamientos retirados de la ventana de entrenamiento (solo se muestran al iniciar sesión)
+assert.equal(doc.getElementById('warmup-checklist-card'), null, 'El panel de calentamiento debe estar retirado de la ventana de entrenamiento');
 assert.equal(doc.getElementById('btn-complete-all-warmup'), null, 'El botón interactivo de marcar todos los calentamientos debe estar retirado');
 
 // 43.5 Reglas CSS contra desbordes
@@ -1598,12 +1577,10 @@ const sundayStartBtn = doc.getElementById('btn-start-day-workout');
 assert.ok(sundayStartBtn, 'Debe existir el botón principal de inicio en domingo');
 assert.equal(sundayStartBtn.style.display, 'none', 'En día de descanso NO debe mostrarse el botón de iniciar ejercicio');
 
-// 44.2 Elementos prohibidos en Domingo: Sin opciones de día, sin mapa anatómico, sin opciones de días incrustadas
-const sundayMenu = doc.getElementById('day-secondary-menu');
-assert.equal(sundayMenu.hidden, true, 'En Domingo NO debe haber el botón de ...Opciones del día');
-
-const sundayAnatomy = doc.getElementById('anatomy-collapsible');
-assert.equal(sundayAnatomy.hidden, true, 'En Domingo NO debe mostrarse el mapa anatómico');
+// 44.2 Elementos prohibidos en Domingo: Sin modificar día, sin mapa anatómico, sin opciones de días incrustadas
+const sundayModifyBtn = doc.getElementById('btn-open-exception');
+assert.equal(sundayModifyBtn.hidden, true, 'En Domingo de descanso NO debe mostrarse modificar día');
+assert.equal(doc.getElementById('anatomy-collapsible'), null, 'NO debe existir mapa anatómico en pantalla de entrenamiento');
 
 const quickImportDays = doc.querySelector('#exercises-list .quick-import-days');
 assert.equal(quickImportDays, null, 'En Domingo NO deben mostrarse opciones de recuperación incrustadas en la lista');
@@ -1647,9 +1624,9 @@ assert.ok(confirmContent.textContent.includes('Recálculo Preventivo Requerido')
 // 44.6 Aplicación de la Rutina y Recálculo Automático
 app.applySundayRoutine('lunes');
 
-// Domingo ahora debe tener los ejercicios de la rutina de lunes cargados
-const sundayExercises = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.equal(sundayExercises.length, 6, 'Domingo debe tener cargados los 6 ejercicios de la rutina elegida');
+// Domingo ahora debe tener los 6 ejercicios de la rutina de lunes cargados en el estado, sin tarjetas visuales en #screen-plan
+assert.equal(app.getState().schedule.domingo.exercises.length, 6, 'Domingo debe tener cargados los 6 ejercicios de la rutina elegida');
+assert.equal(doc.querySelectorAll('#exercises-list .exercise-card').length, 0, 'La ventana de entrenamiento no debe mostrar tarjetas de ejercicios');
 
 // Cuando Domingo NO es el día actual, no debe decir Iniciar sino ofrecer mover el entrenamiento a hoy
 app.setSimulatedDay('lunes');
@@ -1731,13 +1708,13 @@ expectedIcons.forEach(iconName => {
 });
 
 // 45.3 Verificación de íconos coloridos en navegación inferior
-const navPlan = doc.querySelector('.bottom-nav-btn[data-nav-screen="plan"] .bottom-nav-icon');
+const navPlan = doc.querySelector('.bottom-nav-btn[data-nav-screen="home"] .bottom-nav-icon');
 const navStats = doc.querySelector('.bottom-nav-btn[data-nav-screen="stats"] .bottom-nav-icon');
 const navHub = doc.querySelector('.bottom-nav-btn[data-nav-screen="hub"] .bottom-nav-icon');
 
-assert.ok(navPlan && navPlan.textContent.includes('🏋️'), 'El botón de Rutina debe mostrar el ícono colorido 🏋️');
-assert.ok(navStats && navStats.textContent.includes('📈'), 'El botón de Progreso debe mostrar el ícono colorido 📈');
-assert.ok(navHub && navHub.textContent.includes('⚙️'), 'El botón de Menú/Extras debe mostrar el ícono colorido ⚙️');
+assert.ok(navPlan && navPlan.classList.contains('ui-icon-home'), 'Hoy debe usar el nuevo icono de inicio');
+assert.ok(navStats && navStats.classList.contains('ui-icon-stats'), 'Progreso debe usar el nuevo icono de barras');
+assert.ok(navHub && navHub.classList.contains('ui-icon-settings'), 'Ajustes debe usar el nuevo icono de configuración');
 
 // 45.4 Estilos CSS para el sistema de íconos
 assert.ok(cssContent.includes('.gym-ico'), 'styles.css debe definir la clase base .gym-ico');
@@ -1772,21 +1749,19 @@ if (sundayDurationPill) {
   assert.ok(!sundayDurationPill.textContent.includes('Descanso'), 'La píldora de duración no debe mostrar el texto "Descanso"');
 }
 
-// 46.3 Calentamiento descriptivo y responsive
+// 46.3 Calentamiento mostrado únicamente al iniciar el entrenamiento
 app.selectDay('lunes');
-const warmupSteps = doc.querySelectorAll('#warmup-steps-list .warmup-step-item');
-assert.ok(warmupSteps.length > 0, 'Deben renderizarse los pasos de calentamiento');
+app.startDayWorkoutSession('lunes', null);
+const warmupSteps = doc.querySelectorAll('#focus-warmup-exercises-list .warmup-exercise-card');
+assert.equal(warmupSteps.length, 1, 'Debe renderizarse 1 paso de calentamiento por pantalla al iniciar');
 
 warmupSteps.forEach((item, idx) => {
-  const descTitle = item.querySelector('.warmup-desc-title');
+  const descTitle = item.querySelector('.warmup-exercise-name');
   assert.ok(descTitle, `Paso ${idx + 1} de calentamiento debe tener título descriptivo`);
-  const descText = item.querySelector('.warmup-desc-text');
+  const descText = item.querySelector('.warmup-exercise-desc');
   assert.ok(descText, `Paso ${idx + 1} de calentamiento debe tener instrucción técnica`);
 });
-
-const warmupPill = doc.getElementById('warmup-progress-pill');
-assert.ok(warmupPill, 'Debe existir #warmup-progress-pill');
-assert.ok(warmupPill.textContent.includes('pasos de activación'), 'El pill debe contener el contador de pasos de activación');
+app.exitWorkoutScreen();
 
 // 46.4 Modal de Demostración de Calentamiento Previo
 assert.equal(typeof app.openWarmupPreviewDialog, 'function', 'GymApp debe exportar openWarmupPreviewDialog');
@@ -1839,39 +1814,32 @@ app.restoreOriginalSchedule();
 console.log('Ejecutando Suite 47: Íconos Coloridos, Tarjetas Limpias, Subtítulo Muscular y Día de Descanso...');
 
 // 47.1 Versión anterior y colorida de los íconos
-const navPlanIco = doc.querySelector('.bottom-nav-btn[data-nav-screen="plan"] .bottom-nav-icon');
+const navPlanIco = doc.querySelector('.bottom-nav-btn[data-nav-screen="home"] .bottom-nav-icon');
 const navStatsIco = doc.querySelector('.bottom-nav-btn[data-nav-screen="stats"] .bottom-nav-icon');
 const navHubIco = doc.querySelector('.bottom-nav-btn[data-nav-screen="hub"] .bottom-nav-icon');
-assert.ok(navPlanIco && navPlanIco.textContent.includes('🏋️'), 'Bottom nav Rutina debe tener emoji colorido 🏋️');
-assert.ok(navStatsIco && navStatsIco.textContent.includes('📈'), 'Bottom nav Progreso debe tener emoji colorido 📈');
-assert.ok(navHubIco && navHubIco.textContent.includes('⚙️'), 'Bottom nav Menú/Extras debe tener emoji colorido ⚙️');
+assert.ok(navPlanIco && navPlanIco.classList.contains('ui-icon-home'), 'Hoy debe tener su icono CSS');
+assert.ok(navStatsIco && navStatsIco.classList.contains('ui-icon-stats'), 'Progreso debe tener su icono CSS');
+assert.ok(navHubIco && navHubIco.classList.contains('ui-icon-settings'), 'Ajustes debe tener su icono CSS');
 
 const profileAvatar = doc.querySelector('.btn-header-profile .btn-profile-avatar');
 assert.ok(profileAvatar && profileAvatar.textContent.includes('👤'), 'Header perfil debe tener emoji 👤');
 
 const hubToolsSummary = doc.querySelector('#screen-hub #tools-settings-accordion summary');
-assert.ok(hubToolsSummary && hubToolsSummary.textContent.includes('Herramientas'), 'Menú/Extras debe incluir el acordeón de Herramientas y Ajustes');
+assert.ok(hubToolsSummary && hubToolsSummary.textContent.includes('Opciones de entrenamiento'), 'Ajustes debe incluir las opciones opcionales de entrenamiento');
 
-const warmupBadge = doc.querySelector('.warmup-badge');
-assert.ok(warmupBadge && warmupBadge.textContent.includes('🔥 CALENTAMIENTO'), 'Badge de calentamiento debe mostrar 🔥 CALENTAMIENTO');
+assert.equal(doc.querySelector('#screen-plan .warmup-badge'), null, 'La ventana de entrenamiento no debe mostrar acordeón de calentamiento');
 
-// 47.2 Eliminación de textos de carga y reps en tarjetas de la pantalla principal
+// 47.2 Sin tarjetas ni imágenes de ejercicios en la ventana de entrenamiento
 app.selectDay('lunes');
 const previewCards47 = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.ok(previewCards47.length > 0, 'Deben existir tarjetas de ejercicio en pantalla principal');
-previewCards47.forEach((card, idx) => {
-  assert.equal(card.querySelector('.pill-load'), null, `Tarjeta ${idx + 1} no debe mostrar Carga/Nivel`);
-  assert.equal(card.querySelector('.pill-reps'), null, `Tarjeta ${idx + 1} no debe mostrar Series y Reps`);
-  assert.ok(!card.textContent.includes('Peso total seleccionado'), `Tarjeta ${idx + 1} no debe tener texto "Peso total seleccionado"`);
-  assert.ok(!card.textContent.includes('Series y Reps'), `Tarjeta ${idx + 1} no debe tener texto "Series y Reps"`);
-});
+assert.equal(previewCards47.length, 0, 'No deben existir tarjetas de ejercicio en ventana de entrenamiento');
 
-// 47.3 Paneles superiores visibles hasta los días de entrenamiento
+// 47.3 Paneles superiores visibles hasta los días de entrenamiento y Resumen Semanal en Estadísticas
 const appHeaderEl = doc.querySelector('.app-header');
-const weeklySummaryEl = doc.querySelector('.weekly-summary-bar');
+const weeklySummaryEl = doc.querySelector('#screen-stats .weekly-summary-bar');
 const dayTabsNavEl = doc.getElementById('day-tabs-nav');
 assert.ok(appHeaderEl && !appHeaderEl.hidden, 'El panel superior .app-header debe mantenerse mostrado');
-assert.ok(weeklySummaryEl, 'El panel .weekly-summary-bar debe mantenerse presente y visible');
+assert.ok(weeklySummaryEl, 'El panel .weekly-summary-bar debe encontrarse en Estadísticas');
 assert.ok(dayTabsNavEl && !dayTabsNavEl.hidden, 'La barra de días #day-tabs-nav debe mantenerse mostrada');
 
 // 47.4 En días de entrenamiento, se retira el texto debajo del título (Día: músculos)
@@ -1927,7 +1895,7 @@ assert.ok(domSub.textContent.includes('🌿 Día de descanso'), 'El subtítulo d
 assert.equal(domBadges.children.length, 0, 'No debe mostrar insignias de grupo muscular en día de descanso');
 assert.equal(domSets.style.display, 'none', 'El contador de series debe estar oculto en día de descanso');
 assert.equal(domDur.style.display, 'none', 'La duración debe estar oculta en día de descanso');
-assert.equal(domVol.style.display, 'none', 'El tonelaje debe estar oculto en día de descanso');
+assert.equal(domVol, null, 'El pill de tonelaje del día debe estar retirado de la ventana de entrenamiento');
 
 // Tarjeta de día de descanso en exercises-list
 const emptyDayBox = doc.querySelector('#exercises-list .empty-day-box');
@@ -1949,18 +1917,9 @@ console.log('Ejecutando Suite 48: Fase Inicial de Calentamiento en Enfoque, Desb
 
 app.restoreOriginalSchedule();
 
-// 48.1 Calentamiento en pantalla principal solo descriptivo
+// 48.1 Calentamiento retirado de la ventana de entrenamiento (#screen-plan)
 app.selectDay('lunes');
-const mainWarmupList = doc.getElementById('warmup-steps-list');
-assert.ok(mainWarmupList, 'Debe existir la lista de calentamiento en la pantalla principal');
-const warmupDescItems = mainWarmupList.querySelectorAll('.warmup-desc-only');
-assert.equal(warmupDescItems.length, 4, 'Debe renderizar los 4 pasos descriptivos');
-assert.equal(mainWarmupList.querySelectorAll('input[type="checkbox"]').length, 0, 'No debe haber checkboxes en el calentamiento de la pantalla principal');
-assert.equal(mainWarmupList.querySelectorAll('.btn-check-warmup').length, 0, 'No debe haber botones de chequeo interactivo');
-const firstDescCard = mainWarmupList.querySelector('.warmup-desc-card');
-assert.ok(firstDescCard, 'Debe contener tarjetas con clase .warmup-desc-card');
-assert.ok(firstDescCard.querySelector('.warmup-desc-title'), 'Debe contener título del ejercicio preparatorio');
-assert.ok(firstDescCard.querySelector('.warmup-desc-text'), 'Debe contener descripción técnica del calentamiento');
+assert.equal(doc.getElementById('warmup-steps-list'), null, 'El panel de calentamiento ya no debe mostrarse en #screen-plan');
 
 // 48.2 Pantalla de entrenamiento completa con fase inicial (Solo ejercicios de calentamiento)
 app.selectDay('martes');
@@ -1993,46 +1952,56 @@ const tryJump = app.selectFocusExercise(1);
 assert.equal(tryJump, null, 'No se debe poder saltar a otro ejercicio mientras esté en calentamiento');
 assert.equal(app.getState().activeExerciseIndex, -1, 'El índice activo debe seguir siendo -1');
 
-// 48.5 Animaciones en 3 fases biomecánicas de los ejercicios de calentamiento a partir de imágenes generadas
-const warmupCardsInFocus = doc.querySelectorAll('#focus-warmup-exercises-list .warmup-exercise-card');
-assert.equal(warmupCardsInFocus.length, 4, 'Deben renderizarse las 4 tarjetas de calentamiento en modo enfoque');
-warmupCardsInFocus.forEach((card, idx) => {
-  const animFrame = card.querySelector('.warmup-animated-frame');
-  assert.ok(animFrame, `La tarjeta ${idx + 1} debe tener marco animado (.warmup-animated-frame)`);
-  const spriteFrame = animFrame.querySelector('.warmup-sprite-frame');
-  assert.ok(spriteFrame, `La tarjeta ${idx + 1} debe tener el contenedor .warmup-sprite-frame`);
-  assert.match(spriteFrame.style.backgroundImage, /assets\/sprites\/.*\.jpg/, 'Debe cargar una lámina rasterizada del movimiento correcto');
-  const phasesStrip = card.querySelector('.warmup-phases-strip');
-  assert.ok(phasesStrip, `La tarjeta ${idx + 1} debe tener la guía de 3 fases biomecánicas (Inicio → Recorrido → Activación)`);
-  const nameEl = card.querySelector('.warmup-exercise-name');
-  assert.ok(nameEl && nameEl.textContent.length > 5, `La tarjeta ${idx + 1} debe mostrar el nombre del ejercicio`);
-  const descEl = card.querySelector('.warmup-exercise-desc');
-  assert.ok(descEl && descEl.textContent.length > 15, `La tarjeta ${idx + 1} debe mostrar la explicación técnica detallada`);
-});
-
-// 48.6 Botón único: Calentamiento Terminado culmina y RECIÉN muestra el primer ejercicio para el músculo
+// 48.5 Calentamiento mostrado 1 paso a la vez con animación de 3 fases y temporizador opcional
 const finishWarmupBtn = doc.getElementById('btn-finish-focus-warmup');
-assert.ok(finishWarmupBtn, 'Debe existir el botón único #btn-finish-focus-warmup');
-assert.ok(finishWarmupBtn.textContent.includes('Calentamiento Terminado'), 'El botón debe decir Calentamiento Terminado');
+assert.ok(finishWarmupBtn, 'Debe existir el botón #btn-finish-focus-warmup');
+for (let stepIdx = 0; stepIdx < 4; stepIdx++) {
+  const warmupCardsInFocus = doc.querySelectorAll('#focus-warmup-exercises-list .warmup-exercise-card');
+  assert.equal(warmupCardsInFocus.length, 1, `En el paso ${stepIdx + 1} debe renderizarse exactamente 1 tarjeta de calentamiento`);
+  const card = warmupCardsInFocus[0];
+  const animFrame = card.querySelector('.warmup-animated-frame');
+  assert.ok(animFrame, `Paso ${stepIdx + 1} debe tener marco animado (.warmup-animated-frame)`);
+  const spriteFrame = animFrame.querySelector('.warmup-sprite-frame');
+  assert.ok(spriteFrame, `Paso ${stepIdx + 1} debe tener .warmup-sprite-frame`);
+  assert.match(spriteFrame.style.backgroundImage, /assets\/sprites\/.*\.jpg/, 'Debe cargar una lámina rasterizada');
+  assert.ok(card.querySelector('.warmup-phases-strip'), 'Debe tener guía de 3 fases');
+  assert.ok(card.querySelector('.warmup-exercise-name')?.textContent.length > 5, 'Debe mostrar nombre');
+  assert.ok(card.querySelector('.warmup-exercise-desc')?.textContent.length > 15, 'Debe mostrar técnica');
+  if (stepIdx < 3) {
+    assert.ok(finishWarmupBtn.textContent.includes('Paso completado'), 'En pasos intermedios debe decir Paso completado');
+  } else {
+    assert.ok(finishWarmupBtn.textContent.includes('Calentamiento Terminado'), 'En el último paso debe decir Calentamiento Terminado');
+  }
+  finishWarmupBtn.click();
+}
 
-finishWarmupBtn.click();
-
+// 48.6 Al terminar el último paso de calentamiento, RECIÉN muestra el Ejercicio 1
 assert.equal(app.getState().workoutWarmupCompletedByDay.martes, true, 'El estado debe registrar el calentamiento como completado para Martes');
 assert.equal(app.getState().activeExerciseIndex, 0, 'Debe cambiar automáticamente a la pestaña del primer ejercicio (Ejercicio 1)');
 assert.equal(focusWarmupViewEl.hidden, true, 'La vista de calentamiento debe ocultarse tras culminar');
 assert.equal(focusExCardEl.hidden, false, 'RECIÉN se debe mostrar el primer ejercicio para el músculo desbloqueado');
 
+// Tras culminar el calentamiento, SOLO se muestra el Ejercicio 1 (sin calentamiento ni ejercicios futuros)
 const updatedPills = doc.querySelectorAll('#focus-stepper-pills .focus-step-pill');
-assert.ok(updatedPills.length >= 6, 'Tras culminar deben mostrarse las píldoras de los ejercicios del día');
-const ex1Pill = updatedPills[1];
-assert.ok(!ex1Pill.classList.contains('is-locked'), 'El ejercicio 1 no debe estar bloqueado');
-assert.equal(ex1Pill.disabled, false, 'El ejercicio 1 debe estar habilitado para interactuar');
+assert.equal(updatedPills.length, 1, 'Solo debe mostrarse la píldora del ejercicio activo actual (Ejercicio 1)');
+const ex1Pill = updatedPills[0];
+assert.ok(ex1Pill.textContent.includes('1'), 'La única píldora visible debe ser la del Ejercicio 1');
 assert.ok(ex1Pill.classList.contains('is-active'), 'El ejercicio 1 debe estar activo');
+assert.equal(doc.getElementById('btn-focus-prev-ex').hidden, true, 'El botón Anterior debe estar oculto');
+assert.equal(doc.getElementById('btn-focus-next-ex').hidden, true, 'El botón Siguiente superior debe estar oculto');
 
-// Ahora navegar al ejercicio 2 sí debe permitirse
-const jumpToEx2 = app.selectFocusExercise(1);
-assert.ok(jumpToEx2, 'Ahora que el calentamiento está culminado, debe permitir seleccionar el Ejercicio 2');
+// Intentar volver al calentamiento o saltar al ejercicio 2 sin terminar ejercicio 1 debe bloquearse
+assert.equal(app.selectFocusExercise(-1), null, 'No debe volver al calentamiento una vez terminado');
+assert.equal(app.selectFocusExercise(1), null, 'No debe permitir saltar al ejercicio 2 sin concluir el ejercicio 1');
+
+// Al concluir todas las series del ejercicio 1, avanza y SOLO se muestra el Ejercicio 2
+const martesEx1 = app.getState().schedule.martes.exercises[0];
+for (let s = 0; s < 4; s++) martesEx1.completedSets[s] = true;
+app.advanceFromCompletedExercise('martes');
 assert.equal(app.getState().activeExerciseIndex, 1, 'El índice activo debe ser 1 (Ejercicio 2)');
+const ex2OnlyPills = doc.querySelectorAll('#focus-stepper-pills .focus-step-pill');
+assert.equal(ex2OnlyPills.length, 1, 'Al avanzar al Ejercicio 2, solo debe mostrarse la píldora del Ejercicio 2');
+assert.ok(ex2OnlyPills[0].textContent.includes('2'), 'La única píldora visible debe ser Ejercicio 2');
 
 // 48.7 Botón para descansar solo debe decir "Serie X Completada - Descansar"
 const actionTextEl = doc.getElementById('focus-btn-action-text');
@@ -2102,9 +2071,11 @@ const pillsContainer49 = doc.getElementById('focus-stepper-pills');
 assert.equal(pillsContainer49.querySelectorAll('.focus-step-pill').length, 0, 'No deben mostrarse píldoras de ejercicios mientras se calienta');
 assert.ok(pillsContainer49.querySelector('.focus-warmup-stepper-badge'), 'Debe mostrar el badge de fase de calentamiento');
 
-// 49.5 Una vez culminados, recién se debe mostrar el primer ejercicio para el músculo
+// 49.5 Una vez culminados los pasos uno a uno, recién se debe mostrar el primer ejercicio para el músculo
 const btnFinish49 = doc.getElementById('btn-finish-focus-warmup');
-btnFinish49.click();
+for (let k = 0; k < 4; k++) {
+  btnFinish49.click();
+}
 
 assert.equal(warmupView49.hidden, true, 'La vista de calentamiento debe ocultarse al culminar');
 assert.equal(exCard49.hidden, false, 'RECIÉN debe mostrarse la tarjeta del primer ejercicio para el músculo');
@@ -2114,8 +2085,8 @@ const exerciseTitle49 = doc.getElementById('focus-ex-title');
 assert.ok(exerciseTitle49 && exerciseTitle49.textContent.length > 3, 'El primer ejercicio debe tener su nombre cargado');
 
 const pillsAfterFinish49 = doc.querySelectorAll('#focus-stepper-pills .focus-step-pill');
-assert.ok(pillsAfterFinish49.length >= 6, 'RECIÉN deben mostrarse las pestañas de navegación de ejercicios');
-assert.equal(pillsAfterFinish49[1].classList.contains('is-active'), true, 'La píldora del primer ejercicio debe estar activa');
+assert.equal(pillsAfterFinish49.length, 1, 'Solo debe mostrarse la píldora del ejercicio activo actual (Ejercicio 1)');
+assert.equal(pillsAfterFinish49[0].classList.contains('is-active'), true, 'La píldora del primer ejercicio debe estar activa');
 
 app.exitWorkoutScreen();
 
@@ -2161,17 +2132,9 @@ app.selectDay('domingo');
 const startBtnRestDay = doc.getElementById('btn-start-day-workout');
 assert.equal(startBtnRestDay.style.display, 'none', 'En el día de descanso NO debe mostrarse el botón de mover entrenamiento si el día actual no es de descanso');
 
-// 50.5 Mapa Anatómico de Músculos sin "Trabajados Hoy"
-const anatomySummary = doc.querySelector('.anatomy-collapsible-summary span');
-assert.ok(anatomySummary && anatomySummary.textContent.includes('Mapa Anatómico de Músculos'), 'Debe decir Mapa Anatómico de Músculos');
-assert.ok(!anatomySummary.textContent.includes('Trabajados Hoy'), 'No debe incluir el texto Trabajados Hoy');
-
-// 50.6 Título de Calentamiento con formato: Calentamiento (Músculo X) - X min.
-app.selectDay('lunes');
-const warmupTitle50 = doc.getElementById('warmup-title-text');
-assert.ok(warmupTitle50.textContent.startsWith('Calentamiento (Espalda)'), 'El título de calentamiento de Lunes debe iniciar con Calentamiento (Espalda)');
-assert.ok(warmupTitle50.textContent.includes('5 min'), 'El título de calentamiento debe indicar los minutos (- 5 min)');
-assert.ok(!warmupTitle50.textContent.includes('Protocolo Articular y Activación'), 'No debe incluir textos largos como Protocolo Articular y Activación');
+// 50.5 Mapa Anatómico y Calentamiento retirados de la ventana de entrenamiento
+assert.equal(doc.getElementById('anatomy-collapsible'), null, 'El mapa anatómico no debe estar en #screen-plan');
+assert.equal(doc.getElementById('warmup-title-text'), null, 'El título de calentamiento no debe estar en #screen-plan');
 
 // Verificación absoluta de CERO etiquetas SVG
 assert.equal(doc.querySelectorAll('svg').length, 0, 'El DOM debe cumplir con 0% <svg>');
@@ -2221,24 +2184,19 @@ assert.equal(warmupView51.hidden, false, 'Solo debe mostrarse la vista de ejerci
 assert.equal(exerciseCard51.hidden, true, 'El ejercicio de la rutina NO debe mostrarse todavía');
 assert.ok(finishWarmupBtn51, 'Debe existir el botón para culminar el calentamiento');
 
-// 51.3 Cards de calentamiento estructuradas con animación del recorrido al igual que los demás ejercicios
+// 51.3 Card individual de calentamiento estructurada con animación del recorrido
 const warmupCards51 = warmupView51.querySelectorAll('.warmup-exercise-card');
-assert.ok(warmupCards51.length >= 3, 'Deben renderizarse las cards de calentamiento');
+assert.equal(warmupCards51.length, 1, 'Debe renderizarse 1 card de calentamiento a la vez');
+const card51 = warmupCards51[0];
+assert.ok(card51.querySelector('.warmup-sprite-box'), 'Debe contener .warmup-sprite-box');
+assert.ok(card51.querySelector('.warmup-sprite-frame'), 'Debe contener .warmup-sprite-frame');
+assert.ok(card51.querySelector('.sprite-phase-pills'), 'Debe contener indicador de 3 fases');
+assert.ok(card51.querySelector('.warmup-exercise-desc')?.textContent.length > 20, 'Debe explicar el recorrido biomecánico');
 
-warmupCards51.forEach((card, idx) => {
-  const spriteBox = card.querySelector('.warmup-sprite-box');
-  const spriteFrame = card.querySelector('.warmup-sprite-frame');
-  const phasePills = card.querySelector('.sprite-phase-pills');
-  const instructionDesc = card.querySelector('.warmup-exercise-desc');
-  
-  assert.ok(spriteBox, `Card ${idx + 1} debe contener el contenedor de imagen/animación .warmup-sprite-box`);
-  assert.ok(spriteFrame, `Card ${idx + 1} debe contener el frame de spritesheet .warmup-sprite-frame`);
-  assert.ok(phasePills, `Card ${idx + 1} debe contener el indicador de 3 fases del recorrido`);
-  assert.ok(instructionDesc && instructionDesc.textContent.length > 20, `Card ${idx + 1} debe explicar el recorrido biomecánico`);
-});
-
-// 51.4 Al pulsar el botón de completado, RECIÉN se muestra el primer ejercicio de la rutina
-finishWarmupBtn51.click();
+// 51.4 Al completar todos los pasos uno a uno, RECIÉN se muestra el primer ejercicio de la rutina
+for (let k = 0; k < 4; k++) {
+  finishWarmupBtn51.click();
+}
 
 assert.equal(warmupView51.hidden, true, 'Al completar el calentamiento, la vista de calentamiento debe ocultarse');
 assert.equal(exerciseCard51.hidden, false, 'RECIÉN debe mostrarse la tarjeta del primer ejercicio');
@@ -2348,8 +2306,9 @@ assert.ok(!domTitleAfter.textContent.includes('Día de descanso'), 'Al pasar ent
 assert.ok(!domTitleAfter.textContent.includes('🌿'), 'El título de domingo con entrenamiento NO debe tener icono de descanso 🌿');
 const domTabAfter = doc.querySelector('.day-tab-btn[data-day="domingo"] .tab-group');
 assert.ok(!domTabAfter.textContent.includes('Descanso'), 'La pestaña de domingo con entrenamiento NO debe decir Descanso');
+assert.ok(scheduleAfterSwitch.domingo.exercises.length >= 4, 'Al pasar el entrenamiento a domingo, el estado debe incluir sus ejercicios');
 const domExercisesList = doc.querySelectorAll('#exercises-list .exercise-card');
-assert.ok(domExercisesList.length >= 4, 'Al pasar el entrenamiento a domingo, debe renderizar las tarjetas de los ejercicios a trabajar');
+assert.equal(domExercisesList.length, 0, 'La ventana de entrenamiento no debe renderizar tarjetas visuales de ejercicios');
 const domEmptyBox = doc.querySelector('#exercises-list .empty-day-box');
 assert.equal(domEmptyBox, null, 'NO debe haber panel de día de descanso en un día con ejercicios asignados');
 
@@ -2614,18 +2573,18 @@ assert.equal(homeScreen.hidden, false, 'El panel del Menú Principal debe estar 
 const btnHomeStart = doc.getElementById('btn-home-start-workout');
 assert.ok(btnHomeStart, 'Debe existir el botón principal #btn-home-start-workout');
 assert.ok(btnHomeStart.classList.contains('btn-home-hero-workout'), 'Debe tener la clase .btn-home-hero-workout');
-assert.ok(btnHomeStart.textContent.includes('INICIAR ENTRENAMIENTO'), 'Debe contener el texto INICIAR ENTRENAMIENTO');
+assert.ok(doc.getElementById('btn-quick-start').textContent.includes('Comenzar entrenamiento'), 'Hoy debe ofrecer comenzar directamente');
 assert.ok(btnHomeStart.textContent.includes('⚡') || btnHomeStart.textContent.includes('🏋️'), 'Debe incluir el símbolo de entrenamiento');
 
 // Botón 2: Estadísticas y Seguimiento Personal
 const btnHomeStats = doc.getElementById('btn-home-stats');
 assert.ok(btnHomeStats, 'Debe existir el botón #btn-home-stats');
-assert.ok(btnHomeStats.textContent.includes('Estadísticas'), 'Debe ser la opción de estadísticas y seguimiento');
+assert.ok(btnHomeStats.textContent.includes('Mi progreso'), 'Debe ser la opción de progreso');
 
 // Botón 3: Configuración y Extras
 const btnHomeHub = doc.getElementById('btn-home-hub');
 assert.ok(btnHomeHub, 'Debe existir el botón #btn-home-hub');
-assert.ok(btnHomeHub.textContent.includes('Configuración') || btnHomeHub.textContent.includes('Extras'), 'Debe ser la opción de configuración y extras');
+assert.ok(btnHomeHub.textContent.includes('Mis ajustes'), 'Debe ser la opción de ajustes');
 
 // Botón 4: Mi Perfil
 const btnHomeProfile = doc.getElementById('btn-home-profile');
@@ -3066,11 +3025,10 @@ assert.ok(
 );
 
 // En Pantalla Principal (#screen-home), el nombre de la app está centrado en la barra superior
-const homeBrandTitle = doc.getElementById('home-brand-title');
-assert.ok(homeBrandTitle, 'Debe existir #home-brand-title en la pantalla principal');
-assert.ok(homeBrandTitle.textContent.includes('Gym Rutinas Pro'), 'Debe contener el nombre Gym Rutinas Pro');
-const homeUserBar = doc.querySelector('.home-user-trophy-bar');
-assert.ok(homeUserBar && homeUserBar.contains(homeBrandTitle), 'El título debe estar en la barra superior de la pantalla principal');
+const homeBrandTitle = doc.querySelector('#bottom-app-nav .rail-brand');
+assert.ok(homeBrandTitle, 'Debe existir la identidad de la aplicación en la navegación');
+assert.ok(homeBrandTitle.textContent.includes('Rendo Fit'), 'Debe contener el nombre de la aplicación');
+assert.ok(doc.getElementById('btn-quick-start'), 'Hoy debe ofrecer un inicio directo del entrenamiento');
 
 // 59.4 Funcionalidad intacta de los botones de retorno al menú principal
 for (const { screen, btnId } of screensWithBackButtons) {
@@ -3085,20 +3043,20 @@ for (const { screen, btnId } of screensWithBackButtons) {
 assert.equal(doc.querySelectorAll('svg').length, 0, 'No debe existir ninguna etiqueta <svg>');
 
 // =========================================================================
-// SUITE 60: PESTAÑA DE RESUMEN SEMANAL EXCLUSIVA EN PANTALLA DE ENTRENAMIENTO
+// SUITE 60: PESTAÑA DE RESUMEN SEMANAL EXCLUSIVA EN PANTALLA DE ESTADÍSTICAS
 // =========================================================================
-console.log('Ejecutando Suite 60: Resumen Semanal Exclusivo en Pantalla de Entrenamiento...');
+console.log('Ejecutando Suite 60: Resumen Semanal Exclusivo en Pantalla de Estadísticas...');
 
-// 60.1 En pantalla de entrenamiento ('plan'), la pestaña de resumen semanal debe estar visible
-app.switchAppScreen('plan');
+// 60.1 En pantalla de estadísticas ('stats'), la pestaña de resumen semanal debe estar visible
+app.switchAppScreen('stats');
 const metricsDrawer = doc.getElementById('header-metrics-drawer');
 assert.ok(metricsDrawer, 'Debe existir #header-metrics-drawer');
-assert.equal(metricsDrawer.hidden, false, 'En pantalla plan, el resumen semanal debe estar visible (hidden=false)');
-const summaryEl60 = doc.querySelector('.weekly-summary-bar');
-assert.ok(summaryEl60, 'El panel .weekly-summary-bar debe estar presente en pantalla plan');
+assert.equal(metricsDrawer.hidden, false, 'En pantalla stats, el resumen semanal debe estar visible (hidden=false)');
+const summaryEl60 = doc.querySelector('#screen-stats .weekly-summary-bar');
+assert.ok(summaryEl60, 'El panel .weekly-summary-bar debe estar presente en pantalla stats');
 
-// 60.2 En las demás pantallas ('stats', 'hub', 'profile', 'home'), la pestaña de resumen semanal debe estar oculta
-const otherScreensForMetrics = ['stats', 'hub', 'profile', 'home'];
+// 60.2 En las demás pantallas ('plan', 'hub', 'profile', 'home'), la pestaña de resumen semanal debe estar oculta
+const otherScreensForMetrics = ['plan', 'hub', 'profile', 'home'];
 for (const screenKey of otherScreensForMetrics) {
   app.switchAppScreen(screenKey);
   assert.equal(
@@ -3108,17 +3066,17 @@ for (const screenKey of otherScreensForMetrics) {
   );
 }
 
-// 60.3 Regla CSS que garantiza que la pestaña de resumen semanal solo se encuentre en la pantalla de entrenamiento
+// 60.3 Regla CSS que garantiza que la pestaña de resumen semanal solo se encuentre en estadísticas
 const stylesSuite60 = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
 assert.ok(
-  stylesSuite60.includes('body:not([data-active-screen="plan"]) #header-metrics-drawer') &&
+  stylesSuite60.includes('body:not([data-active-screen="stats"]) #header-metrics-drawer') &&
   stylesSuite60.includes('display: none !important'),
-  'styles.css debe incluir regla para ocultar #header-metrics-drawer en cualquier pantalla distinta a plan'
+  'styles.css debe incluir regla para ocultar #header-metrics-drawer en cualquier pantalla distinta a stats'
 );
 
-// 60.4 Retorno a pantalla plan y verificación de visibilidad
-app.switchAppScreen('plan');
-assert.equal(metricsDrawer.hidden, false, 'Al volver a plan, el resumen semanal debe volver a estar visible');
+// 60.4 Retorno a pantalla stats y verificación de visibilidad
+app.switchAppScreen('stats');
+assert.equal(metricsDrawer.hidden, false, 'Al volver a stats, el resumen semanal debe volver a estar visible');
 
 // 60.5 Cero etiquetas SVG
 assert.equal(doc.querySelectorAll('svg').length, 0, 'No debe existir ninguna etiqueta <svg>');
@@ -3128,11 +3086,11 @@ assert.equal(doc.querySelectorAll('svg').length, 0, 'No debe existir ninguna eti
 // =========================================================================
 console.log('Ejecutando Suite 61: Ícono de App y Título de Pantalla en Pantallas Secundarias...');
 
-// 61.1 En pantalla principal se mantiene el título de la aplicación Gym Rutinas Pro
+// 61.1 En pantalla principal se mantiene el título de la aplicación Rendo Fit
 app.switchAppScreen('home');
-const homeTitleEl = doc.getElementById('home-brand-title');
-assert.ok(homeTitleEl, 'Debe existir #home-brand-title en la pantalla principal');
-assert.ok(homeTitleEl.textContent.includes('Gym Rutinas Pro'), 'La pantalla principal debe tener el nombre de la app Gym Rutinas Pro');
+const homeTitleEl = doc.querySelector('#bottom-app-nav .rail-brand');
+assert.ok(homeTitleEl, 'Debe existir la identidad de la aplicación en la navegación');
+assert.ok(homeTitleEl.textContent.includes('Rendo Fit'), 'La navegación debe identificar la aplicación');
 
 // 61.2 En las pantallas secundarias se muestra el ícono de la app y el título correspondiente
 const screenExpectations = [
@@ -3155,9 +3113,9 @@ for (const { screen, expectedTitle } of screenExpectations) {
     expectedTitle,
     `En la pantalla ${screen}, la cabecera debe mostrar "${expectedTitle}"`
   );
-  // Verificar que NO dice "Gym Rutinas Pro" en el header
+  // Verificar que NO dice "Rendo Fit" en el header
   assert.ok(
-    !headerTitleEl.textContent.includes('Gym Rutinas Pro'),
+    !headerTitleEl.textContent.includes('Rendo Fit'),
     `En la pantalla ${screen}, el encabezado NO debe mostrar el título de la aplicación`
   );
 }
@@ -3170,8 +3128,8 @@ assert.equal(doc.querySelectorAll('svg').length, 0, 'No debe existir ninguna eti
 // =========================================================================
 console.log('Ejecutando Suite 62: Pestañas Informativas de Tipo Collapse Contraídas por Defecto...');
 
-// 62.1 Resumen semanal: De tipo collapse y contraído por defecto
-app.switchAppScreen('plan');
+// 62.1 Resumen semanal en Estadísticas: De tipo collapse y contraído por defecto
+app.switchAppScreen('stats');
 const metricsDrawer62 = doc.getElementById('header-metrics-drawer');
 assert.ok(metricsDrawer62, 'Debe existir #header-metrics-drawer');
 assert.equal(metricsDrawer62.tagName.toLowerCase(), 'details', '#header-metrics-drawer debe ser un elemento <details> (tipo collapse)');
@@ -3252,20 +3210,14 @@ const userProf63 = app.getUserProfile();
 assert.equal(userProf63.physicalCondition, 'flat_feet_fasciitis', 'physicalCondition debe ser flat_feet_fasciitis');
 assert.equal(userProf63.limitations, 'flat_feet_fasciitis', 'limitations debe mantenerse sincronizado con physicalCondition');
 
-// 63.3 Panel de Terapia Articular en Pantalla de Entrenamiento: Contraído por defecto (tipo collapse)
+// 63.3 Panel de Terapia Articular retirado de la ventana de entrenamiento (#screen-plan)
 app.switchAppScreen('plan');
 app.selectDay('lunes');
-const therapyCollapsible = doc.getElementById('corrective-therapy-collapsible');
-assert.ok(therapyCollapsible, 'Debe existir #corrective-therapy-collapsible en pantalla de entrenamiento');
-assert.equal(therapyCollapsible.tagName.toLowerCase(), 'details', '#corrective-therapy-collapsible debe ser un elemento <details>');
-assert.equal(therapyCollapsible.open, false, 'El panel de ejercicios correctivos debe estar contraído por defecto (open=false)');
-assert.equal(therapyCollapsible.hasAttribute('open'), false, 'El panel no debe tener atributo open');
+assert.equal(doc.getElementById('corrective-therapy-collapsible'), null, 'El panel de terapia no debe recargar la ventana de entrenamiento');
 
-const therapyTitleEl = doc.getElementById('therapy-title-text');
-assert.ok(therapyTitleEl && therapyTitleEl.textContent.includes('Pie Plano y Fascitis Plantar'), 'Debe mostrar el título de la condición activa');
-
-// Verificar ejercicios clínicos de pie plano y fascitis plantar
-const therapyCards = therapyCollapsible.querySelectorAll('.therapy-exercise-card');
+// Verificar ejercicios clínicos de pie plano y fascitis plantar en Hub (#therapeutic-rehab-accordion)
+app.switchAppScreen('hub');
+const therapyCards = doc.querySelectorAll('#therapeutic-hub-content .therapy-exercise-card');
 assert.equal(therapyCards.length, 5, 'Deben existir 5 ejercicios correctivos específicos para pie plano y fascitis');
 
 const exercisesText = Array.from(therapyCards).map(c => c.textContent).join(' ');
@@ -3275,16 +3227,13 @@ assert.ok(exercisesText.includes('Elevación de Talones') || exercisesText.inclu
 assert.ok(exercisesText.includes('DiGiovanni') || exercisesText.includes('Hallux'), 'Debe incluir Estiramiento DiGiovanni de Hallux y Fascia');
 assert.ok(exercisesText.includes('Toalla') || exercisesText.includes('Toe Curls'), 'Debe incluir Toe Curls / Recogida de Toalla');
 
-// 63.4 Acción para integrar ejercicios terapéuticos a la sesión de hoy
-const btnApplyTherapy = doc.getElementById('btn-apply-therapy-warmup');
-assert.ok(btnApplyTherapy, 'Debe existir el botón #btn-apply-therapy-warmup');
+// 63.4 Acción para integrar ejercicios terapéuticos al calentamiento al iniciar la sesión
 app.applyTherapyWarmupAction();
-
-assert.ok(btnApplyTherapy.classList.contains('is-applied'), 'El botón debe tener la clase .is-applied tras la integración');
-assert.ok(btnApplyTherapy.textContent.includes('Integrados'), 'El texto del botón debe reflejar que fueron integrados');
-
-const warmupListItems = doc.querySelectorAll('#warmup-steps-list .warmup-step-item');
-assert.ok(warmupListItems.length >= 5, 'El listado de activación debe incluir los pasos terapéuticos integrados');
+app.startDayWorkoutSession('lunes', null);
+const warmupFocusItems63 = doc.querySelectorAll('#focus-warmup-exercises-list .warmup-exercise-card');
+assert.equal(warmupFocusItems63.length, 1, 'Debe mostrarse 1 paso de calentamiento a la vez');
+assert.ok(doc.getElementById('focus-warmup-heading').textContent.includes('de 9'), 'El total de pasos debe incluir los 5 ejercicios terapéuticos integrados (Paso 1 de 9)');
+app.exitWorkoutScreen();
 
 // 63.5 Centro de Terapia y Rehabilitación en Hub (Opciones Extras): Tipo collapse y contraído por defecto
 app.switchAppScreen('hub');
