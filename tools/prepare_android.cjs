@@ -56,7 +56,22 @@ function configureGradle(variables, build) {
   };
 }
 
-function prepare(root = path.resolve(__dirname, '..')) {
+function configureAppName(xml, name) {
+  const dom = new JSDOM(xml, { contentType: 'application/xml' });
+  try {
+    const doc = dom.window.document;
+    if (doc.documentElement.tagName !== 'resources' || typeof name !== 'string' || !name.trim()) throw new Error('Invalid Android app name resources.');
+    for (const key of ['app_name', 'title_activity_main']) {
+      let entry = [...doc.getElementsByTagName('string')].find(e => e.getAttribute('name') === key);
+      if (!entry) { entry = doc.createElement('string'); entry.setAttribute('name', key); doc.documentElement.appendChild(entry); }
+      entry.textContent = name;
+    }
+    const result = dom.serialize();
+    return result === xml.trim() ? xml : '<?xml version="1.0" encoding="utf-8"?>\n' + result.replace(/^<\?xml[^>]*\?>\s*/, '') + '\n';
+  } finally { dom.window.close(); }
+}
+
+function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
   if (config.appId !== 'com.p4ul92.gimnasiorutinas' || config.webDir !== 'www') {
     throw new Error('Review Capacitor appId or webDir before preparing Android');
@@ -68,7 +83,7 @@ function prepare(root = path.resolve(__dirname, '..')) {
   const run = (file, args = []) =>
     execFileSync(process.execPath, [file, ...args], { cwd: root, stdio: 'inherit' });
 
-  run(path.join(root, 'tools/build_web_dist.cjs'));
+  run(path.join(root, 'tools/build_web_dist.cjs'), settings.protected ? ['--protected'] : []);
 
   const native = path.join(root, 'android');
   if (!fs.existsSync(native)) {
@@ -92,6 +107,9 @@ function prepare(root = path.resolve(__dirname, '..')) {
     throw new Error('Android manifest configuration was not preserved');
   }
 
+  const strings = path.join(native, 'app/src/main/res/values/strings.xml');
+  fs.writeFileSync(strings, configureAppName(fs.readFileSync(strings, 'utf8'), config.appName));
+
   const generateIconsScript = path.join(root, 'tools/generate_android_icons.cjs');
   if (fs.existsSync(generateIconsScript)) {
     run(generateIconsScript);
@@ -100,11 +118,13 @@ function prepare(root = path.resolve(__dirname, '..')) {
   console.log('Android project prepared: adaptive MainActivity, current web assets synced, native icons generated.');
 }
 
-module.exports = { configureManifest, configureGradle, prepare };
+module.exports = { configureManifest, configureGradle, configureAppName, prepare };
 
 if (require.main === module) {
   try {
-    prepare();
+    const args = process.argv.slice(2);
+    if (args.some(arg => arg !== '--protected')) throw new Error('Use --protected to prepare obfuscated Android assets.');
+    prepare(undefined, { protected: args.includes('--protected') });
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

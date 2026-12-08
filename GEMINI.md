@@ -15,7 +15,7 @@ El prompt de continuidad debe contener siempre:
 
 ## 2. Pautas Técnicas del Proyecto
 - **Zero SVGs**: Todo el proyecto utiliza exclusivamente imágenes rasterizadas WebP/JPG/PNG con sprites biomecánicos y CSS puro. No utilizar `<svg>`.
-- **Desarrollo y Depuración Exclusivamente en Navegador (Localhost)**: El usuario prueba y depura en tiempo real únicamente a través del navegador en `http://localhost:8080`. **NO empaquetar la aplicación ni ejecutar builds/sync de Android** (`build_web_dist.cjs`, `npx cap sync android`, etc.).
+- **Desarrollo y Validación**: Mantener el navegador en `http://localhost:8080` como entorno de desarrollo habitual. El 8 de diciembre de 2026 el usuario solicitó continuar con la validación Android nativa: quedan autorizados la configuración del SDK, los builds/sync de Android y las pruebas en emuladores o dispositivos de prueba. Registrar por separado lo validado en navegador, emulador y teléfono físico. La publicación en una tienda y la gestión de una firma de producción requieren sus correspondientes credenciales.
 - **Único Perfil Guardado**: El sistema maneja un único perfil biométrico persistente en almacenamiento interno (`localStorage`).
 - **Cargas y Rangos Dinámicos**: Todo cálculo de peso (kg o nivel), repeticiones, series y descansos es calibrado dinámicamente según la biometría y los objetivos de la persona.
 - **Sustitución Biomecánica**: Ante máquinas ocupadas o molestias articulares, ofrecer siempre alternativas equivalentes de los 3 grupos (polea, máquina guiada y peso libre).

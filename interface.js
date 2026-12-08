@@ -43,7 +43,7 @@
     app.renderShareableSummaryCard();
   }
   function setPalette(palette) {
-    root.dataset.palette=Object.hasOwn(palettes,palette)?palette:'green';
+    root.dataset.palette=Object.prototype.hasOwnProperty.call(palettes,palette)?palette:'green';
     document.querySelectorAll('[data-ui-palette]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.uiPalette===root.dataset.palette)));
     setTheme(root.dataset.theme);
   }

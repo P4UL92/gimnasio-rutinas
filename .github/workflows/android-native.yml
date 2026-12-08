@@ -1,0 +1,88 @@
+name: Android native validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'codex/android-native-*']
+    paths:
+      - '.github/workflows/android-native.yml'
+      - '*.js'
+      - '*.css'
+      - '*.html'
+      - 'package*.json'
+      - 'capacitor.config.json'
+      - 'tools/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install project dependencies
+        run: npm ci
+      - name: Verify native integration
+        run: npm run test:native-unit
+      - name: Install compile SDK
+        shell: bash
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install platforms/android-36
+            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install build-tools/35.0.0
+          else
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
+          fi
+      - name: Build protected test APK
+        run: npm run android:build:protected
+      - name: Enable KVM for this runner
+        run: sudo chown "$USER" /dev/kvm
+      - name: Run installed app in Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          avd-name: RendoFit_Audit_API${{ matrix.api }}
+          emulator-build: '13823996'
+          ram-size: 2048M
+          cores: 2
+          disable-animations: true
+          enable-hw-keyboard: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
+            node tools/test_native_android.cjs emulator-5554
+      - name: Collect test evidence
+        if: always()
+        run: node tools/collect_native_artifacts.cjs
+      - name: Upload reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-api-${{ matrix.api }}
+          path: artifacts/native/
+          if-no-files-found: warn
+          retention-days: 7

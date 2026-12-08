@@ -4,15 +4,29 @@ const { execFileSync, spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 
+function discoverSdk() {
+  const candidates = [
+    process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT,
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk'),
+    process.env.USERPROFILE && path.join(process.env.USERPROFILE, 'AppData', 'Local', 'Android', 'Sdk')
+  ];
+  return candidates.find(candidate => candidate && fs.existsSync(candidate));
+}
+
 function options(args = process.argv.slice(2)) {
   const result = {
     check: false,
     javaHome: process.env.JAVA_HOME,
-    sdkDir: process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
+    sdkDir: discoverSdk()
   };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--check') {
       result.check = true;
+    } else if (args[i] === '--protected') {
+      result.protected = true;
+    } else if (args[i] === '--release') {
+      result.release = true;
+      result.protected = true;
     } else if (
       ['--java-home', '--sdk-dir'].includes(args[i]) &&
       args[i + 1] &&
@@ -20,7 +34,7 @@ function options(args = process.argv.slice(2)) {
     ) {
       result[args[i] === '--java-home' ? 'javaHome' : 'sdkDir'] = args[++i];
     } else {
-      throw new Error('Use --check, --java-home <JDK21> and --sdk-dir <Android SDK>.');
+      throw new Error('Use --check, --protected, --release, --java-home <JDK21> or --sdk-dir <Android SDK>.');
     }
   }
   return result;
@@ -96,7 +110,7 @@ function main() {
   if (report.problems.length) {
     throw new Error('Toolchain incomplete. Review the diagnostic above before building.');
   }
-  require('./prepare_android.cjs').prepare(root);
+  require('./prepare_android.cjs').prepare(root, { protected: config.protected });
   const java = path.join(report.javaHome, 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
   const env = {
     ...process.env,
@@ -114,16 +128,17 @@ function main() {
       'org.gradle.wrapper.GradleWrapperMain',
       '-p',
       path.join(root, 'android'),
-      'assembleDebug',
-      '--console=plain'
+      ...(config.release ? ['assembleRelease', 'bundleRelease', 'lintRelease'] : ['assembleDebug']),
+      '--console=plain',
+      '--max-workers=2'
     ],
     { cwd: root, env, stdio: 'inherit' }
   );
-  const apk = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
+  const apk = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', config.release ? 'release' : 'debug', config.release ? 'app-release-unsigned.apk' : 'app-debug.apk');
   if (!fs.existsSync(apk)) {
-    throw new Error('Gradle returned without the expected debug APK.');
+    throw new Error('Gradle returned without the expected APK.');
   }
-  console.log(`Debug APK created: ${apk}`);
+  console.log(`${config.release ? 'Unsigned release' : 'Debug'} APK created: ${apk}`);
 }
 
 module.exports = { options, inspect };

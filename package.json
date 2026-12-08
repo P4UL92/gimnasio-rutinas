@@ -18,7 +18,11 @@
     "test:release": "node tools/test_web_release.cjs",
     "test:audit": "node tools/audit_browser.cjs",
     "test:responsive": "node tools/audit_android_controls.cjs",
-    "test:optional-browser": "node tools/test_optional_browser.cjs"
+    "test:optional-browser": "node tools/test_optional_browser.cjs",
+    "android:build:protected": "node tools/android_toolchain.cjs --protected",
+    "android:release": "node tools/android_toolchain.cjs --release",
+    "test:native-unit": "node tools/test_android_prepare.cjs && node tools/test_android_icons.cjs && node tools/test_native_lifecycle.cjs",
+    "test:native": "node tools/test_native_android.cjs"
   },
   "keywords": [
     "gym",
@@ -33,14 +37,18 @@
   "license": "MIT",
   "dependencies": {
     "@capacitor/android": "^7.0.1",
+    "@capacitor/app": "7.1.2",
     "@capacitor/cli": "^7.0.1",
     "@capacitor/core": "^7.0.1",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/share": "7.0.4",
     "jsdom": "^26.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "javascript-obfuscator": "5.11.0",
     "playwright": "1.65.2",
+    "sharp": "0.35.6",
     "terser": "5.51.4"
   },
   "overrides": {

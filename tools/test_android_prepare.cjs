@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { configureManifest, configureGradle } = require('./prepare_android.cjs');
+const { configureManifest, configureGradle, configureAppName } = require('./prepare_android.cjs');
 
 const sampleManifest = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -30,3 +30,8 @@ assert.match(gradle.build, /gradle:8\.9\.2/);
 assert.deepEqual(configureGradle(gradle.variables, gradle.build), gradle);
 assert.throws(()=>configureGradle('', ''), /Review/);
 console.log('PASS: migración conservada de API 36 y AGP 8.9.2, sin compilar ni sincronizar Android.');
+const names = configureAppName('<resources><string name="app_name">Gym Rutinas Pro</string><string name="package_name">com.p4ul92.gimnasiorutinas</string></resources>', 'Rendo Fit');
+assert.match(names, /name="app_name">Rendo Fit</);
+assert.match(names, /name="title_activity_main">Rendo Fit</);
+assert.match(names, /com.p4ul92.gimnasiorutinas/);
+assert.equal(configureAppName(names, 'Rendo Fit'), names);

@@ -4040,6 +4040,36 @@
     return summaryPayload;
   }
 
+  async function shareNativeExport(data, filename, mime) {
+    const runtime = window.Capacitor;
+    const filesystem = runtime.registerPlugin('Filesystem');
+    const share = runtime.registerPlugin('Share');
+    const base64 = typeof data === 'string' && data.startsWith('data:')
+      ? data.slice(data.indexOf(',') + 1)
+      : await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo preparar el archivo'));
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.readAsDataURL(new Blob([data], { type: mime }));
+      });
+    const file = await filesystem.writeFile({ path: 'rendo-exports/' + filename, data: base64, directory: 'CACHE', recursive: true });
+    try {
+      await share.share({ title: 'Rendo Fit', files: [file.uri], dialogTitle: 'Guardar o compartir ' + filename });
+      return true;
+    } catch (error) {
+      if (/cancel/i.test(String(error?.message || error))) return false;
+      throw error;
+    }
+  }
+
+  function exportNativeFile(data, filename, mime) {
+    if (!window.Capacitor?.isNativePlatform?.()) return false;
+    shareNativeExport(data, filename, mime).then(shared => {
+      if (!shared) showCelebrationToast('Exportación cancelada. Tus datos se conservan.');
+    }).catch(() => showCelebrationToast('No se pudo abrir la exportación. Inténtalo de nuevo.'));
+    return true;
+  }
+
   function downloadShareableSummaryCard() {
     renderShareableSummaryCard();
     const canvas = document.getElementById('share-card-canvas');
@@ -4047,6 +4077,7 @@
     try {
       const dataUrl = typeof canvas.toDataURL === 'function' ? canvas.toDataURL('image/png') : '';
       if (dataUrl && dataUrl.startsWith('data:image')) {
+        if (exportNativeFile(dataUrl, `rendo-fit-${state.selectedDay}.png`, 'image/png')) return;
         const a = document.createElement('a');
         a.href = dataUrl;
         a.download = `rendo-fit-${state.selectedDay}.png`;
@@ -6488,6 +6519,7 @@
   function exportWorkoutCsv() {
     if (!GYM_VISUALS || typeof GYM_VISUALS.generateCsvReportContent !== 'function') return '';
     const csvContent = GYM_VISUALS.generateCsvReportContent(state, DAYS_ORDER);
+    if (exportNativeFile(csvContent, `rendo-fit-reporte-${state.selectedDay}.csv`, 'text/csv;charset=utf-8')) return csvContent;
     try {
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -8159,7 +8191,51 @@
     });
   }
 
+  function handleNativeBackButton() {
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) {
+      if (dialog.id === 'profile-onboarding-dialog' && !hasUsername()) return false;
+      if (typeof dialog.requestClose === 'function') dialog.requestClose('cancel');
+      else if (typeof dialog.close === 'function') dialog.close('cancel');
+      else dialog.removeAttribute('open');
+      return true;
+    }
+    if (state.activeScreen === 'workout') {
+      pauseSessionStopwatch();
+      cancelTutStopwatch();
+      exitWorkoutScreen();
+      return true;
+    }
+    if (state.activeScreen !== 'home') {
+      switchAppScreen('home');
+      return true;
+    }
+    return false;
+  }
+
+  function bindNativeLifecycle() {
+    const runtime = window.Capacitor;
+    if (!runtime?.isNativePlatform?.()) return;
+    const nativeApp = runtime.registerPlugin?.('App') || runtime.Plugins?.App;
+    if (!nativeApp?.addListener) return;
+    const persistOnBackground = () => {
+      pauseSessionStopwatch();
+      cancelTutStopwatch();
+      saveState();
+    };
+    Promise.resolve(nativeApp.addListener('backButton', () => {
+      if (!handleNativeBackButton()) {
+        persistOnBackground();
+        nativeApp.minimizeApp().catch(error => console.warn('No se pudo minimizar la aplicación', error));
+      }
+    })).catch(error => console.warn('No se pudo registrar Atrás', error));
+    Promise.resolve(nativeApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) persistOnBackground();
+    })).catch(error => console.warn('No se pudo registrar el estado nativo', error));
+  }
+
   function bindEvents() {
+    bindNativeLifecycle();
     window.addEventListener('pagehide', () => {
       pauseSessionStopwatch();
       saveState();
@@ -8945,6 +9021,7 @@
 
     document.getElementById('btn-export-json')?.addEventListener('click', () => {
       const dataStr = JSON.stringify(state, null, 2);
+      if (exportNativeFile(dataStr, 'rendo-fit-backup.json', 'application/json')) return;
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -9206,6 +9283,7 @@
   }
 
   window.GymApp = {
+    handleNativeBackButton,
     getState: () => state,
     importBackupState,
     selectDay: dayId => {
