@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rendo-fit-v27';
+const CACHE_NAME = 'rendo-fit-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -70,13 +70,15 @@ const ASSETS = [
 ];
 ASSETS.push(...["chest-supported-dumbbell-row","high-cable-bicep-curl","machine-bicep-curl","concentration-curl","incline-dumbbell-fly","dumbbell-overhead-triceps","straight-bar-pushdown","ezbar-skullcrusher","bench-dip","low-cable-squat","cable-belt-squat","cable-calf-raise","leg-press-calf-raise","single-leg-dumbbell-calf","barbell-glute-bridge","barbell-good-morning","dumbbell-sumo-squat","bulgarian-split-squat","arnold-press","machine-lateral-raise","chest-supported-reverse-fly","reverse-cable-fly","machine-ab-crunch","hanging-leg-raise","cable-shrug","machine-shrug","straight-bar-cable-pullover","machine-lat-pulldown","crossbody-hammer-curl","cable-ezbar-curl","mid-cable-chest-fly","low-to-high-cable-fly","single-arm-cable-chest-fly","assisted-dip","mid-cable-overhead-triceps","seated-dumbbell-lateral-raise","low-foot-leg-press","high-foot-leg-press","wide-foot-leg-press"].map(key => './assets/sprites/verified/' + key + '.jpg'));
 // Las versiones de ambos perfiles se conservan también sin conexión.
+ASSETS.push(...['male', 'female'].flatMap(gender =>
+  [1, 2, 3, 4, 5].map(stage => `./assets/avatars/avatar_${gender}_stage${stage}.jpg`)));
 ASSETS.push(...ASSETS.filter(asset => asset.startsWith('./assets/sprites/verified/'))
   .map(asset => asset.replace('/verified/', '/verified/female/')));
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS.map(asset => new Request(asset, { cache: 'reload' }))))
   );
 });
 
@@ -84,7 +86,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith('rendo-fit-') && key !== CACHE_NAME).map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );

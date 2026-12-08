@@ -504,3 +504,31 @@ details[data-smooth-bound]>.anatomy-content { animation: none; }
   .ui-action-feedback { max-width: calc(100vw - 32px); font-size: .8rem; white-space: normal; text-align: center; }.in-workout-screen .ui-action-feedback { bottom: 24px; }
 }
 @media (max-width:380px) { .app-main { padding-inline: 16px; }.app-header { padding-inline: 16px; }.page-intro h1 { font-size: 1.65rem; }.day-tabs-list { gap: 4px; }.day-tab-btn .tab-group { display: none; }.day-tab-btn { min-height: 52px; }.session-hero { padding: 20px; }.session-hero h2 { font-size: 1.85rem; }.session-route { gap: 6px; font-size: .55rem; }.week-score>span { display: none; }.week-card { padding: 18px; }.ui-label { font-size: .56rem; }.form-row-2 { grid-template-columns: 1fr; }.form-row-3 { grid-template-columns: 1fr; }.focus-screen-topbar { flex-wrap: wrap; gap: 10px; }.focus-set-header-row { flex-wrap: wrap; }.focus-current-reps-hero { flex-direction: column; align-items: stretch; }.btn-focus-action-set { flex-basis: auto; }.focus-current-reps-digits { font-size: 2.5rem; } }
+
+/* Audit: fit dialogs to narrow Android viewports without hiding their contents. */
+dialog { overflow-x: hidden; overscroll-behavior: contain; }
+dialog :is(.dialog-form,.dialog-body,.dialog-header,.dialog-header-clean,.profile-fieldset) { min-width: 0; max-width: 100%; }
+dialog :is(.dialog-header,.dialog-header-clean)>div { min-width: 0; flex: 1 1 auto; }
+dialog :is(.dialog-header,.dialog-header-clean) .eyebrow { white-space: normal; overflow-wrap: anywhere; }
+dialog :is(h2,h3,legend,.restore-day-item,.restore-day-item span,.move-muscle-preview-box span) { overflow-wrap: anywhere; min-width: 0; }
+dialog :is(.dialog-header,.dialog-header-clean)>button { flex: 0 0 44px; align-self: flex-start; }
+dialog :is(.sprite-speed-row,.sprite-phase-row,.restore-dialog-actions,.warmup-preview-actions) { flex-wrap: wrap; min-width: 0; }
+dialog :is(input,select,textarea) { min-width: 0; max-width: 100%; }
+dialog .restore-day-item { min-width: 0; max-width: 100%; }
+:is(.header-metrics-drawer,.share-card-preview-box,.hydration-tracker-box,.water-progress-track,.recovery-bar-track,.sunday-confirm-box,.sunday-recalc-card,.sunday-option-card) { background: var(--ui-soft) !important; border-color: var(--ui-line) !important; color: var(--ui-ink); }
+.sunday-option-card.is-blocked { opacity: 1; filter: none; color: var(--ui-muted); }
+.sunday-option-card :is(h3,strong),.sunday-confirm-routine-title { color: var(--ui-ink); }
+.sunday-recalc-card :is(p,strong),.sunday-confirm-box :is(span,div) { color: var(--ui-ink); }
+
+/* Theme-consistent secondary summaries and reachable controls. */
+.compact-drawer-toggle { color: var(--ui-ink) !important; }
+.focus-essential-controls { background: transparent !important; border: 0; box-shadow: none; }
+dialog :is(.recovery-status-title,.recovery-status-desc,.recovery-metrics-row,.recovery-metrics-row strong,.sunday-recovery-reason) { color: var(--ui-ink) !important; }
+dialog :is(.sunday-badge-ready,.sunday-badge-blocked) { color: var(--ui-ink) !important; background: var(--ui-active) !important; border-color: var(--ui-line) !important; }
+.sprite-speed-row .speed-btns { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.rehab-tab-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; flex: 1 1 160px; min-height: 44px; }
+
+.rehab-tabs-row { flex-wrap: wrap; overflow-x: visible; min-width: 0; }
+.focus-clock-label { color: var(--ui-ink) !important; }
+.trophy-celebration-dialog { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; }
+.trophy-celebration-content { border-color: var(--ui-line); box-shadow: none; }

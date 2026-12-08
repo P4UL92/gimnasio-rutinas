@@ -2,6 +2,8 @@
 
 La nueva interfaz organiza la aplicación en **Hoy, Progreso y Ajustes**, con inicio directo, modos **día/noche** persistentes y animaciones que pueden desactivarse. Consulta [las decisiones de diseño y la validación](docs/rediseno-interfaz.md). Para probarla: `npm start` y abrir `http://localhost:8080`.
 
+La [auditoría integral del 8 de diciembre de 2026](docs/auditoria-integral-2026-12-08.md) documenta las correcciones funcionales, 186 láminas revisadas, pruebas responsive y los límites de validación Android. `npm run test:audit` ejecuta la matriz visual; `npm run test:responsive` comprueba cierres y rotación. `npm run release:web` prepara una copia web minificada y ofuscada en `release-web/`; `npm run test:release` verifica esa distribución con caché offline real. La validación web no certifica un APK/AAB para Google Play.
+
 El registro pide tu nombre de usuario y permite elegir **Verde, Azul, Violeta o Coral**. Puedes cambiar el color en Apariencia y editar o borrar las notas de tus sesiones en Herramientas opcionales. Consulta [las herramientas y la personalización](docs/ajustes-y-personalizacion.md).
 
 El catálogo visual incluye **43 ejercicios principales, 39 variantes con referencia propia y 11 secuencias de calentamiento**, todos con imágenes de tres fases, con versiones masculinas y femeninas según el perfil guardado. Las 186 láminas (93 por perfil) están disponibles sin conexión. Consulta también la [auditoría de imágenes y temas](docs/auditoria-imagenes-y-temas.md). Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md) y [las versiones femeninas](docs/imagenes-perfil-femenino.md).

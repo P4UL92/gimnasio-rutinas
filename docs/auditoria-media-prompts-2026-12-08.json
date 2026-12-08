@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-08",
+  "generator": "image_gen",
+  "format": "JPEG 1536x512, tres fotogramas rasterizados",
+  "corrections": [
+    {
+      "key": "cable-belt-squat",
+      "gender": "male",
+      "target": "assets/sprites/verified/cable-belt-squat.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY the weight block motion in this belt squat at a LOW pulley. LEFT panel standing upright: belt far from the lower pulley, selected weight block HIGHEST above rest. MIDDLE panel halfway squatting: belt closer to low pulley, selected weight block LOWER. RIGHT panel deep squat: belt closest to low pulley, selected weight block LOWEST at rest. This reverses the current incorrect stack sequence. Keep the same low pulley fixed at the same coordinates, cable taut, attached exclusively to the waist belt, hands holding upright for support. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "straight-bar-pushdown",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/straight-bar-pushdown.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY the motion of the SELECTED WEIGHT BLOCK. This is a high-pulley straight-bar triceps pushdown. LEFT panel: elbows bent, bar high, selected weight block LOW near its rest. MIDDLE: bar lower, selected weight block somewhat HIGHER. RIGHT: arms extended/bar lowest, selected weight block HIGHEST above rest. The cable runs from the high FIXED pulley down to the bar, remains taut, and pulling the bar away from the high pulley lifts the load. Do not move any pulley housing or fixed supports. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "cable-belt-squat",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/cable-belt-squat.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY the weight block motion in this belt squat at a LOW pulley. LEFT panel standing upright: belt far from the lower pulley, selected weight block HIGHEST above rest. MIDDLE panel halfway squatting: belt closer to low pulley, selected weight block LOWER. RIGHT panel deep squat: belt closest to low pulley, selected weight block LOWEST at rest. This reverses the current incorrect stack sequence. Keep the same low pulley fixed at the same coordinates, cable taut, attached exclusively to the waist belt, hands holding upright for support. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "low-cable-squat",
+      "gender": "male",
+      "target": "assets/sprites/verified/low-cable-squat.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY selected weight block motion for a squat holding a low cable handle at the chest. LEFT standing: handle farthest from LOW pulley, selected weight block HIGHEST. MIDDLE half squat: handle descends toward low pulley, selected weight block LOWER. RIGHT deep squat: handle closest to LOW pulley, selected weight block LOWEST near rest. Fixed lower outlet pulley never moves. Keep cable taut, attached to the chest-level handle in both hands, and keep all three athlete poses. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "straight-bar-pushdown",
+      "gender": "male",
+      "target": "assets/sprites/verified/straight-bar-pushdown.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY the motion of the SELECTED WEIGHT BLOCK. This is a high-pulley straight-bar triceps pushdown. LEFT panel: elbows bent, bar high, selected weight block LOW near its rest. MIDDLE: bar lower, selected weight block somewhat HIGHER. RIGHT: arms extended/bar lowest, selected weight block HIGHEST above rest. The cable runs from the high FIXED pulley down to the bar, remains taut, and pulling the bar away from the high pulley lifts the load. Do not move any pulley housing or fixed supports. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "ezbar-skullcrusher",
+      "gender": "male",
+      "target": "assets/sprites/verified/ezbar-skullcrusher.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Precise object removal only: remove ALL cables, chains, pulleys and the entire tower from this FREE WEIGHT EZ-bar skullcrusher. Keep only athlete, bench and free EZ bar with discs. The bar is connected only to the hands, never to any machine. Preserve the three different elbow-flexion phases and complete bar visibility. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "low-cable-squat",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/low-cable-squat.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Correct ONLY selected weight block motion for a squat holding a low cable handle at the chest. LEFT standing: handle farthest from LOW pulley, selected weight block HIGHEST. MIDDLE half squat: handle descends toward low pulley, selected weight block LOWER. RIGHT deep squat: handle closest to LOW pulley, selected weight block LOWEST near rest. Fixed lower outlet pulley never moves. Keep cable taut, attached to the chest-level handle in both hands, and keep all three athlete poses. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "leg-press-calf-raise",
+      "gender": "male",
+      "target": "assets/sprites/verified/leg-press-calf-raise.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace the faulty cable-assisted machine with a conventional 45-degree LEG PRESS with weight discs physically mounted on the moving sled, using the second image as MACHINE reference only. NO cables, pulleys or weight stack. Depict CALF RAISES: athlete seated/back supported, knees remain softly extended at the SAME near-straight angle in ALL three frames, only ankles move. Forefeet/balls of both feet stay on the BOTTOM edge of the footplate, heels hang clear below its edge. LEFT heels lowered/dorsiflexion; MIDDLE neutral ankles; RIGHT heels raised/plantarflexion pushing sled slightly farther up rails. Do NOT depict three squatting knee-bend phases. Preserve same adult athlete appearance and outfit as first target, full consistent machine in all three panels. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "machine-lat-pulldown",
+      "gender": "male",
+      "target": "assets/sprites/verified/machine-lat-pulldown.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Redesign the exercise machine as a physically correct PLATE-LOADED CONVERGING LAT PULLDOWN. Keep the same athlete and three overhead-to-chest pulling phases, seated with thigh restraint. Use a clear three-quarter side view showing fixed pivots above and behind the shoulders. Each lever has a front handle arm and a REAR load arm on the OPPOSITE side of its fixed pivot, with weight discs on that rear arm. LEFT: handles overhead, rear weight discs LOW. MIDDLE: handles lower, rear discs rising. RIGHT: handles at upper chest, rear discs HIGHEST. Handles moving DOWN must lift the discs UP. Keep the identical frame, pivots, seat and lever geometry in each panel. No cables or weight stack, no moving fixed towers. Full machine in each panel. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "machine-lat-pulldown",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/machine-lat-pulldown.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Redesign the exercise machine as a physically correct PLATE-LOADED CONVERGING LAT PULLDOWN. Keep the same athlete and three overhead-to-chest pulling phases, seated with thigh restraint. Use a clear three-quarter side view showing fixed pivots above and behind the shoulders. Each lever has a front handle arm and a REAR load arm on the OPPOSITE side of its fixed pivot, with weight discs on that rear arm. LEFT: handles overhead, rear weight discs LOW. MIDDLE: handles lower, rear discs rising. RIGHT: handles at upper chest, rear discs HIGHEST. Handles moving DOWN must lift the discs UP. Keep the identical frame, pivots, seat and lever geometry in each panel. No cables or weight stack, no moving fixed towers. Full machine in each panel. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "leg-press-calf-raise",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/leg-press-calf-raise.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace the faulty cable-assisted machine with a conventional 45-degree LEG PRESS with weight discs physically mounted on the moving sled, using the second image as MACHINE reference only. NO cables, pulleys or weight stack. Depict CALF RAISES: athlete seated/back supported, knees remain softly extended at the SAME near-straight angle in ALL three frames, only ankles move. Forefeet/balls of both feet stay on the BOTTOM edge of the footplate, heels hang clear below its edge. LEFT heels lowered/dorsiflexion; MIDDLE neutral ankles; RIGHT heels raised/plantarflexion pushing sled slightly farther up rails. Do NOT depict three squatting knee-bend phases. Preserve same adult athlete appearance and outfit as first target, full consistent machine in all three panels. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "low-foot-leg-press",
+      "gender": "male",
+      "target": "assets/sprites/verified/low-foot-leg-press.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace faulty cable-assisted machine with conventional 45-degree LEG PRESS loaded with weight discs on the MOVING SLED, matching machine reference second image. NO cables, pulleys or weight stack. Keep both feet shoulder-width in the LOW LOWER-THIRD area of the footplate in every phase, soles flat, heels supported. LEFT knees bent and sled low; MIDDLE partial extension; RIGHT legs almost straight with SOFT knees and sled high. Fixed angled rails, supports, seat and camera stay identical in all panels. Discs move only with sled, do not change number or size. Preserve adult athlete appearance and clothing from first target. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "low-foot-leg-press",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/low-foot-leg-press.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace faulty cable-assisted machine with conventional 45-degree LEG PRESS loaded with weight discs on the MOVING SLED, matching machine reference second image. NO cables, pulleys or weight stack. Keep both feet shoulder-width in the LOW LOWER-THIRD area of the footplate in every phase, soles flat, heels supported. LEFT knees bent and sled low; MIDDLE partial extension; RIGHT legs almost straight with SOFT knees and sled high. Fixed angled rails, supports, seat and camera stay identical in all panels. Discs move only with sled, do not change number or size. Preserve adult athlete appearance and clothing from first target. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "high-foot-leg-press",
+      "gender": "male",
+      "target": "assets/sprites/verified/high-foot-leg-press.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace cable-assisted machine with conventional 45-degree LEG PRESS loaded with weight discs on MOVING SLED, matching second image machine reference. NO cables, pulleys or weight stack. Keep both feet shoulder-width in HIGH UPPER-THIRD area of footplate in ALL phases, heels supported and entire soles flat. LEFT knees flexed/sled low; MIDDLE partial extension; RIGHT nearly extended legs with soft knees/sled high. No locked knees. Same fixed rails, supports, seat, camera and disc count in each corresponding panel. Preserve first target athlete and outfit. Retain the athletic adult man's natural physique. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    },
+    {
+      "key": "high-foot-leg-press",
+      "gender": "female",
+      "target": "assets/sprites/verified/female/high-foot-leg-press.jpg",
+      "prompt": "Use case precise-object-edit of a three-frame exercise sprite. FIRST image is the edit TARGET. Replace cable-assisted machine with conventional 45-degree LEG PRESS loaded with weight discs on MOVING SLED, matching second image machine reference. NO cables, pulleys or weight stack. Keep both feet shoulder-width in HIGH UPPER-THIRD area of footplate in ALL phases, heels supported and entire soles flat. LEFT knees flexed/sled low; MIDDLE partial extension; RIGHT nearly extended legs with soft knees/sled high. No locked knees. Same fixed rails, supports, seat, camera and disc count in each corresponding panel. Preserve first target athlete and outfit. The woman must retain her natural slim recreational fitness physique with softly toned limbs, no bulky muscles, muscle striations or vascularity. Preserve grey sleeveless top, black shorts, footwear, face and hairstyle, three different phases. Keep realistic clean 3D instructional rendering and uniform dark navy background. One horizontal 1536x512 raster strip of THREE equal square panels, complete equipment and person in each. No white borders or gutters, no text, no arrows, no logos."
+    }
+  ]
+}

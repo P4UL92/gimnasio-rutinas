@@ -691,12 +691,18 @@
     };
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
   // Genera el contenedor de imagen/sprite rasterizado del ejercicio (Cero SVGs y sin texto superpuesto sobre la imagen)
   function renderExerciseSprite(exercise, gender = 'male') {
     const info = getExerciseSpriteInfo(exercise, gender);
 
     return `
-      <div class="exercise-sprite-box ${info.cssModifier}" data-sprite-type="${detectExerciseAnimationType(exercise)}" role="button" tabindex="0" title="Toca para abrir el Visor Técnico de 3 Fases" aria-label="Demostración visual del ejercicio ${exercise.name}. Toca para ampliar las 3 fases">
+      <div class="exercise-sprite-box ${info.cssModifier}" data-sprite-type="${detectExerciseAnimationType(exercise)}" role="button" tabindex="0" title="Toca para abrir el Visor Técnico de 3 Fases" aria-label="Demostración visual del ejercicio ${escapeHtml(exercise?.name || 'Ejercicio')}. Toca para ampliar las 3 fases">
         <div class="exercise-sprite-frame" style="background-image: ${info.spriteUrl ? `url('${info.spriteUrl}')` : 'none'};"></div>
       </div>
     `.trim();
@@ -829,16 +835,12 @@
     `.trim();
   }
 
-  // Calcula el 1RM Estimado (Fórmula de Epley) a partir de la carga (kg o nivel) y repeticiones
+  // Epley requiere una carga conocida en kg; un nivel de máquina no define un peso.
   function calculateE1RM(loadType, loadValue, reps) {
+    if (loadType !== 'kg' || !Number.isFinite(Number(loadValue)) || Number(loadValue) < 0) return null;
     const r = Math.max(1, Number(reps) || 12);
     const val = Number(loadValue) || 0;
-    const effectiveKg =
-      loadType === 'nivel'
-        ? val * 3.5
-        : loadType === 'corporal'
-          ? 35 + val
-          : val;
+    const effectiveKg = val;
     return Math.round(effectiveKg * (1 + r / 30) * 10) / 10;
   }
 
@@ -904,13 +906,8 @@
         const sets = Number(ex.sets) || 4;
         const reps = Number(ex.reps) || 12;
         const doneCount = (ex.completedSets || []).filter(Boolean).length;
-        // Para poleas por Nivel donde no se ve el peso, estimamos ~3.5 kg por placa para el cálculo de tonelaje
-        const effectiveKg =
-          ex.loadType === 'nivel'
-            ? Number(ex.loadValue) * 3.5
-            : ex.loadType === 'corporal'
-              ? 35 + Number(ex.loadValue || 0)
-              : Number(ex.loadValue) || 0;
+        // Solo cargas expresadas en kg: no convertir niveles ni asumir peso corporal.
+        const effectiveKg = ex.loadType === 'kg' ? Math.max(0, Number(ex.loadValue) || 0) : 0;
 
         const exPlannedVolume = Math.round(sets * reps * effectiveKg);
         const exDoneVolume = Math.round(doneCount * reps * effectiveKg);
@@ -2155,7 +2152,10 @@
 
   // Módulo Legend 3: Generador de Reporte Completo en CSV (Compatible con Excel UTF-8 BOM)
   function escapeCsvCell(val) {
-    const str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+    let str = String(val ?? '').replace(/[\r\n]+/g, ' ').trim();
+    // A quoted CSV field can still be evaluated as a spreadsheet formula.
+    // Keep numeric measurements numeric, and export user text as literal text.
+    if (typeof val === 'string' && /^[=+\-@]/.test(str)) str = "'" + str;
     if (str.includes(',') || str.includes('"') || str.includes(';')) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -2188,7 +2188,7 @@
           ex.name,
           ex.muscle,
           ex.equipment,
-          ex.loadType === 'nivel' ? 'Nivel Polea' : 'Kilogramos (kg)',
+          ex.loadType === 'nivel' ? 'Nivel Polea' : ex.loadType === 'corporal' ? 'Peso corporal / lastre' : 'Kilogramos (kg)',
           ex.loadValue,
           ex.sets || 4,
           ex.reps || 12,
@@ -2229,7 +2229,7 @@
         pr.exerciseName,
         pr.prevLabel,
         pr.unitLabel,
-        pr.e1rmKg
+        pr.loadType === 'nivel' || pr.loadType === 'corporal' || /^Nivel\b/i.test(pr.unitLabel || '') ? null : pr.e1rmKg
       ]);
     }
 

@@ -22,12 +22,160 @@
     return String(value || '').trim().replace(/\s+/g, ' ');
   }
 
+  function validateImportedState(candidate) {
+    const object = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    const fail = () => { throw new TypeError('La copia contiene datos incompletos o valores no válidos.'); };
+    const bounded = (value, min, max, integer = false) => {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) fail();
+      return value;
+    };
+    const text = (value, max = 1000) => { if (typeof value !== 'string' || value.length > max) fail(); return value; };
+    const inspect = (value, depth = 0) => {
+      if (depth > 16) fail();
+      if (typeof value === 'string' && value.length > 10000) fail();
+      if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(key)) fail();
+        inspect(child, depth + 1);
+      }
+    };
+    inspect(candidate);
+    if (!object(candidate) || !object(candidate.schedule)) fail();
+    const defaults = createInitialState();
+    const imported = { ...defaults, ...deepClone(candidate) };
+    for (const key of DAYS_ORDER) {
+      const day = imported.schedule[key];
+      if (!object(day) || !Array.isArray(day.exercises) || day.exercises.length > 100) fail();
+      for (const field of ['dayName', 'title', 'muscleGroup']) text(day[field], 300);
+      if (day.subtitle !== undefined) text(day.subtitle, 1000);
+      if (day.accentHue !== undefined) bounded(day.accentHue, 0, 360);
+      if (day.estimatedMinutes !== undefined) bounded(day.estimatedMinutes, 0, 1440);
+      const ids = new Set();
+      for (const exercise of day.exercises) {
+        if (!object(exercise)) fail();
+        text(exercise.id, 200); text(exercise.name, 300); text(exercise.muscle, 300); text(exercise.equipment, 300);
+        if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(exercise.id) || !exercise.name.trim() || ids.has(exercise.id)) fail();
+        ids.add(exercise.id);
+        if (!['kg', 'nivel', 'corporal'].includes(exercise.loadType)) fail();
+        bounded(exercise.loadValue, 0, 1000); bounded(exercise.sets, 1, 10, true); bounded(exercise.reps, 1, 50, true);
+        bounded(exercise.restSeconds, 0, 3600);
+        if (exercise.note !== undefined) text(exercise.note, 4000);
+        if (exercise.originalSnapshot !== undefined) {
+          const original = exercise.originalSnapshot;
+          if (!object(original)) fail();
+          text(original.name, 300); text(original.equipment, 300);
+          if (original.note !== undefined) text(original.note, 4000);
+          if (original.loadType !== undefined && !['kg', 'nivel', 'corporal'].includes(original.loadType)) fail();
+          if (original.loadValue !== undefined) bounded(original.loadValue, 0, 1000);
+        }
+        if (exercise.completedSets !== undefined && (!Array.isArray(exercise.completedSets) || exercise.completedSets.some(value => typeof value !== 'boolean'))) fail();
+        exercise.completedSets = Array.from({ length: exercise.sets }, (_, index) => Boolean(exercise.completedSets?.[index]));
+        if (exercise.seriesReps !== undefined) {
+          if (!Array.isArray(exercise.seriesReps)) fail();
+          exercise.seriesReps.forEach(value => bounded(value, 1, 50, true));
+          exercise.seriesReps = Array.from({ length: exercise.sets }, (_, index) => exercise.seriesReps[index] ?? exercise.reps);
+        }
+      }
+      if (day.backupSnapshot !== undefined) {
+        if (!object(day.backupSnapshot)) fail();
+        const snapshotDay = { ...day, ...day.backupSnapshot };
+        delete snapshotDay.backupSnapshot;
+        const snapshot = validateImportedState({ ...defaults, schedule: { ...defaults.schedule, [key]: snapshotDay } });
+        day.backupSnapshot.exercises = snapshot.schedule[key].exercises;
+      }
+    }
+    for (const field of ['history', 'progressionHistory', 'bodyMetrics']) {
+      if (!Array.isArray(imported[field]) || imported[field].length > 1000 || imported[field].some(value => !object(value))) fail();
+    }
+    for (const metric of imported.bodyMetrics) {
+      bounded(metric.weightKg, 30, 250);
+      for (const [key, min, max] of [['fatPct', 4, 50], ['bicepsCm', 20, 65], ['chestCm', 60, 160], ['waistCm', 50, 150]]) {
+        if (metric[key] != null) bounded(metric[key], min, max);
+      }
+    }
+    for (const record of imported.history) {
+      text(record.id, 200); text(record.title, 300); text(record.dayName, 300);
+      if (!DAYS_ORDER.includes(record.dayId) || !Number.isFinite(Date.parse(record.dateISO))) fail();
+      if (record.status !== undefined && !['completed', 'truncated'].includes(record.status)) fail();
+      for (const field of ['setsDone', 'setsPlanned']) if (record[field] !== undefined) bounded(record[field], 0, 1000, true);
+      for (const field of ['volumeKg', 'durationMs', 'totalRepsDone']) if (record[field] !== undefined) bounded(record[field], 0, 1e12);
+      if (record.sessionNote !== undefined) text(record.sessionNote, 10000);
+      if (record.exercisesDetails !== undefined) {
+        if (!Array.isArray(record.exercisesDetails) || record.exercisesDetails.length > 100) fail();
+        for (const detail of record.exercisesDetails) {
+          if (!object(detail)) fail();
+          for (const field of ['name', 'muscle', 'equipment']) if (detail[field] !== undefined) text(detail[field], 300);
+        }
+      }
+    }
+    if (!object(imported.userProfile)) fail();
+    const profile = imported.userProfile = { ...defaults.userProfile, ...imported.userProfile };
+    text(profile.username ?? profile.name ?? '', 30);
+    for (const [key, min, max] of [['age', 10, 110], ['weightKg', 30, 250], ['heightCm', 100, 250], ['daysPerWeek', 1, 6]]) bounded(profile[key], min, max);
+    for (const field of ['warmupByDay', 'workoutWarmupCompletedByDay', 'activeWarmupStepByDay', 'journalNotesByDay', 'nutrition', 'readiness']) if (!object(imported[field])) fail();
+    for (const note of Object.values(imported.journalNotesByDay)) text(note, 10000);
+    imported.nutrition = { ...defaults.nutrition, ...imported.nutrition };
+    bounded(imported.nutrition.waterMl, 0, 6000);
+    imported.readiness = { ...defaults.readiness, ...imported.readiness };
+    bounded(imported.readiness.sleepHours, 0, 24);
+    bounded(imported.readiness.energyLevel, 1, 5);
+    bounded(imported.readiness.domsLevel, 1, 5);
+    for (const value of Object.values(imported.warmupByDay)) {
+      if (!object(value) || Object.values(value).some(item => typeof item !== 'boolean')) fail();
+    }
+    for (const value of Object.values(imported.workoutWarmupCompletedByDay)) if (typeof value !== 'boolean') fail();
+    for (const value of Object.values(imported.activeWarmupStepByDay)) bounded(value, 0, 100, true);
+    if (!object(imported.sessionStopwatchByDay)) fail();
+    for (const value of Object.values(imported.sessionStopwatchByDay)) {
+      if (!object(value)) fail();
+      bounded(value.elapsedMs, 0, 604800000);
+    }
+    if (imported.totalCompletedDays !== undefined) bounded(imported.totalCompletedDays, 0, 1e9, true);
+    imported.activeScreen = 'home';
+    imported.selectedDay = DAYS_ORDER.includes(imported.selectedDay) ? imported.selectedDay : detectDefaultDay();
+    imported.activeExerciseIndex = -1;
+    imported.searchQuery = '';
+    migrateCompletedSessionCounter(imported, candidate.completedCounterVersion);
+    return imported;
+  }
+
+  function importBackupState(candidate) {
+    const imported = validateImportedState(candidate);
+    const previous = state;
+    const previousStored = localStorage.getItem(STORAGE_KEY);
+    const previousStopwatch = { ...stopwatchState };
+    try {
+      state = imported;
+      if (stopwatchState.intervalId) clearInterval(stopwatchState.intervalId);
+      Object.assign(stopwatchState, { running: false, intervalId: null, startTime: 0, dayId: imported.selectedDay,
+        accumulatedMs: Number(imported.sessionStopwatchByDay[imported.selectedDay]?.elapsedMs) || 0, laps: [] });
+      renderAll();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      state = previous;
+      Object.assign(stopwatchState, previousStopwatch, { intervalId: null });
+      if (stopwatchState.running) stopwatchState.intervalId = setInterval(updateStopwatchDisplays, 250);
+      try {
+        if (previousStored === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousStored);
+      } catch (_) {}
+      renderAll();
+      throw error;
+    }
+    stopRestTimer(); stopWarmupStepTimer();
+    if (tutState.intervalId) clearInterval(tutState.intervalId);
+    tutState.intervalId = null; tutState.activeDayId = null; tutState.activeExerciseId = null;
+    tutState.elapsedSeconds = 0;
+    renderStopwatchLaps(); updateStopwatchDisplays();
+    return true;
+  }
+
   function hasUsername() {
     const name = normalizeUsername(state.userProfile?.username || state.userProfile?.name);
     return name.length >= 2 && name.length <= 30 && (Boolean(state.userProfile?.username) || name.toLowerCase() !== 'atleta');
   }
 
   const isTestEnvironment = (typeof window !== 'undefined' && Boolean(window.__TEST_MODE__));
+  let stopwatchReady = false;
 
   function createInitialState() {
     const schedule = deepClone(GYM_DATA.INITIAL_SCHEDULE);
@@ -68,8 +216,10 @@
       activeWarmupStepByDay: {},
       progressionHistory: [],
       bodyMetrics: [],
+      sessionStopwatchByDay: {},
       history: [],
       totalCompletedDays: 0,
+      completedCounterVersion: 1,
       unlockedTrophyTier: 0,
       userProfile: {
         configured: false,
@@ -168,8 +318,9 @@
         parsed.journalNotesByDay = {};
       }
       if (typeof parsed.totalCompletedDays !== 'number') {
-        parsed.totalCompletedDays = (parsed.history || []).filter(h => h.status === 'completed' || (h.setsDone && h.setsDone > 0)).length;
+        parsed.totalCompletedDays = (parsed.history || []).filter(isCompletedSessionRecord).length;
       }
+      migrateCompletedSessionCounter(parsed, parsed.completedCounterVersion);
       if (typeof parsed.unlockedTrophyTier !== 'number') {
         parsed.unlockedTrophyTier = 0;
       }
@@ -203,6 +354,7 @@
   }
 
   let state = loadState();
+  let storageWarningShown = false;
   let restTimerInterval = null;
   let restTotalSeconds = 75;
   let restRemainingSeconds = 0;
@@ -213,20 +365,45 @@
 
   function saveState() {
     try {
+      if (stopwatchReady) captureSessionStopwatch();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageWarningShown = false;
+      return true;
     } catch (_) {
-      // Ignore storage quota errors
+      if (!storageWarningShown) {
+        storageWarningShown = true;
+        showCelebrationToast('No se pudieron guardar los cambios en este dispositivo. Exporta una copia antes de cerrar la app.');
+      }
+      return false;
     }
   }
 
   // Cronómetro General de Sesión y Cronómetro TUT de Serie
   const stopwatchState = {
+    dayId: state.selectedDay,
     running: false,
     startTime: 0,
-    accumulatedMs: 0,
+    accumulatedMs: Number(state.sessionStopwatchByDay?.[state.selectedDay]?.elapsedMs) || 0,
     intervalId: null,
     laps: []
   };
+  stopwatchReady = true;
+
+  function captureSessionStopwatch() {
+    state.sessionStopwatchByDay = state.sessionStopwatchByDay || {};
+    state.sessionStopwatchByDay[stopwatchState.dayId] = {
+      elapsedMs: Math.max(0, stopwatchState.accumulatedMs + (stopwatchState.running ? Date.now() - stopwatchState.startTime : 0))
+    };
+  }
+
+  function syncSessionStopwatchDay() {
+    if (stopwatchState.dayId === state.selectedDay) return;
+    captureSessionStopwatch();
+    if (stopwatchState.intervalId) clearInterval(stopwatchState.intervalId);
+    Object.assign(stopwatchState, { dayId: state.selectedDay, running: false, intervalId: null,
+      startTime: 0, accumulatedMs: Number(state.sessionStopwatchByDay?.[state.selectedDay]?.elapsedMs) || 0, laps: [] });
+    saveState();
+  }
 
   const tutState = {
     activeDayId: null,
@@ -290,6 +467,7 @@
   }
 
   function getStopwatchElapsedMs() {
+    syncSessionStopwatchDay();
     if (!stopwatchState.running) return stopwatchState.accumulatedMs;
     return stopwatchState.accumulatedMs + (Date.now() - stopwatchState.startTime);
   }
@@ -343,12 +521,14 @@
   }
 
   function startSessionStopwatch() {
+    syncSessionStopwatchDay();
     if (stopwatchState.running) return;
     stopwatchState.running = true;
     stopwatchState.startTime = Date.now();
     if (stopwatchState.intervalId) clearInterval(stopwatchState.intervalId);
     stopwatchState.intervalId = setInterval(updateStopwatchDisplays, 250);
     updateStopwatchDisplays();
+    saveState();
   }
 
   function pauseSessionStopwatch() {
@@ -360,6 +540,7 @@
       stopwatchState.intervalId = null;
     }
     updateStopwatchDisplays();
+    saveState();
   }
 
   function toggleSessionStopwatch() {
@@ -381,6 +562,7 @@
     stopwatchState.laps = [];
     renderStopwatchLaps();
     updateStopwatchDisplays();
+    saveState();
   }
 
   function lapSessionStopwatch() {
@@ -412,7 +594,7 @@
     for (const lap of stopwatchState.laps) {
       const li = document.createElement('li');
       li.className = 'lap-item';
-      li.innerHTML = `<strong>Vuelta ${lap.lapNumber}</strong> <span>${lap.timeFormatted}</span>`;
+      li.innerHTML = `<strong>Vuelta ${escapeHtml(lap.lapNumber)}</strong> <span>${escapeHtml(lap.timeFormatted)}</span>`;
       list.appendChild(li);
     }
   }
@@ -480,6 +662,14 @@
     showCelebrationToast('⏱️ Serie iniciada. Ejecuta tus 12 repeticiones (Cadencia 3-1-1)');
   }
 
+  function cancelTutStopwatch() {
+    if (tutState.intervalId) clearInterval(tutState.intervalId);
+    tutState.intervalId = null;
+    tutState.activeExerciseId = null;
+    tutState.activeDayId = null;
+    tutState.elapsedSeconds = 0;
+  }
+
   function stopTutStopwatch() {
     if (!tutState.activeExerciseId) return;
     const dayId = tutState.activeDayId || state.selectedDay;
@@ -520,7 +710,7 @@
       const secs = tutState.elapsedSeconds % 60;
       const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       btn.classList.add('is-timing');
-      btn.innerHTML = `<span class="tut-icon">⏹️</span> Finalizar Serie (${timeStr})`;
+      btn.innerHTML = `<span class="tut-icon">⏹️</span> Finalizar Serie (${escapeHtml(timeStr)})`;
 
       const statusSpan = btn.parentElement?.querySelector('.tut-status-text');
       if (statusSpan) {
@@ -733,17 +923,18 @@
     if (ex.loadType === 'kg') {
       ex.savedKgValue = ex.loadValue;
       ex.loadType = 'nivel';
-      ex.loadValue = ex.savedNivelValue || Math.max(1, Math.round(ex.loadValue / 3.5));
+      ex.loadValue = ex.savedNivelValue ?? 1;
     } else if (ex.loadType === 'nivel') {
       ex.savedNivelValue = ex.loadValue;
       ex.loadType = 'kg';
-      ex.loadValue = ex.savedKgValue || ex.loadValue * 3.5;
+      ex.loadValue = ex.savedKgValue ?? 0;
     } else {
       ex.loadType = 'kg';
-      ex.loadValue = ex.savedKgValue || 10;
+      ex.loadValue = ex.savedKgValue ?? 0;
     }
     saveState();
     renderAll();
+    showCelebrationToast('Unidad cambiada. Ajusta la carga indicada por tu máquina; los niveles no equivalen a un peso fijo.');
   }
 
   function adjustExerciseLoad(dayId, exerciseId, deltaDirection) {
@@ -837,9 +1028,7 @@
       }
     }
 
-    const volumeKg = dayStat
-      ? (isTruncated ? (dayStat.doneKg || 0) : (dayStat.doneKg || dayStat.plannedKg))
-      : 0;
+    const volumeKg = dayStat?.doneKg || 0;
 
     const nowISO = new Date().toISOString();
     const formattedDate = new Date().toLocaleDateString('es-PE', {
@@ -858,7 +1047,7 @@
       equipment: ex.equipment,
       sets: Number(ex.sets) || 4,
       completedSetsCount: (ex.completedSets || []).filter(Boolean).length,
-      loadText: ex.loadText || '20 kg',
+      loadText: ex.loadType === 'nivel' ? `Nivel ${Number(ex.loadValue) || 0}` : `${Number(ex.loadValue) || 0} kg`,
       setMode: ex.setMode || 'normal',
       targetRir: ex.targetRir || 'RIR 2'
     }));
@@ -896,10 +1085,7 @@
     const prevCompletedCount = getTotalCompletedWorkoutsCount();
 
     state.history.unshift(record);
-    state.totalCompletedDays = Math.max(Number(state.totalCompletedDays) || 0, state.history.length);
-    if (!isTruncated) {
-      state.totalCompletedDays = (Number(state.totalCompletedDays) || 0) + 1;
-    }
+    state.totalCompletedDays = prevCompletedCount + (isTruncated ? 0 : 1);
     if (state.history.length > 30) {
       state.history.length = 30;
     }
@@ -1112,16 +1298,21 @@
   function restoreOriginalSchedule() {
     stopRestTimer();
     stopWarmupStepTimer();
+    cancelTutStopwatch();
+    resetSessionStopwatch();
     const fresh = createInitialState();
     state.schedule = fresh.schedule;
     state.workoutWarmupCompletedByDay = {};
     state.activeWarmupStepByDay = {};
+    state.warmupByDay = {};
+    state.sessionStopwatchByDay = {};
     saveState();
     renderAll();
   }
 
   function openRestoreDaysDialog() {
     const dialog = document.getElementById('restore-days-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
     if (typeof dialog.showModal === 'function') {
       try { dialog.showModal(); } catch (_) { dialog.hidden = false; dialog.setAttribute('open', ''); }
@@ -1152,6 +1343,12 @@
         if (state.workoutWarmupCompletedByDay) {
           delete state.workoutWarmupCompletedByDay[dayKey];
         }
+        if (state.warmupByDay) delete state.warmupByDay[dayKey];
+        if (state.activeWarmupStepByDay) delete state.activeWarmupStepByDay[dayKey];
+        if (stopwatchState.dayId === dayKey) {
+          stopRestTimer(); stopWarmupStepTimer(); cancelTutStopwatch(); resetSessionStopwatch();
+        }
+        if (state.sessionStopwatchByDay) delete state.sessionStopwatchByDay[dayKey];
         count++;
       }
     }
@@ -1599,6 +1796,7 @@
 
   function openMoveMuscleDialog(sourceDayId) {
     const dialog = document.getElementById('move-muscle-confirm-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     const currentRealDay = detectDefaultDay();
@@ -1625,11 +1823,11 @@
             <span class="recovery-status-icon">⛔</span>
             <div>
               <strong class="recovery-status-title">MOVIMIENTO BLOQUEADO POR FALTA DE DESCANSO</strong>
-              <p class="recovery-status-desc">${recovery.reason}</p>
+              <p class="recovery-status-desc">${escapeHtml(recovery.reason)}</p>
               <div class="recovery-metrics-row">
-                <span>⏱️ Descanso transcurrido: <strong>${recovery.hoursSince}h</strong></span>
-                <span>🛑 Mínimo requerido: <strong>${recovery.hoursRequired}h</strong></span>
-                <span class="recovery-lacking">Faltan descansar: <strong>${recovery.hoursRemaining}h</strong></span>
+                <span>⏱️ Descanso transcurrido: <strong>${escapeHtml(recovery.hoursSince)}h</strong></span>
+                <span>🛑 Mínimo requerido: <strong>${escapeHtml(recovery.hoursRequired)}h</strong></span>
+                <span class="recovery-lacking">Faltan descansar: <strong>${escapeHtml(recovery.hoursRemaining)}h</strong></span>
               </div>
             </div>
           </div>
@@ -1648,7 +1846,7 @@
             <span class="recovery-status-icon">✓</span>
             <div>
               <strong class="recovery-status-title">RECUPERACIÓN BIOMECÁNICA COMPLETA</strong>
-              <p class="recovery-status-desc">${recovery.reason}</p>
+              <p class="recovery-status-desc">${escapeHtml(recovery.reason)}</p>
               <div class="recovery-metrics-row">
                 <span>⏱️ Descanso completado: <strong>≥ 48h</strong></span>
                 <span>💪 Músculo apto para hipertrofia</span>
@@ -1688,6 +1886,7 @@
 
   function openSwitchRestConfirmDialog() {
     const dialog = document.getElementById('switch-rest-confirm-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     const currentRealDay = detectDefaultDay();
@@ -2252,6 +2451,7 @@
 
   function openSundayRecoveryDialog() {
     const dialog = document.getElementById('sunday-recovery-dialog');
+    if (dialog) dialog.returnValue = '';
     const grid = document.getElementById('sunday-recovery-grid');
     if (!dialog || !grid) return;
 
@@ -2278,8 +2478,8 @@
       const meta = document.createElement('div');
       meta.className = 'sunday-option-meta';
       meta.innerHTML = `
-        <span>🎯 <strong>Músculo:</strong> ${opt.muscleGroup}</span>
-        <span>📋 ${opt.exerciseCount} ejercicios</span>
+        <span>🎯 <strong>Músculo:</strong> ${escapeHtml(opt.muscleGroup)}</span>
+        <span>📋 ${escapeHtml(opt.exerciseCount)} ejercicios</span>
       `;
 
       const reasonP = document.createElement('p');
@@ -2332,6 +2532,7 @@
 
   function openSundayConfirmDialog(selectedDayKey) {
     const confirmDialog = document.getElementById('sunday-confirm-dialog');
+    if (confirmDialog) confirmDialog.returnValue = '';
     const contentEl = document.getElementById('sunday-confirm-content');
     if (!confirmDialog || !contentEl) return;
 
@@ -2364,10 +2565,10 @@
         <div class="sunday-recalc-card">
           <strong style="color: #f59e0b; display: block; margin-bottom: 4px;">⚠️ Recálculo Preventivo Requerido para la Semana Entrante:</strong>
           <p style="margin: 0 0 6px 0;">
-            Si entrenas <strong>${sourceDay.muscleGroup}</strong> hoy Domingo, mañana Lunes tocaría el mismo grupo muscular sin las 48h mínimas de descanso.
+            Si entrenas <strong>${escapeHtml(sourceDay.muscleGroup)}</strong> hoy Domingo, mañana Lunes tocaría el mismo grupo muscular sin las 48h mínimas de descanso.
           </p>
           <div style="background: rgba(0,0,0,0.3); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem;">
-            🔄 <strong>Ajuste Automático:</strong> El Lunes pasará a ser <em>${tuesday.title}</em> y el Martes será <em>${monday.title}</em>. De este modo, tendrás descanso óptimo y mantendrás el 100% de tu volumen semanal.
+            🔄 <strong>Ajuste Automático:</strong> El Lunes pasará a ser <em>${escapeHtml(tuesday.title)}</em> y el Martes será <em>${escapeHtml(monday.title)}</em>. De este modo, tendrás descanso óptimo y mantendrás el 100% de tu volumen semanal.
           </div>
         </div>
       `;
@@ -2376,7 +2577,7 @@
         <div class="sunday-recalc-card is-optimal">
           <strong style="color: #10b981; display: block; margin-bottom: 4px;">✅ Recálculo Validado sin Conflictos:</strong>
           <p style="margin: 0;">
-            Mañana Lunes entrenarás <strong>${monday.title}</strong> (${monday.muscleGroup}), trabajando fibras musculares distintas a las de hoy. La secuencia semanal continuará con total armonía.
+            Mañana Lunes entrenarás <strong>${escapeHtml(monday.title)}</strong> (${escapeHtml(monday.muscleGroup)}), trabajando fibras musculares distintas a las de hoy. La secuencia semanal continuará con total armonía.
           </p>
         </div>
       `;
@@ -2385,9 +2586,9 @@
     contentEl.innerHTML = `
       <div class="sunday-confirm-box">
         <span style="font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">Rutina Seleccionada para Hoy Domingo</span>
-        <div class="sunday-confirm-routine-title">🏋️ ${sourceDay.dayName}: ${sourceDay.title}</div>
+        <div class="sunday-confirm-routine-title">🏋️ ${escapeHtml(sourceDay.dayName)}: ${escapeHtml(sourceDay.title)}</div>
         <div style="font-size: 0.82rem; color: #cbd5e1;">
-          <strong>Grupo Muscular:</strong> ${sourceDay.muscleGroup} · ${(sourceDay.exercises || []).length} ejercicios de hipertrofia
+          <strong>Grupo Muscular:</strong> ${escapeHtml(sourceDay.muscleGroup)} · ${escapeHtml((sourceDay.exercises || []).length)} ejercicios de hipertrofia
         </div>
       </div>
       ${recalcHtml}
@@ -3200,6 +3401,7 @@
     currentSetModeTarget = { dayId, exerciseId, selectedMode: currentMode };
 
     const dialog = document.getElementById('exercise-setmode-dialog');
+    if (dialog) dialog.returnValue = '';
     const nameEl = document.getElementById('setmode-current-name');
     const metaEl = document.getElementById('setmode-current-meta');
     const listEl = document.getElementById('setmode-options-list');
@@ -3339,6 +3541,7 @@
     currentRirTarget = { dayId, exerciseId, selectedRir: currentRir };
 
     const dialog = document.getElementById('exercise-rir-dialog');
+    if (dialog) dialog.returnValue = '';
     const nameEl = document.getElementById('rir-current-name');
     const metaEl = document.getElementById('rir-current-meta');
     const listEl = document.getElementById('rir-options-list');
@@ -3386,19 +3589,19 @@
         card.innerHTML = `
           <div class="setmode-card-header">
             <div class="setmode-card-title-group">
-              <span class="setmode-radio-dot">${rirKey === currentRir ? '●' : '○'}</span>
-              <strong class="setmode-card-title">${meta.title}</strong>
+              <span class="setmode-radio-dot">${escapeHtml(rirKey === currentRir ? '●' : '○')}</span>
+              <strong class="setmode-card-title">${escapeHtml(meta.title)}</strong>
             </div>
-            <span class="btn-rir-chip setmode-card-badge">${meta.badge}</span>
+            <span class="btn-rir-chip setmode-card-badge">${escapeHtml(meta.badge)}</span>
           </div>
           <div class="setmode-card-details">
             <div class="setmode-detail-row">
               <span class="setmode-detail-label">🎯 Qué significa:</span>
-              <span class="setmode-detail-text">${meta.meaning}</span>
+              <span class="setmode-detail-text">${escapeHtml(meta.meaning)}</span>
             </div>
             <div class="setmode-detail-row">
               <span class="setmode-detail-label">💡 Cuándo aplicarlo:</span>
-              <span class="setmode-detail-text">${meta.application}</span>
+              <span class="setmode-detail-text">${escapeHtml(meta.application)}</span>
             </div>
           </div>
         `;
@@ -3447,6 +3650,7 @@
     currentTutTarget = { dayId, exerciseId };
 
     const dialog = document.getElementById('exercise-tut-dialog');
+    if (dialog) dialog.returnValue = '';
     const nameEl = document.getElementById('tut-current-name');
     const metaEl = document.getElementById('tut-current-meta');
 
@@ -3575,11 +3779,32 @@
     const chestInput = document.getElementById('body-chest-cm');
     const waistInput = document.getElementById('body-waist-cm');
 
-    const weightKg = customMetrics?.weightKg ?? (Number(weightInput?.value) || 74.5);
-    const fatPct = customMetrics?.fatPct ?? (Number(fatInput?.value) || 15.0);
-    const bicepsCm = customMetrics?.bicepsCm ?? (Number(bicepsInput?.value) || 37.5);
-    const chestCm = customMetrics?.chestCm ?? (Number(chestInput?.value) || 104.0);
-    const waistCm = customMetrics?.waistCm ?? (Number(waistInput?.value) || 80.0);
+    const fields = [
+      ['weightKg', weightInput, 30, 250, true],
+      ['fatPct', fatInput, 4, 50, false],
+      ['bicepsCm', bicepsInput, 20, 65, false],
+      ['chestCm', chestInput, 60, 160, false],
+      ['waistCm', waistInput, 50, 150, false]
+    ];
+    const values = {};
+    for (const [key, input, min, max, required] of fields) {
+      input?.setCustomValidity('');
+      const raw = customMetrics ? customMetrics[key] : input?.value;
+      if (raw === '' || raw === null || raw === undefined) {
+        if (!required) { values[key] = null; continue; }
+      } else {
+        const value = Number(raw);
+        if (Number.isFinite(value) && value >= min && value <= max) {
+          values[key] = value;
+          continue;
+        }
+      }
+      input?.setCustomValidity(`Introduce un valor entre ${min} y ${max}.`);
+      input?.reportValidity();
+      showCelebrationToast(`Revisa tus medidas: introduce un valor entre ${min} y ${max}.`);
+      return null;
+    }
+    const { weightKg, fatPct, bicepsCm, chestCm, waistCm } = values;
 
     if (!Array.isArray(state.bodyMetrics)) {
       state.bodyMetrics = [];
@@ -3587,7 +3812,8 @@
 
     const prev = state.bodyMetrics[0] || null;
     const deltaWeight = prev ? Math.round((weightKg - prev.weightKg) * 10) / 10 : 0;
-    const deltaBiceps = prev ? Math.round((bicepsCm - prev.bicepsCm) * 10) / 10 : 0;
+    const deltaBiceps = bicepsCm !== null && prev?.bicepsCm != null
+      ? Math.round((bicepsCm - prev.bicepsCm) * 10) / 10 : null;
 
     const entry = {
       id: `bm-${Date.now()}`,
@@ -3606,7 +3832,7 @@
     triggerHaptic([50, 40]);
     saveState();
     renderBodyMetricsHistory();
-    showCelebrationToast(`⚖️ Medida corporal registrada: ${weightKg} kg · Bíceps ${bicepsCm} cm`);
+    showCelebrationToast(`⚖️ Medida corporal registrada: ${weightKg} kg${bicepsCm === null ? '' : ` · Bíceps ${bicepsCm} cm`}`);
     return entry;
   }
 
@@ -3638,18 +3864,45 @@
         month: 'short'
       });
       const wSign = item.deltaWeight > 0 ? `+${item.deltaWeight}` : `${item.deltaWeight}`;
-      const bSign = item.deltaBiceps > 0 ? `+${item.deltaBiceps}` : `${item.deltaBiceps}`;
+      const bSign = item.deltaBiceps == null ? '' : ` (${item.deltaBiceps > 0 ? '+' : ''}${item.deltaBiceps} cm)`;
+      const measure = (value, unit) => value == null ? 'Sin registrar' : `${Number(value)}${unit}`;
       li.innerHTML = `
         <div>
-          <strong>⚖️ ${item.weightKg} kg (${item.fatPct}% grasa) · ${dateStr}</strong>
-          <div><small>💪 Bíceps: ${item.bicepsCm} cm (${bSign} cm) · 🦍 Torso: ${item.chestCm} cm · Cintura: ${item.waistCm} cm</small></div>
+          <strong>⚖️ ${escapeHtml(Number(item.weightKg))} kg · Grasa: ${escapeHtml(measure(item.fatPct, '%'))} · ${escapeHtml(dateStr)}</strong>
+          <div><small>💪 Bíceps: ${escapeHtml(measure(item.bicepsCm, ' cm'))}${escapeHtml(bSign)} · 🦍 Torso: ${escapeHtml(measure(item.chestCm, ' cm'))} · Cintura: ${escapeHtml(measure(item.waistCm, ' cm'))}</small></div>
         </div>
         <div>
-          <strong>Δ Peso: ${wSign} kg</strong>
+          <strong>Δ Peso: ${escapeHtml(wSign)} kg</strong>
         </div>
       `;
       listEl.appendChild(li);
     }
+  }
+
+  function preserveStartedSessions(nextSchedule, previousSchedule = state.schedule, configured = state.userProfile?.configured) {
+    const protectedDays = new Set(DAYS_ORDER.filter(key => {
+      const day = previousSchedule[key];
+      return configured && day && (
+        day.status === 'completed' || day.lastSessionRecord ||
+        (day.exercises || []).some(ex => (ex.completedSets || []).some(Boolean)) ||
+        state.workoutWarmupCompletedByDay?.[key] ||
+        Object.values(state.warmupByDay?.[key] || {}).some(Boolean) ||
+        Number(state.sessionStopwatchByDay?.[key]?.elapsedMs) > 0 ||
+        (state.activeScreen === 'workout' && state.selectedDay === key)
+      );
+    }));
+    for (const key of protectedDays) nextSchedule[key] = previousSchedule[key];
+    const targetCount = Math.max(protectedDays.size, Number(state.userProfile?.daysPerWeek) || 6);
+    let activeCount = DAYS_ORDER.filter(key => nextSchedule[key]?.exercises?.length).length;
+    for (const key of [...DAYS_ORDER].reverse()) {
+      if (activeCount <= targetCount) break;
+      if (protectedDays.has(key) || !nextSchedule[key]?.exercises?.length) continue;
+      nextSchedule[key] = { ...nextSchedule[key], title: '🌿 Día de descanso', subtitle: '🌿 Día de descanso',
+        muscleGroup: '🌿 Día de descanso', exercises: [], isRestDay: true,
+        estimatedMinutes: 0, status: 'rest_backup' };
+      activeCount--;
+    }
+    return protectedDays;
   }
 
   function applyWorkoutTemplate(templateKey) {
@@ -3659,8 +3912,9 @@
     const tpl = GYM_VISUALS.WORKOUT_TEMPLATES[templateKey];
     state.activeTemplate = templateKey;
 
-    // Reiniciar con el horario base intacto (preservando siempre las 3 marcas base del usuario en Lunes)
-    const freshSchedule = deepClone(GYM_DATA.INITIAL_SCHEDULE);
+    const freshSchedule = state.userProfile?.configured && GYM_VISUALS.generatePersonalizedSchedule
+      ? GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE)
+      : deepClone(GYM_DATA.INITIAL_SCHEDULE);
     for (const dayKey of DAYS_ORDER) {
       const day = freshSchedule[dayKey];
       const override = tpl.dayOverrides && tpl.dayOverrides[dayKey];
@@ -3676,6 +3930,7 @@
       }));
     }
 
+    const preserved = preserveStartedSessions(freshSchedule);
     state.schedule = freshSchedule;
     saveState();
     renderAll();
@@ -3684,7 +3939,7 @@
       btn.classList.toggle('is-active', btn.dataset.template === templateKey);
     });
 
-    showCelebrationToast(`🧩 Plantilla aplicada: ${tpl.name} (Marcas base de Lunes preservadas)`);
+    showCelebrationToast(`🧩 Plantilla aplicada: ${tpl.name}${preserved.size ? '. Se conservan las sesiones iniciadas o registradas.' : ''}`);
     return true;
   }
 
@@ -3872,10 +4127,10 @@
       for (const z of zones) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${z.pct}%</strong></td>
-          <td><strong>${z.weightKg} kg</strong></td>
-          <td>${z.reps}</td>
-          <td>${z.zone}</td>
+          <td><strong>${escapeHtml(z.pct)}%</strong></td>
+          <td><strong>${escapeHtml(z.weightKg)} kg</strong></td>
+          <td>${escapeHtml(z.reps)}</td>
+          <td>${escapeHtml(z.zone)}</td>
         `;
         tbody1rm.appendChild(tr);
       }
@@ -3886,6 +4141,7 @@
 
   function openCalculatorDialog(initialKg = 60, initialReps = 12) {
     const dialog = document.getElementById('calc-dialog');
+    if (dialog) dialog.returnValue = '';
     const targetInput = document.getElementById('calc-target-kg');
     const repsInput = document.getElementById('calc-reps-done');
 
@@ -3941,6 +4197,7 @@
 
   function openWarmupPreviewDialog(step, visual, dayId = state.selectedDay) {
     const dialog = document.getElementById('warmup-preview-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     activeWarmupPreviewTarget = { step, visual, dayId };
@@ -4043,17 +4300,17 @@
       if (step.isTherapy) {
         li.innerHTML = `
           <div class="warmup-desc-card" style="border-left: 3px solid #38bdf8;">
-            <strong class="warmup-desc-title" style="color: #38bdf8;">${step.label} (${step.duration})</strong>
-            <p class="warmup-desc-text">${step.therapyData.instruction}</p>
-            <small style="color: #fbbf24; font-weight: 700; display: block; margin-top: 4px;">🎯 Prescripción: ${step.therapyData.prescription}</small>
+            <strong class="warmup-desc-title" style="color: #38bdf8;">${escapeHtml(step.label)} (${escapeHtml(step.duration)})</strong>
+            <p class="warmup-desc-text">${escapeHtml(step.therapyData.instruction)}</p>
+            <small style="color: #fbbf24; font-weight: 700; display: block; margin-top: 4px;">🎯 Prescripción: ${escapeHtml(step.therapyData.prescription)}</small>
           </div>
         `;
       } else {
         const visual = getWarmupStepVisual(step, day);
         li.innerHTML = `
           <div class="warmup-desc-card">
-            <strong class="warmup-desc-title">🔥 ${step.label} (${step.duration})</strong>
-            <p class="warmup-desc-text">${visual.instruction}</p>
+            <strong class="warmup-desc-title">🔥 ${escapeHtml(step.label)} (${escapeHtml(step.duration)})</strong>
+            <p class="warmup-desc-text">${escapeHtml(visual.instruction)}</p>
           </div>
         `;
       }
@@ -4065,7 +4322,7 @@
       titleEl.textContent = `Calentamiento (${muscle}) - 5 min`;
     }
     if (pillEl) {
-      pillEl.innerHTML = `<span class="warmup-step-count">${steps.length}</span> <span class="warmup-step-label">pasos de activación</span>`;
+      pillEl.innerHTML = `<span class="warmup-step-count">${escapeHtml(steps.length)}</span> <span class="warmup-step-label">pasos de activación</span>`;
       pillEl.classList.remove('is-done');
     }
   }
@@ -4089,11 +4346,11 @@
         li.className = 'history-item';
         li.innerHTML = `
           <div>
-            <strong>★ Base: ${ex.name}</strong>
-            <div><small>Marca inicial configurada (${ex.sets} × ${ex.reps} reps)</small></div>
+            <strong>★ Base: ${escapeHtml(ex.name)}</strong>
+            <div><small>Marca inicial configurada (${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)} reps)</small></div>
           </div>
           <div>
-            <strong>${unitLabel}</strong> · <span>1RM Est: ${e1rm} kg</span>
+            <strong>${escapeHtml(unitLabel)}</strong> · <span>${e1rm == null ? '1RM: requiere carga en kg' : `1RM Est: ${escapeHtml(e1rm)} kg`}</span>
           </div>
         `;
         prList.appendChild(li);
@@ -4112,11 +4369,11 @@
       });
       li.innerHTML = `
         <div>
-          <strong>📈 ${item.exerciseName} (${item.dayName})</strong>
-          <div><small>${dateStr} · Subida: ${item.prevLabel} → ${item.unitLabel}</small></div>
+          <strong>📈 ${escapeHtml(item.exerciseName)} (${escapeHtml(item.dayName)})</strong>
+          <div><small>${escapeHtml(dateStr)} · Subida: ${escapeHtml(item.prevLabel)} → ${escapeHtml(item.unitLabel)}</small></div>
         </div>
         <div>
-          <strong>${item.unitLabel}</strong> · <span>1RM Est: ${item.e1rmKg} kg</span>
+          <strong>${escapeHtml(item.unitLabel)}</strong> · <span>${item.e1rmKg == null || item.loadType === 'nivel' || item.loadType === 'corporal' || /^Nivel\b/i.test(item.unitLabel || '') ? '1RM: requiere carga en kg' : `1RM Est: ${escapeHtml(item.e1rmKg)} kg`}</span>
         </div>
       `;
       prList.appendChild(li);
@@ -4384,8 +4641,8 @@
               ${noteLine}
             </div>
             <div style="text-align: right;">
-              <strong style="color: #ef4444;">${item.setsDone}/${item.setsPlanned} series (${item.completionRate || '100%'})</strong>
-              <div><span>🏋️ ${item.volumeKg} kg</span> · <small>${item.totalRepsDone || 0} reps</small></div>
+              <strong style="color: #ef4444;">${escapeHtml(item.setsDone)}/${escapeHtml(item.setsPlanned)} series (${escapeHtml(item.completionRate || '100%')})</strong>
+              <div><span>🏋️ ${escapeHtml(item.volumeKg)} kg</span> · <small>${escapeHtml(item.totalRepsDone || 0)} reps</small></div>
             </div>
           `;
           const editor = document.createElement('details'); editor.className = 'history-note-editor';
@@ -4563,6 +4820,7 @@
 
     currentSwapTarget = { dayId, exerciseId };
     const dialog = document.getElementById('exercise-swap-dialog');
+    if (dialog) dialog.returnValue = '';
     const nameEl = document.getElementById('swap-current-name');
     const metaEl = document.getElementById('swap-current-meta');
     const listEl = document.getElementById('swap-alternatives-list');
@@ -4605,13 +4863,13 @@
           card.innerHTML = `
             <div class="swap-card-top">
               <span class="swap-badge ${catInfo.cls}">${catInfo.badge}</span>
-              <span class="swap-equip">${alt.equipment}</span>
+              <span class="swap-equip">${escapeHtml(alt.equipment)}</span>
             </div>
-            <div class="swap-card-preview-box ${spriteInfo.cssModifier || ''} ${rowClass}" title="${alt.name}">
+            <div class="swap-card-preview-box ${spriteInfo.cssModifier || ''} ${rowClass}" title="${escapeHtml(alt.name)}">
               <div class="swap-card-preview-frame" style="background-image: ${spriteInfo.spriteUrl ? `url('${spriteInfo.spriteUrl}')` : 'none'};"></div>
             </div>
-            <h4 class="swap-name">${alt.name}</h4>
-            <p class="swap-reason">${alt.reason}</p>
+            <h4 class="swap-name">${escapeHtml(alt.name)}</h4>
+            <p class="swap-reason">${escapeHtml(alt.reason)}</p>
             <div class="swap-card-footer">
               <button type="button" class="btn-primary btn-apply-this-swap">⚡ Usar este Ejercicio</button>
             </div>
@@ -4919,16 +5177,17 @@
 
     const genderText = gender === 'female' ? 'Mujer' : 'Hombre';
     previewEl.innerHTML = `
-      <strong>Perfil:</strong> ${genderText}, ${weight} kg, ${height} cm (IMC ${bmi}).<br>
-      <strong>Intensidad:</strong> ${levelDescriptions[level] || levelDescriptions.intermediate}.<br>
-      <strong>Objetivo:</strong> ${goalDescriptions[goal] || goalDescriptions.hypertrophy}.<br>
-      <strong>Cuidado Articular:</strong> ${condObj.icon} ${condObj.name}.<br>
-      <strong>Frecuencia:</strong> ${days} días/semana con acomodación inteligente ante imprevistos.
+      <strong>Perfil:</strong> ${escapeHtml(genderText)}, ${escapeHtml(weight)} kg, ${escapeHtml(height)} cm (IMC ${escapeHtml(bmi)}).<br>
+      <strong>Intensidad:</strong> ${escapeHtml(levelDescriptions[level] || levelDescriptions.intermediate)}.<br>
+      <strong>Objetivo:</strong> ${escapeHtml(goalDescriptions[goal] || goalDescriptions.hypertrophy)}.<br>
+      <strong>Cuidado Articular:</strong> ${escapeHtml(condObj.icon)} ${escapeHtml(condObj.name)}.<br>
+      <strong>Frecuencia:</strong> ${escapeHtml(days)} días/semana con acomodación inteligente ante imprevistos.
     `;
   }
 
   function openProfileOnboardingDialog(isFirstTime = false) {
     const dialog = document.getElementById('profile-onboarding-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     const p = state.userProfile || {};
@@ -5001,15 +5260,22 @@
 
     const trainingChanged = !previousProfile.configured || ['gender', 'age', 'weightKg', 'heightCm', 'fitnessLevel', 'primaryGoal', 'daysPerWeek', 'physicalCondition']
       .some(key => state.userProfile[key] !== (key === 'physicalCondition' ? (previousProfile.physicalCondition || previousProfile.limitations || 'none') : previousProfile[key]));
+    let preservedSessions = 0;
     if (trainingChanged && GYM_VISUALS && typeof GYM_VISUALS.generatePersonalizedSchedule === 'function') {
-      state.schedule = GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE);
+      const previousSchedule = state.schedule;
+      const nextSchedule = GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE);
+      const protectedDays = preserveStartedSessions(nextSchedule, previousSchedule, previousProfile.configured);
+      preservedSessions = protectedDays.size;
+      state.schedule = nextSchedule;
     }
     if (trainingChanged) enforceRestDaysCount();
     saveState();
     renderAll();
     if (trainingChanged) playScheduleRecalcAnimation();
     triggerHaptic([60, 40, 80]);
-    showCelebrationToast(trainingChanged ? `Rutina personalizada para ${username}` : `Nombre de usuario actualizado: ${username}`);
+    showCelebrationToast(trainingChanged
+      ? `Rutina personalizada para ${username}${preservedSessions ? `. Se conservan ${preservedSessions} sesiones iniciadas o registradas.` : ''}`
+      : `Nombre de usuario actualizado: ${username}`);
     return state.userProfile;
   }
 
@@ -5020,7 +5286,9 @@
     state.userProfile.limitations = condKey;
 
     if (GYM_VISUALS && typeof GYM_VISUALS.generatePersonalizedSchedule === 'function') {
-      state.schedule = GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE);
+      const nextSchedule = GYM_VISUALS.generatePersonalizedSchedule(state.userProfile, GYM_DATA.INITIAL_SCHEDULE);
+      preserveStartedSessions(nextSchedule);
+      state.schedule = nextSchedule;
     }
 
     enforceRestDaysCount();
@@ -5070,7 +5338,7 @@
         <div style="margin-bottom: 4px;">
           <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #38bdf8; letter-spacing: 0.04em;">🔬 BASE BIOMECÁNICA & CLÍNICA</span>
         </div>
-        <strong>Diagnóstico & Causa Mecánica:</strong> ${condObj.biomechanics}
+        <strong>Diagnóstico & Causa Mecánica:</strong> ${escapeHtml(condObj.biomechanics)}
       `;
     }
 
@@ -5251,28 +5519,28 @@
       <div class="profile-summary-grid">
         <div class="profile-metric-tile">
           <span class="pm-label">Atleta</span>
-          <strong class="pm-val">${escapeHtml(p.username || p.name || 'Atleta')} (${genderLabel})</strong>
+          <strong class="pm-val">${escapeHtml(p.username || p.name || 'Atleta')} (${escapeHtml(genderLabel)})</strong>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Biometría</span>
-          <strong class="pm-val">${p.weightKg} kg · ${p.heightCm} cm · ${p.age} años</strong>
-          <small class="pm-sub">IMC: ${bmi}</small>
+          <strong class="pm-val">${escapeHtml(p.weightKg)} kg · ${escapeHtml(p.heightCm)} cm · ${escapeHtml(p.age)} años</strong>
+          <small class="pm-sub">IMC: ${escapeHtml(bmi)}</small>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Nivel & RIR</span>
-          <strong class="pm-val">${levelLabels[p.fitnessLevel] || p.fitnessLevel}</strong>
+          <strong class="pm-val">${escapeHtml(levelLabels[p.fitnessLevel] || p.fitnessLevel)}</strong>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Objetivo</span>
-          <strong class="pm-val">${goalLabels[p.primaryGoal] || p.primaryGoal}</strong>
+          <strong class="pm-val">${escapeHtml(goalLabels[p.primaryGoal] || p.primaryGoal)}</strong>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Frecuencia</span>
-          <strong class="pm-val">${p.daysPerWeek} días semanales</strong>
+          <strong class="pm-val">${escapeHtml(p.daysPerWeek)} días semanales</strong>
         </div>
         <div class="profile-metric-tile">
           <span class="pm-label">Cuidado Articular</span>
-          <strong class="pm-val">${condObj.icon} ${condObj.name}</strong>
+          <strong class="pm-val">${escapeHtml(condObj.icon)} ${escapeHtml(condObj.name)}</strong>
         </div>
       </div>
     `;
@@ -5403,8 +5671,24 @@
     return Math.max(12, Math.round(daysPerWeek * 4));
   }
 
+  function isCompletedSessionRecord(record) {
+    if (record?.status) return record.status === 'completed';
+    return Number(record?.setsPlanned) > 0 && Number(record?.setsDone) >= Number(record.setsPlanned);
+  }
+
+  function migrateCompletedSessionCounter(saved, version) {
+    if (version === 1) return;
+    const history = saved.history || [];
+    // Once old records have been capped, their lifetime total cannot be reconstructed.
+    // Only repair the known off-by-one/partial-session bug when the full history is available.
+    if (history.length > 0 && history.length < 30 && Number(saved.totalCompletedDays) <= history.length + 1) {
+      saved.totalCompletedDays = history.filter(isCompletedSessionRecord).length;
+    }
+    saved.completedCounterVersion = 1;
+  }
+
   function getTotalCompletedWorkoutsCount() {
-    const fromHistory = (state.history || []).filter(h => h.status === 'completed' || (h.setsDone && h.setsDone > 0)).length;
+    const fromHistory = (state.history || []).filter(isCompletedSessionRecord).length;
     const directTotal = Number(state.totalCompletedDays) || 0;
     return Math.max(fromHistory, directTotal);
   }
@@ -5473,6 +5757,7 @@
   function openTrophyCelebrationDialog(tier) {
     if (!tier) return;
     const dialog = document.getElementById('trophy-celebration-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     const symbolEl = document.getElementById('trophy-pendulum-symbol');
@@ -5527,6 +5812,7 @@
 
   function openTrophyCabinetDialog() {
     const dialog = document.getElementById('trophy-cabinet-dialog');
+    if (dialog) dialog.returnValue = '';
     const grid = document.getElementById('trophy-tiers-grid');
     const summary = document.getElementById('trophy-cabinet-summary');
     if (!dialog || !grid) return;
@@ -5816,11 +6102,11 @@
           : `Mes ${stageItem.requiredMonths} (${requiredDays}d)`;
 
         card.innerHTML = `
-          <img class="avatar-stage-thumb" src="${thumbSrc}" alt="${stageItem.name}">
+          <img class="avatar-stage-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(stageItem.name)}">
           <div class="avatar-stage-meta">
-            <span class="avatar-stage-name">${stageItem.name}</span>
-            <span class="avatar-stage-req">${reqLabel}</span>
-            <span class="avatar-stage-status-badge">${isCurrent ? 'Actual' : (isUnlocked ? 'Desbloqueado' : 'Próximo')}</span>
+            <span class="avatar-stage-name">${escapeHtml(stageItem.name)}</span>
+            <span class="avatar-stage-req">${escapeHtml(reqLabel)}</span>
+            <span class="avatar-stage-status-badge">${escapeHtml(isCurrent ? 'Actual' : (isUnlocked ? 'Desbloqueado' : 'Próximo'))}</span>
           </div>
         `;
 
@@ -5896,6 +6182,8 @@
     if (Array.isArray(state.bodyMetrics) && state.bodyMetrics.length > 0) {
       return Number(state.bodyMetrics[0].weightKg) || 74.5;
     }
+    const profileWeight = Number(state.userProfile?.weightKg);
+    if (Number.isFinite(profileWeight) && profileWeight > 0) return profileWeight;
     const inputEl = document.getElementById('body-weight-kg');
     return Number(inputEl?.value) || 74.5;
   }
@@ -6033,11 +6321,11 @@
         card.className = `achievement-card ${ach.unlocked ? 'is-unlocked' : ''}`;
         card.dataset.badgeId = ach.id;
         card.innerHTML = `
-          <span class="achievement-icon" aria-hidden="true">${ach.icon}</span>
+          <span class="achievement-icon" aria-hidden="true">${escapeHtml(ach.icon)}</span>
           <div class="achievement-body">
-            <strong>${ach.title}</strong>
-            <p>${ach.desc}</p>
-            <span class="achievement-status">${ach.unlocked ? '✓ DESBLOQUEADO' : '🔒 EN PROGRESO'} · ${ach.progressText}</span>
+            <strong>${escapeHtml(ach.title)}</strong>
+            <p>${escapeHtml(ach.desc)}</p>
+            <span class="achievement-status">${escapeHtml(ach.unlocked ? '✓ DESBLOQUEADO' : '🔒 EN PROGRESO')} · ${escapeHtml(ach.progressText)}</span>
           </div>
         `;
         achGrid.appendChild(card);
@@ -6101,15 +6389,15 @@
         card.className = 'recovery-muscle-card';
         card.innerHTML = `
           <div class="recovery-muscle-top">
-            <strong>${item.groupName}</strong>
-            <span style="color: ${item.stateColor}; font-weight: 800;">${item.recoveryPct}%</span>
+            <strong>${escapeHtml(item.groupName)}</strong>
+            <span style="color: ${escapeHtml(item.stateColor)}; font-weight: 800;">${escapeHtml(item.recoveryPct)}%</span>
           </div>
           <div class="recovery-bar-track">
-            <div class="recovery-bar-fill" style="width: ${item.recoveryPct}%; background: ${item.stateColor};"></div>
+            <div class="recovery-bar-fill" style="width: ${escapeHtml(item.recoveryPct)}%; background: ${escapeHtml(item.stateColor)};"></div>
           </div>
           <div class="recovery-muscle-sub">
-            <span>${item.stateLabel}</span>
-            <strong>${item.completedSets}/${item.targetSets} series (${item.restWindow})</strong>
+            <span>${escapeHtml(item.stateLabel)}</span>
+            <strong>${escapeHtml(item.completedSets)}/${escapeHtml(item.targetSets)} series (${escapeHtml(item.restWindow)})</strong>
           </div>
         `;
         gridEl.appendChild(card);
@@ -6400,6 +6688,7 @@
     pendingWorkoutLaunch = { dayId: targetDayId, exerciseIndex };
 
     const dialog = document.getElementById('workout-confirm-start-dialog');
+    if (dialog) dialog.returnValue = '';
     const titleEl = document.getElementById('confirm-start-day-title');
     const subEl = document.getElementById('confirm-start-day-subtitle');
 
@@ -7045,6 +7334,7 @@
 
   function openWorkoutTruncateDialog() {
     const dialog = document.getElementById('workout-truncate-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
     const day = state.schedule[state.selectedDay];
     if (!day) return;
@@ -7174,6 +7464,7 @@
         muscle: ex.muscle || 'Músculo Principal',
         equipment: ex.equipment || 'Polea / Máquina',
         currentLoad: isNivel ? `Nivel ${prevLoad}` : `${prevLoad} kg`,
+        loadType: ex.loadType || 'kg',
         nextLoadValue,
         nextLoadLabel,
         sets: Number(ex.sets) || 4,
@@ -7222,6 +7513,7 @@
 
   function openWorkoutResultsDialog(sessionRecord, projection) {
     const dialog = document.getElementById('workout-results-dialog');
+    if (dialog) dialog.returnValue = '';
     if (!dialog) return;
 
     activeProjectionCache = projection;
@@ -7235,8 +7527,8 @@
       subtitleEl.textContent = `${day.dayName} · ${day.title} (${day.muscleGroup})`;
     }
 
-    const setsDone = sessionRecord?.setsDone || (day ? day.exercises.reduce((a, e) => a + (e.completedSets || []).filter(Boolean).length, 0) : 24);
-    const setsPlanned = sessionRecord?.setsPlanned || (day ? day.exercises.reduce((a, e) => a + (Number(e.sets) || 4), 0) : 24);
+    const setsDone = sessionRecord?.setsDone ?? (day ? day.exercises.reduce((a, e) => a + (e.completedSets || []).filter(Boolean).length, 0) : 0);
+    const setsPlanned = sessionRecord?.setsPlanned ?? (day ? day.exercises.reduce((a, e) => a + (Number(e.sets) || 4), 0) : 0);
     const adherencePct = setsPlanned > 0 ? Math.round((setsDone / setsPlanned) * 100) : 100;
     if (adherenceEl) {
       adherenceEl.textContent = `${setsDone}/${setsPlanned} Series Completadas · ${adherencePct}% Adherencia`;
@@ -7247,8 +7539,9 @@
       let reps = 0;
       for (const ex of day.exercises) {
         const sets = Number(ex.sets) || 4;
-        const loadKg = Number(ex.load) || 20;
+        const loadKg = ex.loadType === 'kg' ? Math.max(0, Number(ex.loadValue) || 0) : 0;
         for (let s = 0; s < sets; s++) {
+          if (!ex.completedSets?.[s]) continue;
           const r = getExerciseSetReps(ex, s);
           reps += r;
           vol += loadKg * r;
@@ -7257,8 +7550,8 @@
       sessionRecord = {
         dayId: day.id,
         dayName: day.dayName,
-        durationText: '45:00',
-        durationMs: 2700000,
+        durationText: formatStopwatchTime(getStopwatchElapsedMs()),
+        durationMs: getStopwatchElapsedMs(),
         volumeKg: vol,
         setsDone,
         setsPlanned,
@@ -7315,12 +7608,12 @@
         item.className = 'res-prog-item';
         item.innerHTML = `
           <div class="res-prog-info">
-            <span class="res-prog-name">${prog.name}</span>
-            <span class="res-prog-meta">🎯 ${prog.muscle} · ${prog.sets} series × ${prog.repsSummary}</span>
+            <span class="res-prog-name">${escapeHtml(prog.name)}</span>
+            <span class="res-prog-meta">🎯 ${escapeHtml(prog.muscle)} · ${escapeHtml(prog.sets)} series × ${escapeHtml(prog.repsSummary)}</span>
           </div>
           <div class="res-prog-badge-box">
-            <span class="res-curr-load" title="Carga actual">${prog.currentLoad}</span>
-            <span class="res-next-load" title="Próxima carga proyectada">➔ ${prog.nextLoadLabel}</span>
+            <span class="res-curr-load" title="Carga actual">${escapeHtml(prog.currentLoad)}</span>
+            <span class="res-next-load" title="Próxima carga proyectada">➔ ${escapeHtml(prog.nextLoadLabel)}</span>
           </div>
         `;
         progList.appendChild(item);
@@ -7336,9 +7629,9 @@
         const card = document.createElement('div');
         card.className = 'res-alt-card';
         card.innerHTML = `
-          <span class="res-alt-cat">${alt.categoryLabel ? alt.categoryLabel.split(' ')[0] : '⚡'} ${alt.categoryType ? alt.categoryType.replace('_', ' ') : 'variante'}</span>
-          <h5 class="res-alt-name">${alt.name}</h5>
-          <span class="res-alt-load">${alt.loadTransfer}</span>
+          <span class="res-alt-cat">${escapeHtml(alt.categoryLabel ? alt.categoryLabel.split(' ')[0] : '⚡')} ${escapeHtml(alt.categoryType ? alt.categoryType.replace('_', ' ') : 'variante')}</span>
+          <h5 class="res-alt-name">${escapeHtml(alt.name)}</h5>
+          <span class="res-alt-load">${escapeHtml(alt.loadTransfer)}</span>
         `;
         altList.appendChild(card);
       });
@@ -7351,8 +7644,11 @@
 
     const btnApply = document.getElementById('btn-results-apply-progression');
     if (btnApply) {
-      btnApply.disabled = false;
-      btnApply.textContent = '⚡ Aplicar Cargas Proyectadas al Próximo Día';
+      const applicable = getProjectedLoadTargets(projection).length;
+      btnApply.disabled = applicable === 0;
+      btnApply.textContent = applicable
+        ? `⚡ Aplicar cargas a ${applicable} ejercicios pendientes`
+        : 'Sugerencias para tu próxima sesión; las sesiones realizadas se conservan';
     }
 
     if (typeof dialog.showModal === 'function') {
@@ -7374,31 +7670,37 @@
     }
   }
 
+  function getProjectedLoadTargets(projection) {
+    if (!projection || projection.nextDayId === projection.currentDayId) return [];
+    const targetDay = state.schedule[projection.nextDayId];
+    if (!targetDay || targetDay.status === 'completed' || !Array.isArray(targetDay.exercises)) return [];
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    // The schedule uses both names for the same narrow cable attachment.
+    // Keep the remaining equipment, exercise and unit checks unchanged.
+    const normalizeEquipment = value => normalize(value)
+      .replace(/agarre estrecho\s*\/\s*triangulo/g, 'agarre estrecho').replace(/\s+/g, '');
+    const used = new Set();
+    const targets = [];
+    for (const prog of projection.exerciseProgressions || []) {
+      const targetEx = targetDay.exercises.find(ex => !used.has(ex) &&
+        !(ex.completedSets || []).some(Boolean) &&
+        Number.isFinite(Number(ex.loadValue)) && Number(ex.loadValue) < prog.nextLoadValue &&
+        (ex.loadType || 'kg') === prog.loadType && normalize(ex.name) === normalize(prog.name) &&
+        (!ex.equipment || !prog.equipment || normalizeEquipment(ex.equipment) === normalizeEquipment(prog.equipment)));
+      if (targetEx && Number.isFinite(prog.nextLoadValue)) {
+        used.add(targetEx);
+        targets.push({ exercise: targetEx, value: prog.nextLoadValue });
+      }
+    }
+    return targets;
+  }
+
   function applyNextDayProgression() {
-    if (!activeProjectionCache) return 0;
-    const { nextDayId, exerciseProgressions } = activeProjectionCache;
-    const targetDay = state.schedule[nextDayId];
-    if (!targetDay || !targetDay.exercises) return 0;
-
-    let appliedCount = 0;
-    for (const prog of exerciseProgressions) {
-      const targetEx = targetDay.exercises.find(e => e.id === prog.id || e.name === prog.name) ||
-        targetDay.exercises.find(e => e.muscle === prog.muscle);
-      if (targetEx) {
-        targetEx.loadValue = prog.nextLoadValue;
-        appliedCount++;
-      }
-    }
-
-    const currDay = state.schedule[activeProjectionCache.currentDayId];
-    if (currDay && currDay.exercises) {
-      for (const prog of exerciseProgressions) {
-        const currEx = currDay.exercises.find(e => e.id === prog.id);
-        if (currEx) {
-          currEx.loadValue = prog.nextLoadValue;
-        }
-      }
-    }
+    const targets = getProjectedLoadTargets(activeProjectionCache);
+    if (!targets.length) return 0;
+    const targetDay = state.schedule[activeProjectionCache.nextDayId];
+    for (const target of targets) target.exercise.loadValue = target.value;
+    const appliedCount = targets.length;
 
     saveState();
     renderAll();
@@ -7539,6 +7841,7 @@
   function openSpriteViewerDialog(exercise) {
     if (!exercise || !GYM_VISUALS) return;
     const dialog = document.getElementById('sprite-viewer-dialog');
+    if (dialog) dialog.returnValue = '';
     const titleEl = document.getElementById('sprite-viewer-title');
     const eyebrowEl = document.getElementById('sprite-viewer-eyebrow');
     const stageEl = document.getElementById('sprite-viewer-stage');
@@ -7552,7 +7855,7 @@
     const e1rm = typeof GYM_VISUALS.calculateE1RM === 'function'
       ? GYM_VISUALS.calculateE1RM(exercise.loadType, exercise.loadValue, exercise.reps)
       : 0;
-    const loadText = exercise.loadType === 'nivel' ? `Nivel ${exercise.loadValue}` : `${exercise.loadValue} kg`;
+    const loadText = formatLoadBadge(exercise).main;
 
     if (titleEl) titleEl.textContent = exercise.name;
     if (eyebrowEl) eyebrowEl.textContent = `${info.label} · ${exercise.muscle || 'Técnica en 3 Fases'}`;
@@ -7571,7 +7874,7 @@
       noteEl.textContent = exercise.note || 'Controla la fase excéntrica y mantén 1 segundo en máxima contracción.';
     }
     if (e1rmEl) {
-      e1rmEl.textContent = `📈 1RM Est.: ${e1rm} kg`;
+      e1rmEl.textContent = e1rm == null ? '1RM: requiere carga en kg' : `📈 1RM Est.: ${e1rm} kg`;
     }
     if (setsRepsEl) {
       setsRepsEl.textContent = `🎯 Meta: ${exercise.sets || 4} series × ${exercise.reps || 12} reps`;
@@ -7656,6 +7959,7 @@
     }
 
     const dialog = document.getElementById('exception-dialog');
+    if (dialog) dialog.returnValue = '';
     const isRest = isRestDay(state.selectedDay);
     const isSunday = state.selectedDay === 'domingo';
 
@@ -7691,11 +7995,11 @@
     const descEl = document.getElementById('exception-dialog-desc');
     if (descEl) {
       if (isRest) {
-        descEl.innerHTML = `<strong>${currentDay.dayName}</strong> está configurado como <strong>Día de descanso</strong>. Puedes intercambiarlo con otro día de la semana (por ejemplo, si lo cambiaste por error):`;
+        descEl.innerHTML = `<strong>${escapeHtml(currentDay.dayName)}</strong> está configurado como <strong>Día de descanso</strong>. Puedes intercambiarlo con otro día de la semana (por ejemplo, si lo cambiaste por error):`;
       } else if (isSunday) {
-        descEl.innerHTML = `Domingo tiene asignado el entrenamiento <strong>${currentDay.title}</strong>. Puedes intercambiarlo con otro día de la semana o ajustar tu rutina:`;
+        descEl.innerHTML = `Domingo tiene asignado el entrenamiento <strong>${escapeHtml(currentDay.title)}</strong>. Puedes intercambiarlo con otro día de la semana o ajustar tu rutina:`;
       } else {
-        descEl.innerHTML = `Configura qué hacer con la rutina de <strong>${currentDay.dayName} (${currentDay.title})</strong> si hoy no se entrenará:`;
+        descEl.innerHTML = `Configura qué hacer con la rutina de <strong>${escapeHtml(currentDay.dayName)} (${escapeHtml(currentDay.title)})</strong> si hoy no se entrenará:`;
       }
     }
     if (dialog && typeof dialog.showModal === 'function') {
@@ -7737,6 +8041,7 @@
 
   function openExerciseDialog(exerciseToEdit = null) {
     const dialog = document.getElementById('exercise-dialog');
+    if (dialog) dialog.returnValue = '';
     const titleEl = document.getElementById('exercise-dialog-title');
     const idInput = document.getElementById('edit-exercise-id');
     const nameInput = document.getElementById('edit-exercise-name');
@@ -7855,6 +8160,10 @@
   }
 
   function bindEvents() {
+    window.addEventListener('pagehide', () => {
+      pauseSessionStopwatch();
+      saveState();
+    });
     initSmoothCollapsibles();
 
     const btnWake = document.getElementById('btn-toggle-wakelock');
@@ -8654,18 +8963,25 @@
       importInput.addEventListener('change', e => {
         const file = e.target.files?.[0];
         if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          showCelebrationToast('La copia supera el tamaño máximo de 5 MB. Tus datos se conservan.');
+          importInput.value = '';
+          return;
+        }
         const reader = new FileReader();
         reader.onload = ev => {
           try {
-            const imported = JSON.parse(String(ev.target?.result || ''));
-            if (imported && imported.schedule && imported.schedule.lunes) {
-              state = imported;
-              saveState();
-              renderAll();
-            }
+            importBackupState(JSON.parse(String(ev.target?.result || '')));
+            showCelebrationToast('Copia importada correctamente.');
           } catch (_) {
-            // Invalid JSON ignored
+            showCelebrationToast('No se pudo importar la copia. Revisa el archivo; tus datos anteriores se conservan.');
+          } finally {
+            importInput.value = '';
           }
+        };
+        reader.onerror = () => {
+          importInput.value = '';
+          showCelebrationToast('No se pudo leer el archivo. Tus datos se conservan.');
         };
         reader.readAsText(file);
       });
@@ -8873,10 +9189,15 @@
     window.addEventListener('load', () => {
       if (isLocalHost) {
         navigator.serviceWorker.getRegistrations().then(regs => {
-          regs.forEach(reg => reg.unregister().catch(() => {}));
+          const ownScript = new URL('./sw.js', location.href).href;
+          const ownScope = new URL('./', location.href).href;
+          regs.filter(reg => reg.scope === ownScope &&
+            [reg.active, reg.waiting, reg.installing].some(worker => worker?.scriptURL === ownScript))
+            .forEach(reg => reg.unregister().catch(() => {}));
         }).catch(() => {});
         if (typeof caches !== 'undefined' && caches.keys) {
-          caches.keys().then(keys => keys.forEach(k => caches.delete(k).catch(() => {}))).catch(() => {});
+          caches.keys().then(keys => keys.filter(key => /^(rendo-fit-|gym-rutinas-)/.test(key))
+            .forEach(key => caches.delete(key).catch(() => {}))).catch(() => {});
         }
       } else {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -8886,6 +9207,7 @@
 
   window.GymApp = {
     getState: () => state,
+    importBackupState,
     selectDay: dayId => {
       if (DAYS_ORDER.includes(dayId)) {
         state.selectedDay = dayId;

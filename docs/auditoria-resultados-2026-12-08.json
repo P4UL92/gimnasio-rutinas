@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-08",
+  "baselineCommit": "0a9a874",
+  "engine": "159.0.8154.6",
+  "status": "Web validada en los casos auditados; distribución Android pendiente de validación nativa.",
+  "responsive": {
+    "matrix": {
+      "cases": 2080,
+      "flows": 4,
+      "issues": 0,
+      "failedFlows": 0,
+      "failedClosures": 0,
+      "javascriptErrors": 0
+    },
+    "recheck": {
+      "date": "2026-12-08T14:42:36.662Z",
+      "cases": 480,
+      "issues": 0,
+      "baselineIssues": 4
+    },
+    "devices": [
+      {
+        "name": "compact",
+        "width": 320,
+        "height": 640
+      },
+      {
+        "name": "phone",
+        "width": 360,
+        "height": 800
+      },
+      {
+        "name": "tall",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "name": "large",
+        "width": 412,
+        "height": 915
+      },
+      {
+        "name": "landscape",
+        "width": 800,
+        "height": 360
+      },
+      {
+        "name": "keyboard-height",
+        "width": 360,
+        "height": 360
+      },
+      {
+        "name": "tablet",
+        "width": 800,
+        "height": 1280
+      },
+      {
+        "name": "tablet-landscape",
+        "width": 1280,
+        "height": 800
+      },
+      {
+        "name": "text-150",
+        "width": 390,
+        "height": 844,
+        "textScale": 1.5
+      },
+      {
+        "name": "text-200",
+        "width": 390,
+        "height": 844,
+        "textScale": 2
+      }
+    ],
+    "closures": 200,
+    "failedClosures": 0,
+    "rotations": 10,
+    "limits": [
+      "Emulación de layout/tacto/WebView Chromium; no ejecuta distintas versiones del sistema Android ni dispositivos físicos.",
+      "No comprueba barras del sistema, teclado nativo, firma de APK ni Google Play."
+    ]
+  },
+  "media": {
+    "sheets": 186,
+    "frames": 558,
+    "corrected": 15,
+    "manifest": "auditoria-media-2026-12-08.json"
+  },
+  "tests": {
+    "appSuites": 63,
+    "regressions": "PASS",
+    "mediaAndCatalog": "PASS",
+    "optionalBrowser": "PASS",
+    "downloadsAndBackupRoundTrip": "PASS",
+    "androidConfigTransforms": "PASS",
+    "npmAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "webRelease": {
+    "releaseId": "e0165b65f2da7066a627",
+    "files": 267,
+    "cacheName": "rendo-fit-release-e0165b65f2da7066a627",
+    "reproducibility": "PASS",
+    "sourceAndImagesPreserved": "PASS",
+    "outputSafety": "PASS",
+    "offlineSmoke": {
+      "bootMs": 1265,
+      "themes": 8,
+      "media": {
+        "width": 1536,
+        "height": 512,
+        "frames": 3
+      },
+      "offline": true,
+      "registered": true,
+      "seriesPersisted": true,
+      "runtimeErrors": []
+    }
+  },
+  "android": {
+    "jdk21": true,
+    "sdkConfigured": false,
+    "minSdk": 23,
+    "targetSdk": 36,
+    "compileSdk": 36,
+    "agp": "8.9.2",
+    "nativeBuildExecuted": false,
+    "nativeDevicesTested": false,
+    "publishedToGooglePlay": false,
+    "remaining": [
+      "Compilar y firmar release con SDK 36",
+      "Probar Android/WebView reales y ciclo de actividad",
+      "Verificar barras del sistema, recortes, teclado, botón Atrás y rendimiento"
+    ]
+  }
+}

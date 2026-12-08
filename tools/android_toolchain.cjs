@@ -36,9 +36,9 @@ function inspect(config) {
     sdkDir,
     javaVersion: null,
     jdk21: false,
-    platform35: false,
+    platform36: false,
     buildTools: [],
-    buildTools34: false,
+    buildTools35: false,
     commandLineTools: false,
     problems: []
   };
@@ -57,8 +57,8 @@ function inspect(config) {
   if (!sdkDir || !fs.existsSync(sdkDir)) {
     report.problems.push('Supply Android SDK with --sdk-dir or ANDROID_HOME.');
   } else {
-    report.platform35 = fs.existsSync(path.join(sdkDir, 'platforms', 'android-35', 'android.jar'));
-    if (!report.platform35) report.problems.push('SDK platform android-35 (android.jar) is missing.');
+    report.platform36 = fs.existsSync(path.join(sdkDir, 'platforms', 'android-36', 'android.jar'));
+    if (!report.platform36) report.problems.push('SDK platform android-36 (android.jar) is missing.');
     const tools = path.join(sdkDir, 'build-tools');
     if (fs.existsSync(tools)) {
       report.buildTools = fs
@@ -67,9 +67,9 @@ function inspect(config) {
           fs.existsSync(path.join(tools, name, process.platform === 'win32' ? 'aapt2.exe' : 'aapt2'))
         );
     }
-    report.buildTools34 = report.buildTools.includes('34.0.0');
-    if (!report.buildTools34) {
-      report.problems.push('SDK build-tools 34.0.0 are missing from the standard directory layout.');
+    report.buildTools35 = report.buildTools.includes('35.0.0');
+    if (!report.buildTools35) {
+      report.problems.push('SDK build-tools 35.0.0 are missing from the standard directory layout.');
     }
     const commandLine = path.join(sdkDir, 'cmdline-tools');
     if (fs.existsSync(commandLine)) {

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { configureManifest } = require('./prepare_android.cjs');
+const { configureManifest, configureGradle } = require('./prepare_android.cjs');
 
 const sampleManifest = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -14,8 +14,19 @@ const sampleManifest = `<?xml version="1.0" encoding="utf-8"?>
 </manifest>`;
 
 const updated = configureManifest(sampleManifest, 'com.p4ul92.gimnasiorutinas');
-assert.ok(updated.includes('android:screenOrientation="portrait"'), 'Debe fijar orientación portrait');
+assert.ok(!updated.includes('android:screenOrientation'), 'Debe permitir orientación y tamaño adaptables');
+assert.ok(updated.includes('android:windowSoftInputMode="adjustResize"'), 'El teclado debe reducir el área disponible');
+const locked = sampleManifest.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"');
+assert.ok(!configureManifest(locked, 'com.p4ul92.gimnasiorutinas').includes('android:screenOrientation'), 'Debe quitar el bloqueo antiguo de orientación');
 assert.ok(updated.includes('android:appCategory="productivity"'), 'Debe fijar categoría de app');
 assert.equal(configureManifest(updated, 'com.p4ul92.gimnasiorutinas'), updated, 'Debe ser idempotente');
 
 console.log('PASS: Configuración de AndroidManifest verificada.');
+const gradle = configureGradle('ext { minSdkVersion = 23; compileSdkVersion = 35; targetSdkVersion = 35 }', "classpath 'com.android.tools.build:gradle:8.7.2'");
+assert.match(gradle.variables, /minSdkVersion = 23/);
+assert.match(gradle.variables, /compileSdkVersion = 36/);
+assert.match(gradle.variables, /targetSdkVersion = 36/);
+assert.match(gradle.build, /gradle:8\.9\.2/);
+assert.deepEqual(configureGradle(gradle.variables, gradle.build), gradle);
+assert.throws(()=>configureGradle('', ''), /Review/);
+console.log('PASS: migración conservada de API 36 y AGP 8.9.2, sin compilar ni sincronizar Android.');

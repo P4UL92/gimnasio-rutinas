@@ -503,7 +503,7 @@
           </summary>
           <div class="overview-content">
             <p class="overview-intro">
-              Cada vez que subas el peso (kg) o el nivel de placa en tus ejercicios, se registrará automáticamente tu progreso y tu <strong>1RM Estimado (Fórmula de Epley)</strong>.
+              Cada subida de peso o nivel registra tu progreso. El <strong>1RM estimado (Epley)</strong> y el volumen en kg solo se calculan con cargas expresadas en kg; los niveles y el peso corporal no se convierten.
             </p>
             <ul id="pr-history-list" class="workout-history-list">
               <!-- Récords personales de sobrecarga progresiva -->
@@ -622,23 +622,23 @@
           <div class="body-metrics-form-grid">
             <div class="form-field">
               <label for="body-weight-kg">Peso Corporal (kg)</label>
-              <input type="number" id="body-weight-kg" step="0.1" min="30" max="250" value="74.5">
+              <input type="number" id="body-weight-kg" step="0.1" min="30" max="250" required="" placeholder="Tu peso actual">
             </div>
             <div class="form-field">
               <label for="body-fat-pct">% Grasa Est.</label>
-              <input type="number" id="body-fat-pct" step="0.5" min="4" max="50" value="16.5">
+              <input type="number" id="body-fat-pct" step="0.5" min="4" max="50" placeholder="Opcional">
             </div>
             <div class="form-field">
               <label for="body-biceps-cm">Bíceps / Brazo (cm)</label>
-              <input type="number" id="body-biceps-cm" step="0.5" min="20" max="65" value="37.0">
+              <input type="number" id="body-biceps-cm" step="0.5" min="20" max="65" placeholder="Opcional">
             </div>
             <div class="form-field">
               <label for="body-chest-cm">Pecho / Espalda (cm)</label>
-              <input type="number" id="body-chest-cm" step="0.5" min="60" max="160" value="104.0">
+              <input type="number" id="body-chest-cm" step="0.5" min="60" max="160" placeholder="Opcional">
             </div>
             <div class="form-field">
               <label for="body-waist-cm">Cintura (cm)</label>
-              <input type="number" id="body-waist-cm" step="0.5" min="50" max="150" value="81.0">
+              <input type="number" id="body-waist-cm" step="0.5" min="50" max="150" placeholder="Opcional">
             </div>
             <div class="form-field body-metrics-btn-wrap">
               <label>&nbsp;</label>
@@ -1317,7 +1317,7 @@
     <form method="dialog" id="exception-form" class="dialog-form">
       <header class="dialog-header">
         <h2 id="exception-dialog-title">Acomodar Semana / Reprogramar Día</h2>
-        <button type="submit" value="cancel" class="btn-icon-close" aria-label="Cerrar ventana">✕</button>
+        <button type="submit" value="cancel" class="btn-icon-close" aria-label="Cerrar ventana" formnovalidate="">✕</button>
       </header>
       <div class="dialog-body">
         <p id="exception-dialog-desc" class="dialog-lead">
@@ -1373,7 +1373,7 @@
         </div>
       </div>
       <footer class="dialog-footer">
-        <button type="submit" value="cancel" class="btn-ghost">Cancelar</button>
+        <button type="submit" value="cancel" class="btn-ghost" formnovalidate="">Cancelar</button>
         <button type="submit" value="apply" id="btn-confirm-exception" class="btn-primary">Aplicar Reprogramación</button>
       </footer>
     </form>
@@ -1384,7 +1384,7 @@
     <form method="dialog" id="exercise-form" class="dialog-form">
       <header class="dialog-header">
         <h2 id="exercise-dialog-title">Configurar Ejercicio y Carga</h2>
-        <button type="submit" value="cancel" class="btn-icon-close" aria-label="Cerrar ventana">✕</button>
+        <button type="submit" value="cancel" class="btn-icon-close" aria-label="Cerrar ventana" formnovalidate="">✕</button>
       </header>
       <div class="dialog-body">
         <input type="hidden" id="edit-exercise-id">
@@ -1510,7 +1510,7 @@
       <footer class="dialog-footer">
         <button type="button" id="btn-delete-exercise" class="btn-danger-ghost" hidden="">Eliminar</button>
         <div class="dialog-footer-right">
-          <button type="submit" value="cancel" class="btn-ghost">Cancelar</button>
+          <button type="submit" value="cancel" class="btn-ghost" formnovalidate="">Cancelar</button>
           <button type="submit" value="save" id="btn-save-exercise" class="btn-primary">Guardar Cambios</button>
         </div>
       </footer>
@@ -1525,7 +1525,7 @@
           <span id="sprite-viewer-eyebrow" class="eyebrow">BIOMECÁNICA EN 3 FASES</span>
           <h2 id="sprite-viewer-title">Demostración Técnica del Ejercicio</h2>
         </div>
-        <button type="submit" value="close" class="btn-icon-close" aria-label="Cerrar visor técnico">✕</button>
+        <button type="submit" value="close" class="btn-icon-close" aria-label="Cerrar visor técnico" formnovalidate="">✕</button>
       </header>
       <div class="dialog-body sprite-viewer-body">
         <!-- Escenario del Sprite Ampliado (Solo Imagen sin Texto Superpuesto) -->
@@ -1565,7 +1565,7 @@
         </div>
       </div>
       <footer class="dialog-footer">
-        <button type="submit" value="close" class="btn-primary" style="width: 100%;">Cerrar Visor Técnico</button>
+        <button type="submit" value="close" class="btn-primary" style="width: 100%;" formnovalidate="">Cerrar Visor Técnico</button>
       </footer>
     </form>
   </dialog>
@@ -1578,7 +1578,7 @@
           <span class="eyebrow">HERRAMIENTA DE CARGA Y FUERZA</span>
           <h2 id="calc-dialog-title">🧮 Calculadora de Discos, Poleas y 1RM</h2>
         </div>
-        <button type="submit" value="close" class="btn-icon-close" aria-label="Cerrar calculadora">✕</button>
+        <button type="submit" value="close" class="btn-icon-close" aria-label="Cerrar calculadora" formnovalidate="">✕</button>
       </header>
       <div class="dialog-body">
         <div class="form-row-3">
@@ -1632,7 +1632,7 @@
         </div>
       </div>
       <footer class="dialog-footer">
-        <button type="submit" value="close" class="btn-primary" style="width: 100%;">Listo</button>
+        <button type="submit" value="close" class="btn-primary" style="width: 100%;" formnovalidate="">Listo</button>
       </footer>
     </form>
   </dialog>

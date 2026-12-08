@@ -30,17 +30,30 @@ function configureManifest(xml, appId) {
       throw new Error('MainActivity has no MAIN intent');
     }
     if (
-      activity.getAttributeNS(androidNS, 'screenOrientation') === 'portrait' &&
+      !activity.hasAttributeNS(androidNS, 'screenOrientation') &&
+      activity.getAttributeNS(androidNS, 'windowSoftInputMode') === 'adjustResize' &&
       app.getAttributeNS(androidNS, 'appCategory') === 'productivity'
     ) {
       return xml;
     }
-    activity.setAttributeNS(androidNS, 'android:screenOrientation', 'portrait');
+    activity.removeAttributeNS(androidNS, 'screenOrientation');
+    activity.setAttributeNS(androidNS, 'android:windowSoftInputMode', 'adjustResize');
     app.setAttributeNS(androidNS, 'android:appCategory', 'productivity');
     return '<?xml version="1.0" encoding="utf-8"?>\n' + dom.serialize() + '\n';
   } finally {
     dom.window.close();
   }
+}
+
+function configureGradle(variables, build) {
+  if (!/compileSdkVersion\s*=\s*\d+/.test(variables) || !/targetSdkVersion\s*=\s*\d+/.test(variables) || !/com\.android\.tools\.build:gradle:[\d.]+/.test(build)) {
+    throw new Error('Review Android Gradle configuration before upgrading the target SDK.');
+  }
+  return {
+    variables: variables.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
+      .replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36'),
+    build: build.replace(/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.9.2')
+  };
 }
 
 function prepare(root = path.resolve(__dirname, '..')) {
@@ -63,6 +76,12 @@ function prepare(root = path.resolve(__dirname, '..')) {
   }
   run(cli, ['sync', 'android']);
 
+  const variablesFile = path.join(native, 'variables.gradle');
+  const buildFile = path.join(native, 'build.gradle');
+  const gradle = configureGradle(fs.readFileSync(variablesFile, 'utf8'), fs.readFileSync(buildFile, 'utf8'));
+  fs.writeFileSync(variablesFile, gradle.variables);
+  fs.writeFileSync(buildFile, gradle.build);
+
   const manifest = path.join(native, 'app/src/main/AndroidManifest.xml');
   const before = fs.readFileSync(manifest, 'utf8');
   const after = configureManifest(before, config.appId);
@@ -78,10 +97,10 @@ function prepare(root = path.resolve(__dirname, '..')) {
     run(generateIconsScript);
   }
 
-  console.log('Android project prepared: portrait MainActivity, current web assets synced, native icons generated.');
+  console.log('Android project prepared: adaptive MainActivity, current web assets synced, native icons generated.');
 }
 
-module.exports = { configureManifest, prepare };
+module.exports = { configureManifest, configureGradle, prepare };
 
 if (require.main === module) {
   try {

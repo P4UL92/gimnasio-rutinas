@@ -9,3 +9,6 @@ tmp/
 .DS_Store
 Thumbs.db
 npm-debug.log*
+
+release-web/
+release-web.zip

@@ -129,7 +129,8 @@ assert.equal(
   prevPrCount + 1,
   'Al subir de carga debe registrarse automáticamente un récord de sobrecarga progresiva (PR)'
 );
-assert.ok(app.getState().progressionHistory[0].e1rmKg > 0, 'El PR debe incluir el cálculo de 1RM estimado (Fórmula de Epley)');
+assert.equal(app.getState().progressionHistory[0].e1rmKg, null, 'Un nivel sin peso conocido no debe generar un 1RM en kg');
+assert.equal(window.GYM_VISUALS.calculateE1RM('kg', 100, 12), 140, 'Epley se conserva para las cargas conocidas en kg');
 
 app.adjustExerciseLoad('lunes', 'lun-espalda-polea-estrecho', -1);
 assert.equal(
@@ -455,6 +456,9 @@ assert.equal(typeof initialProfile, 'object', 'El perfil debe ser un objeto');
 assert.equal(initialProfile.configured, false, 'Inicialmente no debe estar configurado');
 
 // 28.1 Generación personalizada para Atleta Mujer Principiante (55 kg, Objetivo Pérdida de Grasa / Definición, Rodillas protegidas)
+// Esta prueba genera una semana nueva; la edición de una sesión empezada se
+// verifica por separado para que nunca borre trabajo del usuario.
+app.restoreOriginalSchedule();
 const savedProfileFem = app.saveUserProfile({
   name: 'Valeria',
   gender: 'female',
@@ -481,6 +485,7 @@ assert.equal(femPolea.targetRir, 'RIR 3-4', 'Principiante debe entrenar con RIR 
 assert.equal(femPolea.restSeconds, 60, 'Objetivo definición debe pautar 60s de descanso');
 
 // 28.2 Generación personalizada para Atleta Hombre Avanzado (85 kg, Objetivo Fuerza Máxima)
+app.restoreOriginalSchedule();
 const savedProfileMasc = app.saveUserProfile({
   name: 'Carlos',
   gender: 'male',

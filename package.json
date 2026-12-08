@@ -6,14 +6,19 @@
   "scripts": {
     "build": "node tools/build_web_dist.cjs",
     "start": "node tools/serve.cjs",
-    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs && node tools/test_female_media.cjs && node tools/test_interface.cjs && node tools/test_optional_tools.cjs && node tools/test_palette_colors.cjs && node tools/test_sleep.cjs && node tools/test_day_swap.cjs && node tools/test_calculator_display.cjs",
+    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs && node tools/test_female_media.cjs && node tools/test_interface.cjs && node tools/test_optional_tools.cjs && node tools/test_palette_colors.cjs && node tools/test_sleep.cjs && node tools/test_day_swap.cjs && node tools/test_calculator_display.cjs && node tools/test_audit_regressions.cjs && node tools/test_media_security.cjs && node tools/test_server.cjs",
     "test:media": "node tools/test_media.cjs",
     "test:android-prepare": "node tools/test_android_prepare.cjs",
     "android:prepare": "node tools/prepare_android.cjs",
     "android:doctor": "node tools/android_toolchain.cjs --check",
     "android:build": "node tools/android_toolchain.cjs",
     "cap:sync": "node tools/prepare_android.cjs",
-    "cap:open": "npx cap open android"
+    "cap:open": "npx cap open android",
+    "release:web": "node tools/prepare_web_release.cjs",
+    "test:release": "node tools/test_web_release.cjs",
+    "test:audit": "node tools/audit_browser.cjs",
+    "test:responsive": "node tools/audit_android_controls.cjs",
+    "test:optional-browser": "node tools/test_optional_browser.cjs"
   },
   "keywords": [
     "gym",
@@ -31,5 +36,17 @@
     "@capacitor/cli": "^7.0.1",
     "@capacitor/core": "^7.0.1",
     "jsdom": "^26.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "javascript-obfuscator": "5.11.0",
+    "playwright": "1.65.2",
+    "terser": "5.51.4"
+  },
+  "overrides": {
+    "minimatch": "11.0.11",
+    "glob": "15.0.2",
+    "zod": "4.6.7",
+    "tar": "8.1.5"
   }
 }
