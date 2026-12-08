@@ -65,6 +65,10 @@ La [séptima ejecución, commit b317302](https://github.com/P4UL92/gimnasio-ruti
 
 **Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
 
+La octava ejecución aprobó 13–15 y confirmó páginas de 16 KB en Android 17, pero este no llegó a abrir la app. Su registro de fallos identifica reinicios de `surfaceflinger` por `hasReadColorBufferDma`, además del servicio UWB. Android 16 perdió ADB al recargar offline, después de superar las ventanas y exportaciones; conserva la aprobación completa de la séptima ejecución. No se consideran estos intentos aprobados.
+
+Un [incidente documentado en runner-images](https://github.com/actions/runner-images/issues/14484) relaciona ese mismo fallo gráfico con herramientas SDK antiguas que escriben `target=android-0` para versiones con sufijo. Se actualizan explícitamente las herramientas a 23.0 para API 37 y se exige comprobar `target=android-37.2` antes de arrancar. Se utiliza el modo gráfico `software`, entre los [modos vigentes documentados por Android](https://developer.android.com/studio/run/emulator-acceleration), para esa imagen; el modo indirecto anterior está obsoleto en emuladores recientes. Esta corrección del entorno requiere una nueva ejecución y no acredita por sí sola compatibilidad de la app.
+
 ## Reproducir y revisar los artefactos
 
 ```sh

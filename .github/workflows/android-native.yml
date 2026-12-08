@@ -96,6 +96,14 @@ jobs:
         run: sha256sum --check app-debug.apk.sha256
       - name: Enable KVM for this runner
         run: sudo chown "$USER" /dev/kvm
+      - name: Use SDK tools that understand Android minor versions
+        if: matrix.api == 37
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'cmdline-tools;23.0'
+          mv "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/cmdline-tools/pre-rendo"
+          mv "$ANDROID_HOME/cmdline-tools/23.0" "$ANDROID_HOME/cmdline-tools/latest"
+          grep '^Pkg.Revision' "$ANDROID_HOME/cmdline-tools/latest/source.properties"
       - name: Run installed app in Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -113,7 +121,9 @@ jobs:
           cores: 2
           disable-animations: true
           enable-hw-keyboard: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu ${{ matrix.api == 37 && 'software' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          pre-emulator-launch-script: |
+            node -e "const fs=require('fs'),assert=require('assert/strict');const ini=fs.readFileSync(process.env.ANDROID_AVD_HOME+'/RendoFit_Audit_API${{ matrix.api }}.ini','utf8');console.log(ini);assert.match(ini,/^target=android-${{ matrix.api == 37 && '37.2' || matrix.api }}\s*$/m);"
           script: |
             node tools/install_native_test_apk.cjs emulator-5554 artifacts/native-apk/app-debug.apk
             node tools/test_native_android.cjs emulator-5554
