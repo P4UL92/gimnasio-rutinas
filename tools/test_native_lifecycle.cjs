@@ -19,6 +19,10 @@ w.Capacitor = { isNativePlatform: () => true, registerPlugin: name => name === '
   addListener(name, callback) { callbacks[name] = callback; return Promise.resolve({ remove() {} }); },
   minimizeApp() { minimized++; return Promise.resolve(); }
 }) };
+if (process.argv.includes('--legacy')) {
+  w.Capacitor.Plugins = Object.fromEntries(['App','Filesystem','Share'].map(name=>[name,w.Capacitor.registerPlugin(name)]));
+  delete w.Capacitor.registerPlugin;
+}
 for (const file of ['routines-data.js', 'visual-engine.js', 'app.js']) w.eval(fs.readFileSync(file, 'utf8'));
 const app = w.GymApp;
 assert.equal(typeof callbacks.backButton, 'function');

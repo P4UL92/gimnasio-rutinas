@@ -36,7 +36,7 @@
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',color);
     const capacitor = window.Capacitor;
     if (capacitor?.isNativePlatform?.()) {
-      const appearance = capacitor.registerPlugin?.('RendoAppearance');
+      const appearance = capacitor.registerPlugin?.('RendoAppearance') || capacitor.Plugins?.RendoAppearance;
       appearance?.setTheme({background:color,dark:root.dataset.theme==='dark'}).catch(() => {});
     }
     const label = document.getElementById('ui-theme-label');

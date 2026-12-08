@@ -4042,8 +4042,9 @@
 
   async function shareNativeExport(data, filename, mime) {
     const runtime = window.Capacitor;
-    const filesystem = runtime.registerPlugin('Filesystem');
-    const share = runtime.registerPlugin('Share');
+    const filesystem = runtime.registerPlugin?.('Filesystem') || runtime.Plugins?.Filesystem;
+    const share = runtime.registerPlugin?.('Share') || runtime.Plugins?.Share;
+    if (!filesystem?.writeFile || !filesystem?.stat || !share?.share) throw new Error('La exportación nativa no está disponible');
     const binary = typeof data === 'string' && data.startsWith('data:');
     const contents = binary ? data.slice(data.indexOf(',') + 1) : String(data);
     if (!contents) throw new Error('El archivo está vacío');
