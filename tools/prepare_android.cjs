@@ -14,6 +14,13 @@ function configureManifest(xml, appId) {
       throw new Error('Expected one Android application in AndroidManifest.xml');
     }
     const app = applications[0];
+    let reordered = false;
+    for (const node of [...doc.documentElement.children]) {
+      if (node.tagName === 'uses-permission' && (app.compareDocumentPosition(node) & 4)) {
+        doc.documentElement.insertBefore(node, app);
+        reordered = true;
+      }
+    }
     const activities = [...app.getElementsByTagName('activity')].filter(a =>
       ['.MainActivity', `${appId}.MainActivity`].includes(a.getAttributeNS(androidNS, 'name'))
     );
@@ -30,7 +37,7 @@ function configureManifest(xml, appId) {
       throw new Error('MainActivity has no MAIN intent');
     }
     if (
-      !activity.hasAttributeNS(androidNS, 'screenOrientation') &&
+      !reordered && !activity.hasAttributeNS(androidNS, 'screenOrientation') &&
       activity.getAttributeNS(androidNS, 'windowSoftInputMode') === 'adjustResize' &&
       app.getAttributeNS(androidNS, 'appCategory') === 'productivity'
     ) {

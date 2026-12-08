@@ -99,14 +99,23 @@ async function run() {
     const count = await page.evaluate(() => GymApp.getState().schedule.lunes.exercises[0].completedSets.filter(Boolean).length);
     assert.equal(count, 1);
     screenshot('workout-portrait');
+    const elapsedBeforeBackground = await page.evaluate(() => GymApp.getStopwatchElapsedMs());
+    assert.ok(elapsedBeforeBackground > 0, 'Cronómetro iniciado durante la sesión');
     await sleep(1500);
     command('shell', 'input', 'keyevent', '3');
+    await page.waitForFunction(before => JSON.parse(localStorage.getItem('gym_rutinas_pro_state_v1')).sessionStopwatchByDay.lunes.elapsedMs >= before, elapsedBeforeBackground);
     await sleep(1500);
     command('shell', 'am', 'force-stop', PACKAGE);
     await connection.device.close(); connection = null;
     command('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity');
     page = await attach();
     assert.equal(await page.evaluate(() => GymApp.getState().schedule.lunes.exercises[0].completedSets.filter(Boolean).length), count);
+    const restoredDuration = await page.evaluate(() => GymApp.getState().sessionStopwatchByDay.lunes?.elapsedMs);
+    assert.ok(restoredDuration >= elapsedBeforeBackground, 'Duración guardada en el día entrenado');
+    report.stopwatch = {elapsedBeforeBackground, restoredDuration};
+    // A cold launch can select today's day. Restore the trained day before
+    // asking for its clock, which is intentionally stored separately per day.
+    await page.evaluate(() => GymApp.selectDay('lunes'));
     assert.ok(await page.evaluate(() => GymApp.getStopwatchElapsedMs()) > 0, 'Guardar duración antes de la muerte del proceso');
     record('Serie y cronómetro conservados tras segundo plano y muerte del proceso');
     command('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');

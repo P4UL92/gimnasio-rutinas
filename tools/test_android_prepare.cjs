@@ -20,6 +20,9 @@ const locked = sampleManifest.replace('android:exported="true"', 'android:export
 assert.ok(!configureManifest(locked, 'com.p4ul92.gimnasiorutinas').includes('android:screenOrientation'), 'Debe quitar el bloqueo antiguo de orientación');
 assert.ok(updated.includes('android:appCategory="productivity"'), 'Debe fijar categoría de app');
 assert.equal(configureManifest(updated, 'com.p4ul92.gimnasiorutinas'), updated, 'Debe ser idempotente');
+const permissions = configureManifest(updated.replace('</manifest>', '<uses-permission android:name="android.permission.INTERNET"/></manifest>'), 'com.p4ul92.gimnasiorutinas');
+assert.ok(permissions.indexOf('<uses-permission') < permissions.indexOf('<application'), 'Permisos antes de la aplicación');
+assert.equal(configureManifest(permissions, 'com.p4ul92.gimnasiorutinas'), permissions);
 
 console.log('PASS: Configuración de AndroidManifest verificada.');
 const gradle = configureGradle('ext { minSdkVersion = 23; compileSdkVersion = 35; targetSdkVersion = 35 }', "classpath 'com.android.tools.build:gradle:8.7.2'");

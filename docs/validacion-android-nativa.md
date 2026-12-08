@@ -43,7 +43,11 @@ Se incorpora un controlador nativo de márgenes que contempla barras, recortes e
 
 Según [Statcounter, Perú, noviembre de 2026](https://gs.statcounter.com/android-version-market-share/mobile-tablet/peru), Android 16 representa 31,67 % del uso web medido; 15, 19,39 %; 14, 16,85 %; 13, 10,43 %; 12, 5,98 % y 11, 5,84 %. Es una medición de tráfico, no un censo de instalaciones. Se priorizan 13–16 por relevancia, 17 por ser la versión actual y 11 como contraste antiguo. [Google recomienda recorrer los flujos en Android 17](https://developer.android.com/about/versions/17). Esta matriz no certifica todas las versiones, fabricantes ni tamaños; Android 12 y el mínimo declarado API 23 no tienen aún recorrido nativo completo.
 
-**Estado de la nueva matriz: pendiente de ejecución y revisión.** Los resultados de GitHub Actions deben revisarse antes de declarar aprobada esa matriz. No se probaron teléfonos físicos.
+La [segunda ejecución](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48143814474) verificó el aviso en Android 11/WebView 83 y el teclado/Atrás en Android 13–16. La inspección visual de la captura de Android 16 confirma el panel ajustado y los iconos oscuros de estado sobre fondo claro. El recorrido posterior requería volver a seleccionar lunes antes de consultar su cronómetro, ya que un arranque frío puede seleccionar el día actual. Se mantiene la comprobación de duración persistida del lunes, además de la restauración del reloj al seleccionarlo.
+
+Android 17 se detuvo antes del arranque porque su paquete SDK se llama `37.0`, no `37`; se corrigió `system-image-api-level` tras contrastar el repositorio oficial de Google. No se cuenta ese intento como validación de la app.
+
+**Estado de la nueva matriz: pendiente de repetición y revisión.** Los resultados de GitHub Actions deben revisarse antes de declarar aprobada esa matriz. No se probaron teléfonos físicos.
 
 ## Reproducir y revisar los artefactos
 

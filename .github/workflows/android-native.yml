@@ -62,7 +62,10 @@ jobs:
       - name: Run installed app in Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          # Android 17 uses the SDK package suffix 37.0. The app still compiles
+          # against 36; runtime compatibility is tested on the separate image.
+          api-level: ${{ matrix.api == 37 && 36 || matrix.api }}
+          system-image-api-level: ${{ matrix.api == 37 && '37.0' || matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_2
