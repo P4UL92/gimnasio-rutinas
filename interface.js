@@ -34,6 +34,11 @@
     root.style.colorScheme = root.dataset.theme;
     const color=getComputedStyle(root).getPropertyValue('--ui-bg').trim() || (root.dataset.theme === 'dark' ? '#151a18' : '#f6f7f2');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',color);
+    const capacitor = window.Capacitor;
+    if (capacitor?.isNativePlatform?.()) {
+      const appearance = capacitor.registerPlugin?.('RendoAppearance');
+      appearance?.setTheme({background:color,dark:root.dataset.theme==='dark'}).catch(() => {});
+    }
     const label = document.getElementById('ui-theme-label');
     if (label) label.textContent = root.dataset.theme === 'dark' ? 'Día' : 'Noche';
     const toggle = document.getElementById('ui-theme-toggle');

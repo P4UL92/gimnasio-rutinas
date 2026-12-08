@@ -4,12 +4,14 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "errorPath": "webview-update.html"
   },
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
     "loggingBehavior": "none",
-    "adjustMarginsForEdgeToEdge": "auto"
+    "adjustMarginsForEdgeToEdge": "disable",
+    "minWebViewVersion": 106
   }
 }

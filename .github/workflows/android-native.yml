@@ -12,6 +12,7 @@ on:
       - 'package*.json'
       - 'capacitor.config.json'
       - 'tools/**'
+      - 'native/**'
 
 permissions:
   contents: read
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 36]
+        api: [30, 33, 34, 35, 36, 37]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,7 +67,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           avd-name: RendoFit_Audit_API${{ matrix.api }}
-          emulator-build: '13823996'
+          emulator-build: ${{ matrix.api < 37 && '13823996' || '' }}
           ram-size: 2048M
           cores: 2
           disable-animations: true

@@ -31,11 +31,19 @@ Una compilación correcta no acredita por sí sola que todos los recorridos func
 
 Los emuladores locales de Windows no completaron el arranque dentro de los intentos observados: Android 16 con WHPX y Android 11 con distintas configuraciones. Se conservan sus registros de kernel y de ADB; esos intentos no se cuentan como recorridos aprobados de la aplicación. Se probó también Emulator 36.1.9 del [archivo oficial de Google](https://developer.android.com/studio/emulator_archive), con su checksum verificado, separado de la instalación actual.
 
-El flujo [Android native validation](../.github/workflows/android-native.yml) prepara una matriz en Ubuntu/KVM para API 30 y 36. Instala el APK protegido en AVD dedicados y usa el [controlador Android de Playwright](https://playwright.dev/docs/api/class-androiddevice) para interactuar con la WebView instalada.
+El flujo [Android native validation](../.github/workflows/android-native.yml) prepara una matriz en Ubuntu/KVM para API 30, 33, 34, 35, 36 y 37. Instala el APK protegido en AVD dedicados y usa el [controlador Android de Playwright](https://playwright.dev/docs/api/class-androiddevice) para interactuar con la WebView instalada.
 
 El recorrido comprueba registro, teclado real y botón Atrás, calentamiento, serie, persistencia al terminar el proceso, rotación Android, veinte ventanas en día/noche, controles recortados y superficies del tema, archivos JSON/CSV/PNG y selector Android, arranque en modo avión y decodificación de las 186 láminas sin conexión. También comprueba que Atrás no se duplique después de recargar la WebView. Guarda resultados y capturas; únicamente limpia datos de AVD cuyo nombre comienza por `RendoFit_Audit_`.
 
-**Estado del recorrido remoto: pendiente de la ejecución del flujo.** Los resultados de GitHub Actions deben revisarse antes de declarar aprobada esa matriz. No se probaron teléfonos físicos.
+La primera ejecución [48099973814](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48099973814) instaló y arrancó el APK en Android 11 y 16. Detectó dos problemas reales: WebView 83 no completaba el arranque y el teclado de Android 16 no reducía la altura disponible. No se cuenta como aprobación.
+
+Se incorpora un controlador nativo de márgenes que contempla barras, recortes e IME; un plugin sincroniza fondo y contraste de las barras con día/noche y paleta. El mínimo del motor web queda explícito en 106, con una página local de actualización para versiones anteriores. La prueba de ese aviso se registra como `testScope: unsupported_webview_notice` y no equivale al recorrido funcional completo. Se añaden respaldos vh para motores sin dvh. Los recursos nativos de inicio y los iconos adaptativos/monocromáticos se generan desde el logo actual.
+
+### Selección de versiones
+
+Según [Statcounter, Perú, noviembre de 2026](https://gs.statcounter.com/android-version-market-share/mobile-tablet/peru), Android 16 representa 31,67 % del uso web medido; 15, 19,39 %; 14, 16,85 %; 13, 10,43 %; 12, 5,98 % y 11, 5,84 %. Es una medición de tráfico, no un censo de instalaciones. Se priorizan 13–16 por relevancia, 17 por ser la versión actual y 11 como contraste antiguo. [Google recomienda recorrer los flujos en Android 17](https://developer.android.com/about/versions/17). Esta matriz no certifica todas las versiones, fabricantes ni tamaños; Android 12 y el mínimo declarado API 23 no tienen aún recorrido nativo completo.
+
+**Estado de la nueva matriz: pendiente de ejecución y revisión.** Los resultados de GitHub Actions deben revisarse antes de declarar aprobada esa matriz. No se probaron teléfonos físicos.
 
 ## Reproducir y revisar los artefactos
 

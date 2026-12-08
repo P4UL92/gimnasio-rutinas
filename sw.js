@@ -1,7 +1,8 @@
-const CACHE_NAME = 'rendo-fit-v29';
+const CACHE_NAME = 'rendo-fit-v30';
 const ASSETS = [
   './',
   './index.html',
+  './webview-update.html',
   './styles.css',
   './interface.css',
   './interface-theme.js',

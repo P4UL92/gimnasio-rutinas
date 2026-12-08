@@ -107,6 +107,12 @@ function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
     throw new Error('Android manifest configuration was not preserved');
   }
 
+  const javaDir = path.join(native, 'app/src/main/java', ...config.appId.split('.'));
+  fs.mkdirSync(javaDir, {recursive:true});
+  for (const file of ['MainActivity.java', 'RendoAppearancePlugin.java']) {
+    fs.copyFileSync(path.join(root, 'native/android', file), path.join(javaDir, file));
+  }
+
   const strings = path.join(native, 'app/src/main/res/values/strings.xml');
   fs.writeFileSync(strings, configureAppName(fs.readFileSync(strings, 'utf8'), config.appName));
 

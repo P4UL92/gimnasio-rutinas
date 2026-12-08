@@ -26,7 +26,7 @@ async function connect() {
   try {
     const view = await device.webView({ pkg: PACKAGE }, { timeout: 30000 });
     const page = await view.page();
-    await page.waitForFunction(() => window.GymApp, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.GymApp || document.getElementById('webview-update-notice'), null, { timeout: 20000 });
     return { device, page, pid };
   } catch (error) { await device.close(); throw error; }
 }
@@ -53,6 +53,19 @@ async function run() {
     command('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity');
     let page = await attach();
     report.webview = await page.evaluate(() => navigator.userAgent);
+    const engineVersion = Number(report.webview.match(/Chrome\/(\d+)/)?.[1]);
+    if (engineVersion < 106) {
+      report.testScope = 'unsupported_webview_notice';
+      assert.equal(await page.evaluate(() => !!document.getElementById('webview-update-notice')), true);
+      assert.equal(await page.evaluate(() => !!window.GymApp), false);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.match(await page.evaluate(() => document.querySelector('main a').href), /^https:\/\/play\.google\.com\/store\/apps\/details\?id=com.google.android.webview$/);
+      screenshot('webview-update-notice');
+      record('WebView antiguo muestra instrucciones de actualización sin iniciar la app incompatible');
+      report.passed = true;
+      return;
+    }
+    report.testScope = 'full_native_flows';
     await page.locator('#profile-onboarding-dialog').waitFor({ state: 'visible' });
     await page.locator('#profile-name-input').fill('Ana Android');
     await page.locator('#profile-gender-select').selectOption('female');
