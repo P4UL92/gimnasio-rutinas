@@ -98,6 +98,14 @@ async function run() {
     assert.ok(bounds, 'Ubicación de WebView en la jerarquía Android');
     command('shell', 'input', 'tap', String(Math.round(Number(bounds[1]) + (box.x + box.width / 2) * dpr)), String(Math.round(Number(bounds[2]) + (box.y + box.height / 2) * dpr)));
     await page.waitForFunction(height => innerHeight < height - 50, originalHeight, { timeout: 10000 });
+    const imeState = command('shell', 'dumpsys', 'input_method');
+    report.keyboardInputTypes = [...imeState.matchAll(/\binputType=0x([0-9a-f]+)/gi)].map(m => m[1]);
+    assert.ok(report.keyboardInputTypes.some(t => (parseInt(t,16) & 15) === 2), 'Android recibe un campo numérico, no una conexión de texto genérica');
+    await page.locator('#calc-target-kg').fill('');
+    command('shell','input','text','102.5');
+    assert.equal(await page.locator('#calc-target-kg').inputValue(),'102.5','Se puede introducir un peso decimal desde el teclado Android');
+    await page.locator('#calc-target-kg').fill('100');
+    record('Teclado numérico e introducción decimal mediante Android');
     screenshot('native-keyboard');
     command('shell', 'input', 'keyevent', '4');
     await page.waitForFunction(height => innerHeight >= height - 5, originalHeight);
