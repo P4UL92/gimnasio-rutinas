@@ -71,7 +71,8 @@ jobs:
           profile: pixel_2
           avd-name: RendoFit_Audit_API${{ matrix.api }}
           emulator-build: ${{ matrix.api < 37 && '13823996' || '' }}
-          ram-size: 2048M
+          ram-size: ${{ matrix.api == 37 && '3072M' || '2048M' }}
+          disk-size: ${{ matrix.api == 37 && '6G' || '3G' }}
           cores: 2
           disable-animations: true
           enable-hw-keyboard: false

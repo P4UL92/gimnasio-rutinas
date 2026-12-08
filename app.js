@@ -9474,8 +9474,8 @@
   renderAll();
 
   if (typeof window !== 'undefined' && !window.__TEST_MODE__ && (!state.userProfile?.configured || !hasUsername())) {
-    setTimeout(() => {
+    Promise.resolve(window.RendoIntroReady).then(() => {
       openProfileOnboardingDialog(true);
-    }, 0);
+    });
   }
 })();

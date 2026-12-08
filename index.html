@@ -11,6 +11,18 @@
   <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="interface.css"><script src="interface-theme.js"></script></head>
 <body>
+  <dialog id="launch-intro" aria-label="Bienvenido a Rendo Fit" hidden>
+    <div class="launch-intro-scene">
+      <div class="launch-intro-orbit" aria-hidden="true"></div>
+      <div class="launch-intro-plate launch-intro-plate-left" aria-hidden="true"></div>
+      <div class="launch-intro-plate launch-intro-plate-right" aria-hidden="true"></div>
+      <img class="launch-intro-logo" src="assets/icons/icon-512.png" width="128" height="128" alt="">
+      <p class="launch-intro-name">Rendo Fit</p>
+      <p class="launch-intro-tagline">Tu ritmo. Tu progreso.</p>
+    </div>
+    <button id="btn-skip-intro" type="button">Omitir intro</button>
+  </dialog>
+  <script src="launch-intro.js"></script>
   <header class="app-header">
     <div class="brand-row">
       <!-- Avatar genérico en la esquina superior izquierda según género -->

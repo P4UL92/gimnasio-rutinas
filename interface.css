@@ -140,6 +140,27 @@
 #ui-optional-tools .heatmap-cell.is-today { outline:2px solid var(--accent-emerald); }
 #ui-optional-tools .heatmap-cell:not(.level-0) { background:var(--ui-active); }
 html, body { background: var(--ui-bg); color: var(--ui-ink); font-family: var(--font-sans); }
+dialog#launch-intro { position:fixed;inset:0;width:100vw!important;max-width:none!important;height:100vh;height:100dvh;max-height:none!important;margin:0;padding:24px!important;border:0!important;border-radius:0!important;overflow:hidden;background:var(--ui-bg)!important;color:var(--ui-ink)!important;box-shadow:none!important;opacity:1;transition:opacity 200ms ease; }
+dialog#launch-intro:not([open]),dialog#launch-intro[hidden] {display:none!important}
+dialog#launch-intro[open] {display:grid;place-items:center}
+dialog#launch-intro.is-leaving {opacity:0}
+#launch-intro::backdrop {background:var(--ui-bg)}
+.launch-intro-scene {position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;max-width:100%;width:320px;isolation:isolate}
+#launch-intro:not(.is-ready) .launch-intro-scene * {animation-play-state:paused}
+.launch-intro-logo {width:128px;height:128px;border-radius:50%;position:relative;z-index:2;animation:launch-logo-enter 700ms cubic-bezier(.2,.8,.2,1) both}
+.launch-intro-name {font-size:clamp(1.8rem,7vw,2.5rem);font-weight:800;letter-spacing:-.055em;margin:22px 0 3px;animation:launch-word-enter 550ms 150ms both}
+.launch-intro-tagline {font-size:.88rem;color:var(--ui-muted);margin:0;animation:launch-word-enter 550ms 230ms both}
+.launch-intro-orbit {position:absolute;top:-23px;width:174px;height:174px;border:2px solid var(--ui-line);border-top-color:var(--accent-emerald);border-right-color:var(--accent-emerald);border-radius:50%;animation:launch-orbit-enter 850ms cubic-bezier(.2,.8,.2,1) both}
+.launch-intro-plate {position:absolute;top:34px;width:14px;height:64px;border-radius:8px;background:var(--accent-emerald);opacity:0;z-index:1;animation:launch-plate-enter 650ms ease both;box-shadow:20px 0 0 var(--ui-line)}
+.launch-intro-plate-left {left:75px;--launch-x:-90px;--launch-turn:-28deg}
+.launch-intro-plate-right {right:95px;--launch-x:90px;--launch-turn:28deg}
+#btn-skip-intro {position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));background:var(--ui-surface)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:999px;min-height:44px;padding:10px 18px;font-size:.85rem}
+@keyframes launch-logo-enter {0% {opacity:0;transform:scale(.76) rotate(-12deg)}65% {opacity:1;transform:scale(1.04) rotate(2deg)}100% {opacity:1;transform:scale(1) rotate(0)}}
+@keyframes launch-word-enter {from {opacity:0;transform:translateY(12px)}to {opacity:1;transform:translateY(0)}}
+@keyframes launch-orbit-enter {from {opacity:0;transform:scale(.65) rotate(-140deg)}to {opacity:.8;transform:scale(1) rotate(40deg)}}
+@keyframes launch-plate-enter {0% {opacity:0;transform:translateX(var(--launch-x)) rotate(var(--launch-turn))}35% {opacity:.8}100% {opacity:0;transform:translateX(0) rotate(0)}}
+@media(max-height:360px) {.launch-intro-logo {width:88px;height:88px}.launch-intro-orbit {width:132px;height:132px;top:-21px}.launch-intro-name {margin-top:14px;font-size:1.75rem}.launch-intro-tagline {font-size:.75rem}}
+@media(prefers-reduced-motion:reduce) {#launch-intro * {animation:none!important}dialog#launch-intro {transition:none}}
 body { display: block; padding: 0 0 36px 224px; line-height: 1.55; letter-spacing: -.012em; }
 body, button, input, select, textarea { font-family: var(--font-sans); }
 button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }

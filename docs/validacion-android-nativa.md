@@ -55,7 +55,9 @@ Se unifica la lista de archivos del servidor local y de los empaquetadores: el n
 
 La compilación local más reciente de APK y AAB protegidos, junto con lintRelease, terminó correctamente: cero errores y 14 advertencias de recursos/dependencias. Las advertencias no equivalen a una certificación de seguridad ni a fallos de ejecución.
 
-**Estado de la nueva matriz: pendiente de repetición y revisión.** Los resultados de GitHub Actions deben revisarse antes de declarar aprobada esa matriz. No se probaron teléfonos físicos.
+La [quinta ejecución, commit 9e6a178](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48148266580) aprobó 51 comprobaciones completas en cada una de las versiones Android 13, 14, 15 y 16: 204 casos. Android 11 aprobó el aviso de WebView antiguo, no el recorrido completo. Android 17 quedó detenido antes de ejecutar la app: primero hubo un fallo transitorio del servicio de entrada al arrancar; al repetir, el instalador informó falta de espacio interno. Se amplía a 6 GB el disco del AVD de API 37 y a 3 GB su RAM para el siguiente intento.
+
+La intro nueva dispone de pruebas específicas de navegador y debe volver a verificarse en la matriz. **Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
 
 ## Reproducir y revisar los artefactos
 

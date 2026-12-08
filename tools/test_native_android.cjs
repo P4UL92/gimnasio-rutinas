@@ -27,6 +27,7 @@ async function connect() {
     const view = await device.webView({ pkg: PACKAGE }, { timeout: 30000 });
     const page = await view.page();
     await page.waitForFunction(() => window.GymApp || document.getElementById('webview-update-notice'), null, { timeout: 20000 });
+    await page.waitForFunction(() => !document.getElementById('launch-intro')?.open, null, {timeout:10000});
     return { device, page, pid };
   } catch (error) { await device.close(); throw error; }
 }
