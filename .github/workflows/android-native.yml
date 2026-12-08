@@ -99,11 +99,11 @@ jobs:
       - name: Run installed app in Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # Android 17 uses the SDK package suffix 37.0. The app still compiles
+          # Android 17 QPR2 uses suffix 37.2. The app still compiles
           # against 36; runtime compatibility is tested on the separate image.
           api-level: ${{ matrix.api == 37 && 36 || matrix.api }}
-          system-image-api-level: ${{ matrix.api == 37 && '37.0' || matrix.api }}
-          target: google_apis
+          system-image-api-level: ${{ matrix.api == 37 && '37.2' || matrix.api }}
+          target: ${{ matrix.api == 37 && 'google_apis_ps16k' || 'google_apis' }}
           arch: x86_64
           profile: ${{ matrix.api == 37 && 'pixel_7' || 'pixel_2' }}
           avd-name: RendoFit_Audit_API${{ matrix.api }}

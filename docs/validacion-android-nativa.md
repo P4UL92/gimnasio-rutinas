@@ -59,7 +59,11 @@ La [quinta ejecución, commit 9e6a178](https://github.com/P4UL92/gimnasio-rutina
 
 La intro nueva dispone de pruebas específicas de navegador y debe volver a verificarse en la matriz. Durante la inspección de capturas se detectó que el reloj pausado podía mostrar cero aunque su duración estuviera correctamente restaurada. Se actualizan sus dígitos al renderizar y se añaden comprobaciones de lo visible al volver a un día.
 
-La sexta ejecución encontró límites de descargas en Maven y un fallo del servicio de paquetes al instalar en Android 17. El flujo se reorganiza para construir un único APK protegido y distribuirlo con checksum verificado a todos los emuladores. El instalador espera al servicio de paquetes y usa instalación desde archivo, con reintentos limitados a errores transitorios; no ignora rechazos de SDK, firma o paquete inválido. API 37 utiliza perfil Pixel 7, 4 GB de RAM y disco de 6 GB. **Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
+La sexta ejecución encontró límites de descargas en Maven y un fallo del servicio de paquetes al instalar en Android 17. El flujo se reorganiza para construir un único APK protegido y distribuirlo con checksum verificado a todos los emuladores. El instalador espera al servicio de paquetes y usa instalación desde archivo, con reintentos limitados a errores transitorios; no ignora rechazos de SDK, firma o paquete inválido. API 37 utiliza perfil Pixel 7, 4 GB de RAM y disco de 6 GB.
+
+La [séptima ejecución, commit b317302](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48153020401) aprobó nuevamente Android 13–16 con la intro y el reloj visible restaurado, además del aviso en Android 11. Android 17 instaló el APK, pero el servicio de actividades falló al iniciarlo. Se contrasta con la imagen oficial estable 37.2 `google_apis_ps16k` y se recoge el registro nativo de fallos. El test exige páginas de 16 KB en esa instancia y registra el valor del kernel.
+
+**Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
 
 ## Reproducir y revisar los artefactos
 

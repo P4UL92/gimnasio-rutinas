@@ -50,6 +50,8 @@ async function run() {
     return connection.page;
   };
   try {
+    report.pageSizeBytes = Number(command('shell','getconf','PAGESIZE'));
+    if (report.api === '37') assert.equal(report.pageSizeBytes,16384,'La imagen Android 17 de esta matriz usa páginas de 16 KB');
     command('shell', 'pm', 'clear', PACKAGE);
     command('shell', 'wm', 'dismiss-keyguard');
     command('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity');
@@ -205,6 +207,7 @@ async function run() {
     console.log(`PASS: Android ${report.android}, ${report.cases.length} verificaciones nativas.`);
   } catch (error) {
     report.passed = false; report.error = error.stack;
+    try {report.nativeCrashLog=command('logcat','-b','crash','-d','-t','150');} catch (_) {}
     try { report.failureLayout = await connection?.page.evaluate(() => ({
       width:innerWidth,height:innerHeight,visibility:document.visibilityState,focused:document.activeElement?.id,
       dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>({id:d.id,rect:d.getBoundingClientRect().toJSON(),display:getComputedStyle(d).display,visibility:getComputedStyle(d).visibility,checkVisibility:d.checkVisibility?.()}))
