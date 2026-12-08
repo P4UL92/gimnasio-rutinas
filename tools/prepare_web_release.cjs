@@ -4,11 +4,7 @@ const crypto = require('node:crypto');
 const { minify } = require('terser');
 const JavaScriptObfuscator = require('javascript-obfuscator');
 
-const WEB_FILES = Object.freeze([
-  'index.html', 'styles.css', 'interface.css', 'interface-theme.js',
-  'routines-data.js', 'visual-engine.js', 'app.js', 'interface.js',
-  'manifest.json', 'sw.js', 'webview-update.html'
-]);
+const WEB_FILES = require('./web_files.cjs');
 const SCRIPT_FILES = new Set(WEB_FILES.filter(file => file.endsWith('.js') && file !== 'sw.js'));
 const ASSET_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.svg']);
 const MARKER = 'rendo-fit-web-release';

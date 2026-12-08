@@ -2,8 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const WEB_FILES = new Set(['index.html', 'styles.css', 'interface.css', 'interface-theme.js',
-  'interface.js', 'routines-data.js', 'visual-engine.js', 'app.js', 'manifest.json', 'sw.js']);
+const WEB_FILES = new Set(require('./web_files.cjs'));
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',

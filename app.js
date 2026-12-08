@@ -4044,15 +4044,15 @@
     const runtime = window.Capacitor;
     const filesystem = runtime.registerPlugin('Filesystem');
     const share = runtime.registerPlugin('Share');
-    const base64 = typeof data === 'string' && data.startsWith('data:')
-      ? data.slice(data.indexOf(',') + 1)
-      : await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('No se pudo preparar el archivo'));
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.readAsDataURL(new Blob([data], { type: mime }));
-      });
-    const file = await filesystem.writeFile({ path: 'rendo-exports/' + filename, data: base64, directory: 'CACHE', recursive: true });
+    const binary = typeof data === 'string' && data.startsWith('data:');
+    const contents = binary ? data.slice(data.indexOf(',') + 1) : String(data);
+    if (!contents) throw new Error('El archivo está vacío');
+    const options = {path:'rendo-exports/' + filename,data:contents,directory:'CACHE',recursive:true};
+    if (!binary) options.encoding = 'utf8';
+    const file = await filesystem.writeFile(options);
+    const metadata = await filesystem.stat({path:options.path,directory:options.directory});
+    const expectedSize = binary ? atob(contents).length : new TextEncoder().encode(contents).length;
+    if (metadata.size !== expectedSize) throw new Error('El archivo no se escribió completo');
     try {
       await share.share({ title: 'Rendo Fit', files: [file.uri], dialogTitle: 'Guardar o compartir ' + filename });
       return true;
@@ -4066,7 +4066,10 @@
     if (!window.Capacitor?.isNativePlatform?.()) return false;
     shareNativeExport(data, filename, mime).then(shared => {
       if (!shared) showCelebrationToast('Exportación cancelada. Tus datos se conservan.');
-    }).catch(() => showCelebrationToast('No se pudo abrir la exportación. Inténtalo de nuevo.'));
+    }).catch(error => {
+      console.warn('No se pudo exportar el archivo', error?.message || String(error));
+      showCelebrationToast('No se pudo abrir la exportación. Inténtalo de nuevo.');
+    });
     return true;
   }
 
@@ -5265,7 +5268,9 @@
     }
     dialog.hidden = false;
     dialog.setAttribute('open', '');
-    nameInput?.focus({preventScroll: true});
+    // Opening an existing profile should not summon the keyboard and hide
+    // most of the form in landscape. Registration still starts at the name.
+    if (!hasUsername()) nameInput?.focus({preventScroll: true});
   }
 
   function saveUserProfile(profileData) {

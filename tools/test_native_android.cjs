@@ -45,6 +45,7 @@ async function run() {
   const attach = async () => {
     connection = await until(connect);
     connection.page.on('pageerror', e => report.javascriptErrors.push(e.message));
+    connection.page.on('console', m => {if (m.type()==='warning' || m.type()==='error') (report.consoleMessages ||= []).push(m.text().slice(0,500));});
     return connection.page;
   };
   try {
@@ -77,8 +78,19 @@ async function run() {
     const originalHeight = await page.evaluate(() => innerHeight);
     const box = await page.locator('#calc-target-kg').boundingBox();
     const dpr = await page.evaluate(() => devicePixelRatio);
-    command('shell', 'uiautomator', 'dump', '/sdcard/rendo-fit-window.xml');
-    const hierarchy = command('shell', 'cat', '/sdcard/rendo-fit-window.xml');
+    const hierarchy = await until(() => {
+      command('shell', 'rm', '-f', '/sdcard/rendo-fit-window.xml');
+      try { command('shell', 'uiautomator', 'dump', '/sdcard/rendo-fit-window.xml'); }
+      catch (error) {
+        // Some images kill the dumper during cleanup after a successful write.
+        // Accept only that case, and validate the newly created XML below.
+        if (error.status !== 137 || !String(error.stdout).includes('UI hierchary dumped to:')) throw error;
+      }
+      const xml = command('shell', 'cat', '/sdcard/rendo-fit-window.xml');
+      assert.match(xml, /<hierarchy[\s>]/);
+      assert.ok(xml.includes('android.webkit.WebView'));
+      return xml;
+    }, 20000);
     const bounds = hierarchy.match(/class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
     assert.ok(bounds, 'Ubicación de WebView en la jerarquía Android');
     command('shell', 'input', 'tap', String(Math.round(Number(bounds[1]) + (box.x + box.width / 2) * dpr)), String(Math.round(Number(bounds[2]) + (box.y + box.height / 2) * dpr)));
@@ -103,7 +115,9 @@ async function run() {
     assert.ok(elapsedBeforeBackground > 0, 'Cronómetro iniciado durante la sesión');
     await sleep(1500);
     command('shell', 'input', 'keyevent', '3');
-    await page.waitForFunction(before => JSON.parse(localStorage.getItem('gym_rutinas_pro_state_v1')).sessionStopwatchByDay.lunes.elapsedMs >= before, elapsedBeforeBackground);
+    // requestAnimationFrame stops when the activity is hidden; background
+    // persistence must be observed with timer polling rather than RAF polling.
+    await page.waitForFunction(before => JSON.parse(localStorage.getItem('gym_rutinas_pro_state_v1')).sessionStopwatchByDay.lunes.elapsedMs >= before, elapsedBeforeBackground, {polling:250,timeout:15000});
     await sleep(1500);
     command('shell', 'am', 'force-stop', PACKAGE);
     await connection.device.close(); connection = null;
@@ -187,6 +201,10 @@ async function run() {
     console.log(`PASS: Android ${report.android}, ${report.cases.length} verificaciones nativas.`);
   } catch (error) {
     report.passed = false; report.error = error.stack;
+    try { report.failureLayout = await connection?.page.evaluate(() => ({
+      width:innerWidth,height:innerHeight,visibility:document.visibilityState,focused:document.activeElement?.id,
+      dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>({id:d.id,rect:d.getBoundingClientRect().toJSON(),display:getComputedStyle(d).display,visibility:getComputedStyle(d).visibility,checkVisibility:d.checkVisibility?.()}))
+    })); } catch (_) {}
     try { screenshot('failure'); } catch (_) {}
     throw error;
   } finally {

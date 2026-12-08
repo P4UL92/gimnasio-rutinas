@@ -22,6 +22,11 @@ const { createServer } = require('./serve.cjs');
     assert.equal(page.headers['x-content-type-options'], 'nosniff');
     assert.equal((await request('/app.js', 'HEAD')).body, '');
     assert.equal((await request('/assets/icons/icon-192.png')).status, 200);
+    // Every precached application entry must be served, otherwise addAll
+    // rejects the entire service worker installation, including offline mode.
+    const source = require('node:fs').readFileSync('sw.js', 'utf8');
+    const entries = [...source.matchAll(/^\s*'\.\/(?!assets\/)([^']+)'/gm)].map(match => match[1]);
+    for (const file of entries) assert.equal((await request('/' + file)).status, 200, 'Entrada de caché disponible: ' + file);
     console.log('PASS: servidor limitado a archivos web y URLs inválidas sin caída ni exposición del repositorio.');
   } finally { await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

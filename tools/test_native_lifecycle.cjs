@@ -6,11 +6,13 @@ let minimized = 0;
 const writes = [], shares = [];
 const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url: 'https://localhost', runScripts: 'outside-only' });
 const w = dom.window;
+w.TextEncoder = TextEncoder;
 w.__TEST_MODE__ = true;
 w.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
 w.HTMLDialogElement.prototype.close = function(value) { this.returnValue = value; this.open = false; this.dispatchEvent(new w.Event('close')); };
 w.Capacitor = { isNativePlatform: () => true, registerPlugin: name => name === 'Filesystem' ? {
-  async writeFile(options) { writes.push(options); return { uri: 'file:///cache/' + options.path }; }
+  async writeFile(options) { writes.push(options); return { uri: 'file:///cache/' + options.path }; },
+  async stat({path}) { const file=writes.findLast(x=>x.path===path);return {size:Buffer.from(file.data,file.encoding==='utf8'?'utf8':'base64').length}; }
 } : name === 'Share' ? {
   async share(options) { shares.push(options); return {}; }
 } : ({
@@ -51,8 +53,9 @@ assert.equal(saved.sessionStopwatchByDay.lunes.elapsedMs, 12000);
   assert.equal(shares.length, 3);
   assert.ok(writes.every(x => x.directory === 'CACHE' && x.recursive === true));
   const backup = writes.find(x => x.path.endsWith('.json'));
-  assert.equal(JSON.parse(Buffer.from(backup.data, 'base64').toString('utf8')).userProfile.username, 'Ana');
-  assert.ok(Buffer.from(writes.find(x => x.path.endsWith('.csv')).data, 'base64').toString('utf8').includes('Fecha Exportacion'));
+  assert.equal(backup.encoding, 'utf8');
+  assert.equal(JSON.parse(backup.data).userProfile.username, 'Ana');
+  assert.ok(writes.find(x => x.path.endsWith('.csv')).data.includes('Fecha Exportacion'));
   assert.equal(Buffer.from(writes.find(x => x.path.endsWith('.png')).data, 'base64').subarray(0,8).toString('hex'), '89504e470d0a1a0a');
   console.log('PASS: eventos nativos, Atrás, persistencia en segundo plano y archivos JSON/CSV/PNG preparados para el selector Android.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => dom.window.close());
