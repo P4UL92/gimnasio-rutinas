@@ -57,7 +57,9 @@ La compilación local más reciente de APK y AAB protegidos, junto con lintRelea
 
 La [quinta ejecución, commit 9e6a178](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48148266580) aprobó 51 comprobaciones completas en cada una de las versiones Android 13, 14, 15 y 16: 204 casos. Android 11 aprobó el aviso de WebView antiguo, no el recorrido completo. Android 17 quedó detenido antes de ejecutar la app: primero hubo un fallo transitorio del servicio de entrada al arrancar; al repetir, el instalador informó falta de espacio interno. Se amplía a 6 GB el disco del AVD de API 37 y a 3 GB su RAM para el siguiente intento.
 
-La intro nueva dispone de pruebas específicas de navegador y debe volver a verificarse en la matriz. **Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
+La intro nueva dispone de pruebas específicas de navegador y debe volver a verificarse en la matriz. Durante la inspección de capturas se detectó que el reloj pausado podía mostrar cero aunque su duración estuviera correctamente restaurada. Se actualizan sus dígitos al renderizar y se añaden comprobaciones de lo visible al volver a un día.
+
+La sexta ejecución encontró límites de descargas en Maven y un fallo del servicio de paquetes al instalar en Android 17. El flujo se reorganiza para construir un único APK protegido y distribuirlo con checksum verificado a todos los emuladores. El instalador espera al servicio de paquetes y usa instalación desde archivo, con reintentos limitados a errores transitorios; no ignora rechazos de SDK, firma o paquete inválido. API 37 utiliza perfil Pixel 7, 4 GB de RAM y disco de 6 GB. **Android 17 sigue pendiente de un recorrido aprobado.** No se probaron teléfonos físicos.
 
 ## Reproducir y revisar los artefactos
 

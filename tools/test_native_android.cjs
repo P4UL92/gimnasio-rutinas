@@ -132,6 +132,9 @@ async function run() {
     // asking for its clock, which is intentionally stored separately per day.
     await page.evaluate(() => GymApp.selectDay('lunes'));
     assert.ok(await page.evaluate(() => GymApp.getStopwatchElapsedMs()) > 0, 'Guardar duración antes de la muerte del proceso');
+    const seconds = Math.floor(restoredDuration / 1000);
+    const restoredClock = [Math.floor(seconds / 3600),Math.floor(seconds % 3600 / 60),seconds % 60].map(n=>String(n).padStart(2,'0')).join(':');
+    assert.equal(await page.locator('#focus-stopwatch-display').textContent(),restoredClock,'El reloj visible refleja la duración restaurada');
     record('Serie y cronómetro conservados tras segundo plano y muerte del proceso');
     command('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
     command('shell', 'settings', 'put', 'system', 'user_rotation', '1');

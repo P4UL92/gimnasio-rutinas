@@ -22,10 +22,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    name: Build one protected APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: package-lock.json
+      - name: Install project dependencies
+        run: npm ci
+      - name: Verify native integration
+        run: npm run test:native-unit
+      - name: Install compile SDK
+        shell: bash
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install platforms/android-36
+            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install build-tools/35.0.0
+          else
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
+          fi
+      - name: Build protected test APK
+        run: npm run android:build:protected
+      - name: Record APK checksum
+        working-directory: android/app/build/outputs/apk/debug
+        run: sha256sum app-debug.apk > app-debug.apk.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rendo-native-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk*
+          if-no-files-found: error
+          retention-days: 7
+
   emulator:
     name: Android API ${{ matrix.api }}
+    needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -42,21 +86,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install project dependencies
-        run: npm ci
-      - name: Verify native integration
-        run: npm run test:native-unit
-      - name: Install compile SDK
-        shell: bash
-        run: |
-          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install platforms/android-36
-            "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install build-tools/35.0.0
-          else
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
-          fi
-      - name: Build protected test APK
-        run: npm run android:build:protected
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: rendo-native-test-apk
+          path: artifacts/native-apk
+      - name: Verify identical APK for all devices
+        working-directory: artifacts/native-apk
+        run: sha256sum --check app-debug.apk.sha256
       - name: Enable KVM for this runner
         run: sudo chown "$USER" /dev/kvm
       - name: Run installed app in Android
@@ -68,17 +105,17 @@ jobs:
           system-image-api-level: ${{ matrix.api == 37 && '37.0' || matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: ${{ matrix.api == 37 && 'pixel_7' || 'pixel_2' }}
           avd-name: RendoFit_Audit_API${{ matrix.api }}
           emulator-build: ${{ matrix.api < 37 && '13823996' || '' }}
-          ram-size: ${{ matrix.api == 37 && '3072M' || '2048M' }}
+          ram-size: ${{ matrix.api == 37 && '4096M' || '2048M' }}
           disk-size: ${{ matrix.api == 37 && '6G' || '3G' }}
           cores: 2
           disable-animations: true
           enable-hw-keyboard: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
-            adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
+            node tools/install_native_test_apk.cjs emulator-5554 artifacts/native-apk/app-debug.apk
             node tools/test_native_android.cjs emulator-5554
       - name: Collect test evidence
         if: always()

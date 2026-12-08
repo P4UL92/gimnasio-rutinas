@@ -7780,6 +7780,7 @@
   }
 
   function renderAll() {
+    updateStopwatchDisplays();
     document.body.classList.toggle('animations-paused', Boolean(state.animationsPaused));
     const btnAnim = document.getElementById('btn-toggle-animations');
     if (btnAnim) {
