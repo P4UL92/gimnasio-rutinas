@@ -6,6 +6,8 @@ La [auditoría integral del 8 de diciembre de 2026](docs/auditoria-integral-2026
 
 La [validación Android nativa](docs/validacion-android-nativa.md) añade preparación del SDK, compilaciones protegidas, Android Lint, manejo del botón Atrás/segundo plano, exportación de archivos y pruebas del APK instalado en emuladores. `npm run android:build:protected` genera el APK de pruebas; `npm run android:release` compila APK/AAB sin firma de producción.
 
+La [intro de arranque](docs/intro-rendo-fit.md) conserva el logo y utiliza movimiento breve, adaptable al tema y a movimiento reducido. La [investigación sobre REA y protección frente a IA](docs/proteccion-frente-a-ia-2026-12-08.md) distingue las defensas implementadas de las recomendaciones pendientes. El [resumen de validación](docs/validacion-android-resultados-2026-12-08.json) registra resultados, alcance y hashes de los artefactos locales.
+
 El registro pide tu nombre de usuario y permite elegir **Verde, Azul, Violeta o Coral**. Puedes cambiar el color en Apariencia y editar o borrar las notas de tus sesiones en Herramientas opcionales. Consulta [las herramientas y la personalización](docs/ajustes-y-personalizacion.md).
 
 El catálogo visual incluye **43 ejercicios principales, 39 variantes con referencia propia y 11 secuencias de calentamiento**, todos con imágenes de tres fases, con versiones masculinas y femeninas según el perfil guardado. Las 186 láminas (93 por perfil) están disponibles sin conexión. Consulta también la [auditoría de imágenes y temas](docs/auditoria-imagenes-y-temas.md). Para añadir uno al día actual: **Opciones del Día → Agregar Ejercicio**, buscar y seleccionar del catálogo, ajustar la carga y guardar. Consulta [el catálogo y su validación](docs/catalogo-uniforme.md) y [las versiones femeninas](docs/imagenes-perfil-femenino.md).
@@ -85,7 +87,7 @@ npm run android:prepare
 ```
 
 ### 2. Descarga directa del APK desde GitHub Actions
-Cada `git push` a la rama `main` ejecuta automáticamente el flujo `.github/workflows/build_apk.yml` que compila el instalador `app-debug.apk` con Java 21 + Capacitor 7 y lo publica en la sección **Actions** (`RendoFit-Android-APK`) y en **Releases**.
+Cada `git push` a la rama `main` ejecuta el flujo `.github/workflows/build_apk.yml`, que compila el instalador de pruebas `app-debug.apk` con Java 21 + Capacitor 7 y lo adjunta en **Actions** (`RendoFit-Android-APK-de-pruebas`). Solo los tags de versión crean una prerelease de pruebas; un push normal no publica una release ni una app en Google Play. Consulta la [validación nativa y sus límites](docs/validacion-android-nativa.md).
 
 ### 3. Compilación local de APK
 ```bash

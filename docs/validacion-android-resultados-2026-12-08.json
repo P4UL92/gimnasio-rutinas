@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-08",
+  "app": "Rendo Fit",
+  "appSourceCommit": "b31730278853a414591a42cc996001371bdb9f23",
+  "nativePassedEvidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48153020401",
+  "native": [
+    {
+      "android": "11",
+      "api": "30",
+      "passed": true,
+      "cases": 1,
+      "javascriptErrors": 0,
+      "scope": "unsupported_webview_notice"
+    },
+    {
+      "android": "13",
+      "api": "33",
+      "passed": true,
+      "cases": 51,
+      "javascriptErrors": 0,
+      "scope": "full_native_flows"
+    },
+    {
+      "android": "14",
+      "api": "34",
+      "passed": true,
+      "cases": 51,
+      "javascriptErrors": 0,
+      "scope": "full_native_flows"
+    },
+    {
+      "android": "15",
+      "api": "35",
+      "passed": true,
+      "cases": 51,
+      "javascriptErrors": 0,
+      "scope": "full_native_flows"
+    },
+    {
+      "android": "16",
+      "api": "36",
+      "passed": true,
+      "cases": 51,
+      "javascriptErrors": 0,
+      "scope": "full_native_flows"
+    }
+  ],
+  "intro": {
+    "implemented": true,
+    "flowClipGenerated": false,
+    "localPreview": "artifacts/rendo-fit-intro.mp4",
+    "automatedFlows": 8
+  },
+  "release": {
+    "build": "passed",
+    "lint": {
+      "errors": 0,
+      "warnings": 14
+    },
+    "nativeSharedLibraries": 0,
+    "zipalign16KB": "passed",
+    "productionSigned": false,
+    "r8Enabled": false
+  },
+  "artifacts": [
+    {
+      "path": "artifacts/native-apk/app-debug.apk",
+      "bytes": 37975604,
+      "sha256": "e420a3d3553d163503fb8c0fe83ef82f776f980f0f6ce252da40a04a6c857e77"
+    },
+    {
+      "path": "android/app/build/outputs/apk/release/app-release-unsigned.apk",
+      "bytes": 36867544,
+      "sha256": "ebf96730cfcc05491dc1861a5717168e0c80b4ed94739a7cca4d6ceb74ee0ebe"
+    },
+    {
+      "path": "android/app/build/outputs/bundle/release/app-release.aab",
+      "bytes": 35680518,
+      "sha256": "9fc178e0b4143347cc28323a583797629a8638641f4106aae28c9c8c6be0ea9d"
+    },
+    {
+      "path": "artifacts/rendo-fit-intro.mp4",
+      "bytes": 122404,
+      "sha256": "e87f673549c4b07abfd0ea15ea97943c24e9016d48e556d7b90db2731abdecef"
+    }
+  ],
+  "limitations": [
+    "Android 17 pendiente de recorrido completo aprobado",
+    "Android 11 solo aviso de actualización de WebView 83",
+    "Sin pruebas en teléfonos físicos ni certificación de fabricantes",
+    "API 23 y Android 12 sin recorrido nativo completo"
+  ]
+}

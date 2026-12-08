@@ -73,9 +73,9 @@ Se elimina el bloqueo vertical de MainActivity, se configura el teclado con `adj
 
 La preparación Android se actualiza a **compileSdk/targetSdk 36 y AGP 8.9.2**, conservando minSdk 23. La comprobación del entorno solicita SDK 36. Google Play exige API 36 para nuevas aplicaciones y actualizaciones desde el 31 de agosto de 2026: [requisitos oficiales](https://support.google.com/googleplay/android-developer/answer/11926878). El ajuste sigue la [configuración de Android 16](https://developer.android.com/about/versions/16/setup-sdk).
 
-**La validación web no certifica una distribución Android.** En este entorno se detectó JDK 21, pero no un SDK Android configurado. No se ejecutaron compilaciones ni sincronizaciones Android, conforme a la directiva de desarrollo en navegador del repositorio. Quedan pendientes la compilación de release, firma y ejecución en Android/WebView reales o emuladores del sistema, incluidos barras, recortes, teclado, botón Atrás, rendimiento y restauración de actividad. minSdk 23 tampoco demuestra compatibilidad con el WebView antiguo que traía cada dispositivo.
+**La validación web no certifica una distribución Android.** Al cerrar esta primera fase todavía no estaba configurado el SDK y no se habían ejecutado compilaciones nativas. La fase posterior autorizada por el usuario sí instaló el entorno, compiló APK/AAB y ejecutó los recorridos en emuladores. Sus resultados y límites actuales se documentan en [validacion-android-nativa.md](validacion-android-nativa.md) y [el resumen verificable](validacion-android-resultados-2026-12-08.json). Android 13–16 aprobaron el recorrido completo; Android 11 comprobó únicamente el aviso de WebView antiguo. Android 17 sigue pendiente. minSdk 23 no demuestra compatibilidad funcional con el WebView original de cada dispositivo.
 
-Antes de publicar un AAB debe validarse ese recorrido nativo con SDK 36 y la configuración anterior. No se subió un APK/AAB ni se publicó en Google Play durante esta auditoría.
+Antes de publicar en tienda siguen siendo necesarias la firma de producción y la revisión de los límites del informe nativo. Los APK de prueba se adjuntan a GitHub Actions; no se publicó en Google Play.
 
 ## Reproducción y evidencias
 

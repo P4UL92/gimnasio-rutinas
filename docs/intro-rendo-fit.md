@@ -11,3 +11,5 @@ Se preparó en la sesión de Brave el proyecto [Rendo Fit — Intro en Google Fl
 Para una pieza promocional posterior se propone usar el logo original como referencia y superponer el nombre exacto en edición, evitando texto deformado por el modelo. La [documentación de Flow](https://support.google.com/flow/answer/16352836) permite secuencias desde fotogramas o referencias y recomienda comprobar modelo y coste antes de generar. No es necesario incluir una secuencia de tres segundos en cada inicio de la app.
 
 Validación local: `npm run test:intro` revisa cuatro tamaños/paletas, salida automática, botón de omisión, Escape, movimiento reducido del sistema y de la app, registro posterior y ausencia de repetición al recargar la sesión. Las capturas están en `.git/native-validation/intro/`.
+
+La vista previa local `artifacts/rendo-fit-intro.mp4` muestra tres segundos de la animación real de la aplicación y su transición al registro, en 540 × 960, H.264 y sin audio. Es una grabación de Chromium, no una generación de Flow. El archivo está excluido de Git y no se carga en el arranque de la app.
