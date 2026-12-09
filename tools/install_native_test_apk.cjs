@@ -8,7 +8,7 @@ async function install(serial,apk) {
   const sdk=options([]).sdkDir;
   assert.ok(sdk,'Falta el SDK Android');
   const adb=path.join(sdk,'platform-tools',process.platform==='win32'?'adb.exe':'adb');
-  const run=(args,timeout=15000)=>execFileSync(adb,['-s',serial,...args],{encoding:'utf8',timeout,stdio:['ignore','pipe','pipe']});
+  const run=(args,timeout=15000)=>execFileSync(adb,['-s',serial,...args],{encoding:'utf8',timeout,killSignal:'SIGKILL',stdio:['ignore','pipe','pipe']});
   assert.match(run(['emu','avd','name']),/^RendoFit_Audit_/);
   apk=fs.realpathSync(apk);assert.ok(fs.statSync(apk).isFile());
   const deadline=Date.now()+120000;

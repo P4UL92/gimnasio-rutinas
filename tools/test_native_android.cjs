@@ -11,7 +11,7 @@ const adb = path.join(options([]).sdkDir || '', 'platform-tools', process.platfo
 const serial = process.argv[2];
 const OUT = path.join(ROOT, '.git/native-validation', serial || 'unknown');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-function command(...args) { return execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8', timeout: 45000 }).trim(); }
+function command(...args) { return execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8', timeout: 45000, killSignal:'SIGKILL' }).trim(); }
 async function until(action, timeout = 60000) {
   const end = Date.now() + timeout; let error;
   while (Date.now() < end) { try { return await action(); } catch (e) { error = e; await sleep(500); } }
@@ -181,10 +181,14 @@ async function run() {
       if (filename.endsWith('.json')) assert.equal(JSON.parse(bytes.toString('utf8')).userProfile.username, 'Ana Android');
       if (filename.endsWith('.csv')) assert.ok(bytes.toString('utf8').includes('Fecha Exportacion'));
       if (filename.endsWith('.png')) assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-      await until(() => { assert.ok(command('shell', 'dumpsys', 'activity', 'activities').includes('ChooserActivity')); return true; });
+      // Activity history contains a chooser before it owns focus. Sending Back
+      // then navigates the underlying app and leaves the chooser arriving late.
+      await until(() => { assert.match(command('shell', 'dumpsys', 'activity', 'activities'), /(?:mResumedActivity|topResumedActivity|mTopResumedActivity)[^\n]*ChooserActivity/); return true; });
       screenshot('export-' + filename.split('.').pop());
       command('shell', 'input', 'keyevent', '4');
-      await sleep(500);
+      await until(() => { assert.match(command('shell', 'dumpsys', 'activity', 'activities'), /(?:mResumedActivity|topResumedActivity|mTopResumedActivity)[^\n]*com\.p4ul92\.gimnasiorutinas\/\.MainActivity/); return true; });
+      await page.waitForFunction(() => document.visibilityState === 'visible');
+      assert.equal(await page.evaluate(() => GymApp.getState().activeScreen),'hub','Cancelar el selector conserva Ajustes');
       record('Archivo nativo y selector Android: ' + filename);
     }
     command('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
