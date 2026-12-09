@@ -125,8 +125,8 @@ jobs:
           pre-emulator-launch-script: |
             node -e "const fs=require('fs'),assert=require('assert/strict');const ini=fs.readFileSync(process.env.ANDROID_AVD_HOME+'/RendoFit_Audit_API${{ matrix.api }}.ini','utf8');console.log(ini);assert.match(ini,/^target=android-${{ matrix.api == 37 && '37.2' || matrix.api }}\s*$/m);"
           script: |
-            node tools/install_native_test_apk.cjs emulator-5554 artifacts/native-apk/app-debug.apk
-            node tools/test_native_android.cjs emulator-5554
+            timeout --signal=KILL 3m node tools/install_native_test_apk.cjs emulator-5554 artifacts/native-apk/app-debug.apk
+            timeout --signal=KILL 12m node tools/test_native_android.cjs emulator-5554
       - name: Collect test evidence
         if: always()
         run: node tools/collect_native_artifacts.cjs

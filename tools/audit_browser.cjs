@@ -27,7 +27,7 @@ const DIALOGS = ['profile-onboarding-dialog', 'exercise-setmode-dialog', 'exerci
   'switch-rest-confirm-dialog', 'warmup-preview-dialog', 'sunday-recovery-dialog', 'sunday-confirm-dialog',
   'workout-results-dialog', 'trophy-celebration-dialog', 'trophy-cabinet-dialog'];
 
-async function openCase(page, id) {
+async function openCase(page, id, timeout = 3500) {
   await page.evaluate(id => {
     const a = GymApp, v = GYM_VISUALS;
     a.setSimulatedDay('lunes'); a.selectDay('lunes'); a.switchAppScreen('plan');
@@ -63,7 +63,7 @@ async function openCase(page, id) {
       default: throw Error('Caso no definido: ' + id);
     }
   }, id);
-  await page.locator('#' + id).waitFor({ state: 'visible', timeout: 3500 });
+  await page.locator('#' + id).waitFor({ state: 'visible', timeout });
 }
 
 async function closeDialogs(page) {

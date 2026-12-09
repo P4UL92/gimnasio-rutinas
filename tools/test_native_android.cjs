@@ -32,7 +32,7 @@ async function connect() {
   } catch (error) { await device.close(); throw error; }
 }
 function screenshot(name) {
-  fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync(adb, ['-s', serial, 'exec-out', 'screencap', '-p'], { timeout: 30000 }));
+  fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync(adb, ['-s', serial, 'exec-out', 'screencap', '-p'], { timeout: 30000, killSignal:'SIGKILL' }));
 }
 async function run() {
   assert.match(serial || '', /^emulator-\d+$/, 'Indica el serial de un emulador de auditoría');
@@ -40,8 +40,8 @@ async function run() {
   assert.match(avd, /^RendoFit_Audit_/, 'Solo se permite restablecer una instancia de auditoría creada para Rendo Fit');
   fs.mkdirSync(OUT, { recursive: true });
   const report = { avd, serial, android: command('shell', 'getprop', 'ro.build.version.release'), api: command('shell', 'getprop', 'ro.build.version.sdk'),
-    physicalDevice: false, cases: [], javascriptErrors: [] };
-  const record = name => { report.cases.push(name); console.log("PASS: " + name); };
+    physicalDevice: false, passed:false, cases: [], javascriptErrors: [] };
+  const record = name => { report.cases.push(name); fs.writeFileSync(path.join(OUT,'report.json'),JSON.stringify(report,null,2)); console.log("PASS: " + name); };
   let connection;
   const attach = async () => {
     connection = await until(connect);
@@ -155,7 +155,7 @@ async function run() {
     for (const theme of ['light', 'dark']) {
       await page.evaluate(theme => document.querySelector('#screen-hub [data-ui-theme="' + theme + '"]').click(), theme);
       for (const id of DIALOGS) {
-        await openCase(page, id);
+        await openCase(page, id, 15000);
         const layout = await inspect(page, '#' + id, false);
         assert.equal(layout.horizontalOverflow, false, id + ': desbordamiento horizontal');
         assert.deepEqual(layout.badControls, [], id + ': controles fuera de pantalla');
@@ -175,7 +175,7 @@ async function run() {
     for (const [button, filename] of [['#btn-export-json', 'rendo-fit-backup.json'], ['#btn-export-csv', 'rendo-fit-reporte-lunes.csv'], ['#btn-download-share-card', 'rendo-fit-lunes.png']]) {
       await page.locator(button).click();
       const bytes = await until(() => {
-        const bytes = execFileSync(adb, ['-s', serial, 'exec-out', 'run-as', PACKAGE, 'cat', 'cache/rendo-exports/' + filename], { timeout: 15000 });
+        const bytes = execFileSync(adb, ['-s', serial, 'exec-out', 'run-as', PACKAGE, 'cat', 'cache/rendo-exports/' + filename], { timeout: 15000, killSignal:'SIGKILL' });
         assert.ok(bytes.length > 100); return bytes;
       });
       if (filename.endsWith('.json')) assert.equal(JSON.parse(bytes.toString('utf8')).userProfile.username, 'Ana Android');
