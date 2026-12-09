@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
   "app": "Rendo Fit",
-  "appSourceCommit": "b31730278853a414591a42cc996001371bdb9f23",
-  "nativePassedEvidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48153020401",
+  "appSourceCommit": "19ec7473f842eb309c36c9fea394483f3633e66c",
+  "nativePassedEvidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184",
   "native": [
     {
       "android": "11",
@@ -10,39 +10,121 @@
       "passed": true,
       "cases": 1,
       "javascriptErrors": 0,
-      "scope": "unsupported_webview_notice"
+      "scope": "unsupported_webview_notice",
+      "pageSizeBytes": 4096,
+      "webview": "Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
     },
     {
       "android": "13",
       "api": "33",
       "passed": true,
-      "cases": 51,
+      "cases": 52,
       "javascriptErrors": 0,
-      "scope": "full_native_flows"
+      "scope": "full_native_flows",
+      "pageSizeBytes": 4096,
+      "keyboardInputTypes": [
+        "0",
+        "0",
+        "0",
+        "c0a1",
+        "0",
+        "6002",
+        "6002",
+        "6002",
+        "6002"
+      ],
+      "webview": "Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.123 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
     },
     {
       "android": "14",
       "api": "34",
       "passed": true,
-      "cases": 51,
+      "cases": 52,
       "javascriptErrors": 0,
-      "scope": "full_native_flows"
+      "scope": "full_native_flows",
+      "pageSizeBytes": 4096,
+      "keyboardInputTypes": [
+        "0",
+        "0",
+        "0",
+        "c0a1",
+        "0",
+        "6002",
+        "6002",
+        "6002",
+        "6002"
+      ],
+      "webview": "Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
     },
     {
       "android": "15",
       "api": "35",
       "passed": true,
-      "cases": 51,
+      "cases": 52,
       "javascriptErrors": 0,
-      "scope": "full_native_flows"
+      "scope": "full_native_flows",
+      "pageSizeBytes": 4096,
+      "keyboardInputTypes": [
+        "0",
+        "0",
+        "c0a1",
+        "0",
+        "6002",
+        "6002",
+        "6002",
+        "6002"
+      ],
+      "webview": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
     },
     {
       "android": "16",
       "api": "36",
       "passed": true,
-      "cases": 51,
+      "cases": 52,
       "javascriptErrors": 0,
-      "scope": "full_native_flows"
+      "scope": "full_native_flows",
+      "pageSizeBytes": 4096,
+      "keyboardInputTypes": [
+        "6002",
+        "0",
+        "0",
+        "0",
+        "c0a1",
+        "0",
+        "6002",
+        "6002",
+        "6002",
+        "6002"
+      ],
+      "webview": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
+    },
+    {
+      "android": "17",
+      "api": "37",
+      "passed": true,
+      "cases": 52,
+      "javascriptErrors": 0,
+      "scope": "full_native_flows",
+      "pageSizeBytes": 16384,
+      "keyboardInputTypes": [
+        "6002",
+        "0",
+        "0",
+        "0",
+        "20c0a1",
+        "0",
+        "6002",
+        "6002",
+        "6002",
+        "6002"
+      ],
+      "webview": "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP41.260831.015; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/149.0.7827.5 Mobile Safari/537.36",
+      "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748184"
     }
   ],
   "intro": {
@@ -60,23 +142,28 @@
     "nativeSharedLibraries": 0,
     "zipalign16KB": "passed",
     "productionSigned": false,
-    "r8Enabled": false
+    "r8Enabled": false,
+    "captureInput": false
   },
   "artifacts": [
     {
       "path": "artifacts/native-apk/app-debug.apk",
-      "bytes": 37975604,
-      "sha256": "e420a3d3553d163503fb8c0fe83ef82f776f980f0f6ce252da40a04a6c857e77"
+      "bytes": 37975596,
+      "sha256": "40d5c7862b0e44be6546c539446f41bcf59d3ac4e601426239bf07fffba1c99e",
+      "sourceCommit": "19ec7473f842eb309c36c9fea394483f3633e66c",
+      "pipelineCommit": "457e5a944a33eeb19ec8bfd1fa27ca06d3554248"
     },
     {
       "path": "android/app/build/outputs/apk/release/app-release-unsigned.apk",
-      "bytes": 36867544,
-      "sha256": "ebf96730cfcc05491dc1861a5717168e0c80b4ed94739a7cca4d6ceb74ee0ebe"
+      "bytes": 36867540,
+      "sha256": "ecf3ee4aa28fe138b92cde570d5a14b4434b81950bafc29bf0a842a3514e7fe6",
+      "sourceCommit": "19ec7473f842eb309c36c9fea394483f3633e66c"
     },
     {
       "path": "android/app/build/outputs/bundle/release/app-release.aab",
-      "bytes": 35680518,
-      "sha256": "9fc178e0b4143347cc28323a583797629a8638641f4106aae28c9c8c6be0ea9d"
+      "bytes": 35680516,
+      "sha256": "3c6f24d2257799015dd74f290deba4443d8dc099c407d40f274c7378ede5ce6d",
+      "sourceCommit": "19ec7473f842eb309c36c9fea394483f3633e66c"
     },
     {
       "path": "artifacts/rendo-fit-intro.mp4",
@@ -85,9 +172,31 @@
     }
   ],
   "limitations": [
-    "Android 17 pendiente de recorrido completo aprobado",
     "Android 11 solo aviso de actualización de WebView 83",
     "Sin pruebas en teléfonos físicos ni certificación de fabricantes",
     "API 23 y Android 12 sin recorrido nativo completo"
-  ]
+  ],
+  "nativeEnvironmentCommit": "457e5a944a33eeb19ec8bfd1fa27ca06d3554248",
+  "keyboardFollowup": "Corregido y aprobado en Android 13–17: tipo numérico, escritura de 102.5 y recorrido completo.",
+  "lastVerified": "2026-12-09",
+  "apkContentComparison": {
+    "identical": true,
+    "entries": 663,
+    "excludedPrefix": "META-INF/",
+    "contentManifestSha256": "cf78ef90a9057ae5c255cf1032e73743ba0919ccb274002c8ea242a58a827aaf",
+    "runs": [
+      48159251755,
+      48338974875,
+      48343748184
+    ],
+    "onlyDifferentZipEntry": "META-INF/CERT.RSA"
+  },
+  "generalTestsEvidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48343748327",
+  "nativeRecordedPasses": 261,
+  "automation": {
+    "passed": true,
+    "panelWaitMs": 15000,
+    "installerDeadlineMinutes": 3,
+    "testProcessDeadlineMinutes": 12
+  }
 }
