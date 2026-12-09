@@ -131,7 +131,13 @@
     "implemented": true,
     "flowClipGenerated": false,
     "localPreview": "artifacts/rendo-fit-intro.mp4",
-    "automatedFlows": 8
+    "automatedFlows": 8,
+    "durationUpdate": {
+      "durationMs": 2500,
+      "flowPlanned": false,
+      "validatedWith": "npm run test:intro",
+      "nativeEvidenceNote": "Los 261 casos nativos registrados corresponden a la compilacion anterior al ajuste exclusivo de duracion."
+    }
   },
   "release": {
     "build": "passed",
@@ -167,8 +173,9 @@
     },
     {
       "path": "artifacts/rendo-fit-intro.mp4",
-      "bytes": 122404,
-      "sha256": "e87f673549c4b07abfd0ea15ea97943c24e9016d48e556d7b90db2731abdecef"
+      "bytes": 186182,
+      "sha256": "4418271607d3869b267e72dc206b316accdaf5d06f0dc7fe6ff4388cfb36e380",
+      "introDurationMs": 2500
     }
   ],
   "limitations": [

@@ -34,10 +34,10 @@
     requestAnimationFrame(() => {
       if (finished) return;
       intro.classList.add('is-ready');
-      leaveTimer = setTimeout(() => {intro.classList.add('is-leaving');}, 850);
-      endTimer = setTimeout(finish, 1050);
+      leaveTimer = setTimeout(() => {intro.classList.add('is-leaving');}, 2300);
+      endTimer = setTimeout(finish, 2500);
     });
     // Never rely on animationend or RAF to unlock the app.
-    safetyTimer = setTimeout(finish, 2500);
+    safetyTimer = setTimeout(finish, 4500);
   } catch (_) { finish(); }
 })();

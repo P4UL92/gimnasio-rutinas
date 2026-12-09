@@ -15,6 +15,17 @@ const {createServer} = require('./serve.cjs');
     ]) {
       const context=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference'});
       await context.addInitScript(({theme,palette})=>localStorage.setItem('gym_interface_preferences_v1',JSON.stringify({theme,palette})),{theme,palette});
+      await context.addInitScript(() => {
+        const observer = new MutationObserver(() => {
+          const intro = document.getElementById('launch-intro');
+          if (!intro?.classList.contains('is-ready')) return;
+          observer.disconnect();
+          const started = performance.now();
+          intro.addEventListener('close', () => {window.__introDuration = performance.now() - started;}, {once:true});
+          setTimeout(() => {window.__introOpenAtTwoSeconds = intro.open;}, 2000);
+        });
+        observer.observe(document, {subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+      });
       const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.goto(url,{waitUntil:'commit'});
       await page.locator('#launch-intro').waitFor({state:'visible'});
@@ -23,6 +34,9 @@ const {createServer} = require('./serve.cjs');
       assert.equal(await page.locator('#btn-skip-intro').isVisible(),true);
       await page.screenshot({path:path.join(out,name+'.png')});
       await page.locator('#profile-onboarding-dialog').waitFor({state:'visible'});
+      const timing = await page.evaluate(() => ({duration:window.__introDuration,openAtTwoSeconds:window.__introOpenAtTwoSeconds}));
+      assert.equal(timing.openAtTwoSeconds,true,'La intro sigue abierta a los dos segundos');
+      assert.ok(timing.duration >= 2450 && timing.duration < 4500,'La intro termina aproximadamente a los 2,5 segundos: '+timing.duration);
       assert.equal(await page.locator('#launch-intro').isVisible(),false);
       await page.reload({waitUntil:'domcontentloaded'});
       assert.equal(await page.locator('#launch-intro').isVisible(),false,'No repetir al recargar en la misma sesión');
