@@ -13,7 +13,7 @@
   const $=id=>document.getElementById(id), runtime=window.Capacitor;
   const plugin=runtime?.isNativePlatform?.()?(runtime.registerPlugin?.('RendoGemma')||runtime.Plugins?.RendoGemma):null;
   let state={phase:'missing',ready:false,busy:false}, requestId='', generation=false, responseNode=null, connecting=false;
-  let transcript=[];
+  let transcript=[],statusRevision=0;
   let hadProfile=!!app.getState().userProfile?.username;
   const labels={missing:'La primera preparación es necesaria para usar el entrenador.',downloaded:'El modelo está guardado. Preparando el motor…',downloading:'Descargando Gemma…',verifying:'Verificando la integridad del modelo…',loading:'Cargando Gemma en el dispositivo…',ready:'Gemma está listo. Tus consultas se procesan en el teléfono.',paused:'Preparación pausada. Se conservaron los datos descargados.',generating:'Gemma está preparando tu respuesta…',error:'No se pudo completar la operación.'};
   function render(){
@@ -31,7 +31,7 @@
     $('coach-model-title').textContent=state.ready?'Gemma 4 E2B':'Preparar el entrenador';
     $('coach-download-note').hidden=!!state.ready;
   }
-  async function refresh(){if(!plugin)return render();try{state=await plugin.status();render();}catch(e){state.error='No se pudo consultar el motor Gemma. Reinicia la aplicación.';render();}}
+  async function refresh(){if(!plugin)return render();const revision=statusRevision;try{const snapshot=await plugin.status();if(revision===statusRevision)state=snapshot;render();}catch(e){if(revision===statusRevision)state.error='No se pudo consultar el motor Gemma. Reinicia la aplicación.';render();}}
   async function prepare(){
     if(connecting||state.busy||!plugin)return;connecting=true;state.error='';render();
     try{state=await plugin.prepare();}catch(e){await refresh();state.error=e.message||'No se pudo preparar Gemma. Puedes volver a intentarlo.';}finally{connecting=false;await refresh();render();}
@@ -66,7 +66,7 @@
     finally {generation=false;responseNode=null;await refresh();render();}
   }
   if(plugin){
-    Promise.resolve(plugin.addListener('status',s=>{state=s;render();if(s.phase==='downloaded'&&!s.busy&&!connecting&&!document.hidden&&document.body.dataset.activeScreen==='coach')prepare();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado de Gemma.';});
+    Promise.resolve(plugin.addListener('status',s=>{statusRevision++;state=s;render();if(s.phase==='downloaded'&&!s.busy&&!connecting&&!document.hidden&&document.body.dataset.activeScreen==='coach')prepare();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado de Gemma.';});
     Promise.resolve(plugin.addListener('token',e=>{if(e.requestId!==requestId||!responseNode||!generation)return;if(responseNode.textContent==='Preparando respuesta…')responseNode.textContent='';responseNode.textContent+=e.delta||'';})).catch(()=>{});
   }
   $('coach-back').onclick=()=>app.switchAppScreen('home');$('coach-prepare').onclick=prepare;

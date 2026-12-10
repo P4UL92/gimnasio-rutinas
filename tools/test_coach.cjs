@@ -27,6 +27,17 @@ const {createServer}=require('./serve.cjs');
    await page.getByText('Respuesta local de prueba.',{exact:true}).waitFor();
    const call=await page.evaluate(()=>window.__gemmaCalls.find(x=>typeof x==='object'));
    const data=JSON.parse(call.context);assert.equal(call.prompt,'Resume mi progreso.');assert.ok(data.ejercicios.length>0);assert.equal(typeof data.ejercicios[0].carga,'number');assert.ok(data.calentamiento.length>0);assert.ok(data.calentamiento[0].paso.length>0);
+   // Reproduce a late bridge status response arriving after a newer idle event.
+   await page.evaluate(()=>{
+    const plugin=Capacitor.Plugins.RendoGemma;window.__originalGemma={...plugin};
+    plugin.generate=options=>new Promise((resolve,reject)=>{window.__gemmaState={...window.__gemmaState,busy:true,phase:'generating'};window.__gemmaListeners.status(window.__gemmaState);window.__rejectGemma=reject;});
+    plugin.cancel=async()=>{window.__cancelRace=true;window.__rejectGemma(Error('Respuesta detenida.'));};
+    plugin.status=async()=>{if(!window.__cancelRace)return window.__gemmaState;window.__cancelRace=false;const stale={...window.__gemmaState};return new Promise(resolve=>setTimeout(()=>{window.__gemmaState={...window.__gemmaState,busy:false,phase:'ready'};window.__gemmaListeners.status(window.__gemmaState);resolve(stale);},100));};
+   });
+   await page.waitForFunction(()=>!document.getElementById('coach-send').disabled);
+   await page.locator('#coach-question').fill('Explica mi rutina.');await page.locator('#coach-send').click();await page.locator('#coach-stop').click();
+   await page.getByText('Respuesta detenida.',{exact:true}).waitFor();await page.waitForFunction(()=>!document.getElementById('coach-send').disabled);
+   await page.evaluate(()=>Object.assign(Capacitor.Plugins.RendoGemma,window.__originalGemma));
    await page.evaluate(()=>{window.__gemmaState={...window.__gemmaState,ready:false,phase:'downloading',busy:true,downloadedBytes:1294073856};window.__gemmaListeners.status(window.__gemmaState);});
    await page.locator('#coach-pause').click();assert.equal(await page.evaluate(()=>window.__gemmaCalls.includes('cancel')),true);
    await page.evaluate(()=>{window.__gemmaState={...window.__gemmaState,phase:'error',busy:false,error:'Sin conexión. Puedes reanudar.'};window.__gemmaListeners.status(window.__gemmaState);});

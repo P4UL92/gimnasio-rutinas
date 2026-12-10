@@ -64,6 +64,10 @@ async function main(){
   await page.waitForFunction(()=>{const p=[...document.querySelectorAll('.coach-message-model p')].at(-1);return p&&p.textContent!=='Preparando respuesta…'&&!document.getElementById('coach-stop').hidden;},null,{timeout:150000,polling:250});
   await page.locator('#coach-stop').click();await page.waitForFunction(()=>!document.getElementById('coach-send').disabled,null,{timeout:30000,polling:250});
   assert.match(await page.locator('.coach-message-model p').last().textContent(),/detenida/i);record('Cancelación real de una respuesta en curso sin bloquear el entrenador');
+  await page.locator('#coach-question').fill('Repite mi nombre de usuario en una frase breve.');await page.locator('#coach-send').click();
+  await page.waitForFunction(()=>!document.getElementById('coach-send').disabled,null,{timeout:210000,polling:500});
+  report.answerAfterCancel=await page.locator('.coach-message-model p').last().textContent();assert.match(report.answerAfterCancel,/Ana/i);assert.doesNotMatch(report.answerAfterCancel,/detenida|no pudo|tiempo disponible/i);
+  record('Nueva consulta real sin conexión después de cancelar');
   await page.locator('#coach-back').click();await page.locator('#screen-home').waitFor({state:'visible'});
   await page.waitForFunction(async()=>!(await Capacitor.Plugins.RendoGemma.status()).ready,null,{timeout:30000,polling:500});record('El motor libera memoria al volver al entrenamiento');
   report.passed=true;
