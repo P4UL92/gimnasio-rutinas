@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['coach.js', 'native/android/*Gemma*', 'native/android/rendo-gemma.gradle', 'tools/test_gemma_native.cjs', 'tools/fetch_gemma_model.cjs', '.github/workflows/gemma-inference.yml']
+    paths: ['coach.js', 'native/android/*Gemma*', 'native/android/rendo-gemma.gradle', 'tools/prepare_android.cjs', 'tools/prepare_web_release.cjs', 'tools/web_files.cjs', 'tools/test_gemma_native.cjs', 'tools/fetch_gemma_model.cjs', '.github/workflows/gemma-inference.yml']
 permissions:
   contents: read
 concurrency:
@@ -22,6 +22,8 @@ jobs:
         with: {distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: package-lock.json}
       - run: npm ci
       - run: npm run test:native-unit
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:coach
       - name: Install SDK
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
       - run: npm run android:build:protected

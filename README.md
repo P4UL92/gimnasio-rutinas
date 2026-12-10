@@ -1,6 +1,8 @@
 # 🏋️‍♂️ Rendo Fit — Planificador Android (Lunes a Sábado + Excepción Domingo)
 
-La nueva interfaz organiza la aplicación en **Hoy, Progreso y Ajustes**, con inicio directo, modos **día/noche** persistentes y animaciones que pueden desactivarse. Consulta [las decisiones de diseño y la validación](docs/rediseno-interfaz.md). Para probarla: `npm start` y abrir `http://localhost:8080`.
+La interfaz organiza la aplicación en **Hoy, Progreso, Entrenador y Ajustes**, con inicio directo, modos **día/noche** persistentes y animaciones que pueden desactivarse. Consulta [las decisiones de diseño y la validación](docs/rediseno-interfaz.md). Para probarla: `npm start` y abrir `http://localhost:8080`.
+
+**Gemma 4 E2B forma parte de la app Android**, con motor LiteRT-LM incluido y pantalla principal de Entrenador. La primera preparación descarga y verifica el modelo de 2,59 GB; las consultas posteriores son locales. Requiere Android 7/API 24 o superior y arquitectura de 64 bits. El navegador de desarrollo muestra la interfaz, pero no simula una IA real. Consulta [la integración, requisitos y alcance de validación](docs/gemma-integracion.md).
 
 La [auditoría integral del 8 de diciembre de 2026](docs/auditoria-integral-2026-12-08.md) documenta las correcciones funcionales, 186 láminas revisadas, pruebas responsive y los límites de validación Android. `npm run test:audit` ejecuta la matriz visual; `npm run test:responsive` comprueba cierres y rotación. `npm run release:web` prepara una copia web minificada y ofuscada en `release-web/`; `npm run test:release` verifica esa distribución con caché offline real. La validación web no certifica un APK/AAB para Google Play.
 
