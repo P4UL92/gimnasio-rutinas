@@ -14,6 +14,7 @@ jobs:
   build-apk:
     name: Compilar APK Android
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: 📥 Clonar Repositorio
@@ -34,6 +35,9 @@ jobs:
       - name: 📦 Instalar Dependencias de Capacitor
         run: |
           npm ci
+
+      - name: Instalar Chromium para las pruebas legales
+        run: npx playwright install --with-deps chromium
 
       - name: 🧪 Ejecutar Pruebas de Integridad
         run: |

@@ -5,9 +5,10 @@ const {chromium}=require('playwright');
 const {createServer}=require('./serve.cjs');
 const content=require('../legal-content.js');
 (async()=>{
- const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();
+ const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  const base=`http://127.0.0.1:${server.address().port}`;const out=path.resolve('.git/native-validation/legal');fs.mkdirSync(out,{recursive:true});
  try{
+  browser=await chromium.launch();
   for(const [name,width,height,palette] of [['compact',320,640,'green'],['phone',390,844,'blue'],['landscape',800,360,'purple'],['tablet',800,1280,'coral']])for(const theme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(({theme,palette})=>{window.__TEST_MODE__=true;localStorage.setItem('gym_interface_preferences_v1',JSON.stringify({theme,palette,motion:false}));},{theme,palette});
@@ -36,5 +37,5 @@ const content=require('../legal-content.js');
    const page=await browser.newPage();await page.goto(base+'/'+file);assert.equal(await page.title(),content[kind].title+' · Rendo Fit');assert.equal(await page.locator('main section').count(),content[kind].sections.length);assert.match(await page.locator('.draft').textContent(),/no están vigentes/);await page.close();
   }
   console.log('PASS: borradores accesibles antes del registro, edad adulta, cierre y retorno, ocho tamaños/temas, licencias locales y páginas públicas. No acredita conformidad jurídica de producción.');
- }finally{await browser.close();await new Promise(r=>server.close(r));}
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
