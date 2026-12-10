@@ -560,6 +560,7 @@ dialog :is(.sunday-badge-ready,.sunday-badge-blocked) { color: var(--ui-ink) !im
 .coach-home-card h2,.coach-model-card h2 {margin:8px 0}
 .coach-home-card p,.coach-model-card p,.coach-disclaimer {color:var(--ui-muted);line-height:1.6}
 .coach-controls,.coach-suggestions {display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.coach-controls .ui-secondary {background:var(--ui-surface);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:14px;padding:12px 18px;font-weight:700;min-height:44px}
 .coach-suggestions button {border:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-ink);padding:12px 14px;border-radius:16px;cursor:pointer}
 #screen-coach button:disabled {opacity:.55;cursor:default}
 #coach-progress {width:100%;height:14px;accent-color:var(--accent-emerald)}

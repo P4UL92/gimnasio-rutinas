@@ -26,6 +26,8 @@ El AAR oficial exige Android API 24 o superior. La aplicación pasa a declarar e
 
 Se fija `com.google.ai.edge.litertlm:litertlm-android:0.19.1`. Se comprobó que 0.20.1 publica clases Java 25, incompatibles con el JDK 21 del proyecto. 0.19.1 se compila con la cadena actual y proporciona la API real de Gemma. La configuración está en `native/android/rendo-gemma.gradle` y se restaura al regenerar Android.
 
+Para analizar correctamente los metadatos Kotlin 2.4 del SDK se migra a AGP 9.3.3 y Gradle 9.5.0, con checksum fijado para la distribución. Se conservan las interfaces Gradle que utiliza Capacitor 7 mediante `android.newDsl=false` y se desactiva la aplicación automática del plugin Kotlin porque cada dependencia conserva su configuración. El archivo ProGuard de plantilla se adapta al nombre admitido por AGP 9; esto no activa R8 ni la minificación nativa.
+
 Fuentes: [SDK Kotlin/Android](https://developers.google.com/edge/litert-lm/android), [repositorio LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), [modelo Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it). Se incluyen las licencias y avisos del SDK en `assets/licenses/`.
 
 ## Validación
@@ -35,3 +37,5 @@ Fuentes: [SDK Kotlin/Android](https://developers.google.com/edge/litert-lm/andro
 `npm run test:native-unit` comprueba la regeneración Android y el puente existente. La compilación local del APK protegido con LiteRT-LM 0.19.1 terminó correctamente; las pruebas generales web también aprobaron.
 
 El flujo `Gemma real on Android` comprueba primero descarga HTTPS, pausa y reanudación reales desde la app. Luego transfiere por streaming los pesos fijados al almacenamiento privado de un emulador dedicado, para completar el archivo sin repetir toda la descarga a través de la red emulada. La app vuelve a verificar SHA-256, carga el motor y responde con el perfil real de prueba en modo avión. También se comprueba la liberación de memoria. Ese recorrido debe completarse antes de afirmar que la inferencia real está validada. No debe confundirse una compilación correcta con una respuesta del modelo.
+
+La [ejecución real 48620364489](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48620364489), con el código de `b3d4332`, aprobó los siete casos: descarga, pausa, reanudación, transferencia, verificación y carga, inferencia offline y liberación del motor. La respuesta fue «Tu nombre de usuario es Ana Gemma.», usando el perfil de prueba. No se registraron errores JavaScript. Esa ejecución todavía utilizó AGP 8.9.2; la migración posterior de compilación y el recorrido ampliado de cancelación se registran por separado. Una respuesta correcta sobre el perfil no certifica todas las recomendaciones que pueda generar el modelo.

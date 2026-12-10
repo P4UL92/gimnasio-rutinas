@@ -36,10 +36,14 @@
     if(connecting||state.busy||!plugin)return;connecting=true;state.error='';render();
     try{state=await plugin.prepare();}catch(e){await refresh();state.error=e.message||'No se pudo preparar Gemma. Puedes volver a intentarlo.';}finally{connecting=false;await refresh();render();}
   }
-  function context(){
+  function context(question=''){
     const s=app.getState(),d=s.schedule?.[s.selectedDay]||{};
     const trim=(v,n=90)=>String(v??'').slice(0,n);
-    const data={usuario:trim(s.userProfile?.username,40),dia:s.selectedDay,rutina:trim(d.title),ejercicios:(d.exercises||[]).slice(0,12).map(e=>({nombre:trim(e.name),series:e.sets,repeticiones:e.reps,carga:e.loadValue,unidad:e.loadType,completadas:(e.completedSets||[]).filter(Boolean).length})),sesionesRecientes:(s.history||[]).slice(0,4).map(h=>({dia:h.dayId,fecha:h.dateISO,series:h.setsDone,volumenKg:h.volumeKg,duracion:h.durationText})),catalogo:(window.GYM_VISUALS?.EXERCISE_LIBRARY||[]).slice(0,16).map(e=>trim(e.name))};
+    const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const words=v=>[...new Set(normalize(v).split(/\W+/).filter(w=>w.length>3&&!['segun','datos','registrados','explicame','cual','como','tengo','rutina','ejercicio','ejercicios','para','puedo'].includes(w)))];
+    const queryWords=words(question),dayWords=words(d.muscleGroup||d.title);
+    const catalogue=(window.GYM_VISUALS?.EXERCISE_LIBRARY||[]).map(e=>{const text=normalize(e.name+' '+e.muscle+' '+e.equipment);return {entry:e,score:queryWords.reduce((n,w)=>n+(text.includes(w)?3:0),0)+dayWords.reduce((n,w)=>n+(text.includes(w)?1:0),0)};}).sort((a,b)=>b.score-a.score).slice(0,8).map(({entry:e})=>({nombre:trim(e.name),musculo:trim(e.muscle,65),equipo:trim(e.equipment,65)}));
+    const data={usuario:trim(s.userProfile?.username,40),dia:s.selectedDay,rutina:trim(d.title),descanso:!(d.exercises||[]).length,ejercicios:(d.exercises||[]).slice(0,12).map(e=>({nombre:trim(e.name),series:e.sets,repeticiones:e.reps,carga:e.loadValue,unidad:e.loadType,completadas:(e.completedSets||[]).filter(Boolean).length})),totalSesionesRegistradas:(s.history||[]).length,sesionesRecientes:(s.history||[]).slice(0,4).map(h=>({dia:trim(h.dayId,20),fecha:trim(h.dateISO,32),series:h.setsDone,volumenKg:h.volumeKg,duracion:trim(h.durationText,20),incompleta:!!h.isTruncated})),calentamiento:(d.exercises?.length?window.GYM_VISUALS?.getWarmupProtocolForDay(d)||[]:[]).map(w=>({paso:trim(w.label,150),duracion:trim(w.duration,20)})),catalogo:catalogue};
     data.intercambiosRecientes=transcript.slice(-2).map(m=>({pregunta:trim(m.question,200),respuesta:trim(m.response,350)}));
     let json=JSON.stringify(data);if(json.length>5000){delete data.catalogo;data.sesionesRecientes=data.sesionesRecientes.slice(0,2);json=JSON.stringify(data);}return json;
   }
@@ -56,13 +60,13 @@
     message('user',prompt);responseNode=message('model','Preparando respuesta…');$('coach-question').value='';render();
     const current=requestId;
     try {
-      const result=await plugin.generate({requestId:current,prompt,context:context()});
+      const result=await plugin.generate({requestId:current,prompt,context:context(prompt)});
       if(requestId===current){responseNode.textContent=result.text||'Gemma no devolvió texto. Prueba con una consulta más breve.';transcript.push({question:prompt,response:result.text});}
     }catch(e){if(requestId===current){const partial=responseNode.textContent==='Preparando respuesta…'?'':responseNode.textContent;responseNode.textContent=(partial?partial+'\n\n':'')+(e.message||'No se pudo completar la respuesta.');}}
     finally {generation=false;responseNode=null;await refresh();render();}
   }
   if(plugin){
-    Promise.resolve(plugin.addListener('status',s=>{state=s;render();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado de Gemma.';});
+    Promise.resolve(plugin.addListener('status',s=>{state=s;render();if(s.phase==='downloaded'&&!s.busy&&!connecting&&!document.hidden&&document.body.dataset.activeScreen==='coach')prepare();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado de Gemma.';});
     Promise.resolve(plugin.addListener('token',e=>{if(e.requestId!==requestId||!responseNode||!generation)return;if(responseNode.textContent==='Preparando respuesta…')responseNode.textContent='';responseNode.textContent+=e.delta||'';})).catch(()=>{});
   }
   $('coach-back').onclick=()=>app.switchAppScreen('home');$('coach-prepare').onclick=prepare;
@@ -72,7 +76,10 @@
   $('coach-form').onsubmit=e=>{e.preventDefault();send($('coach-question').value);};
   for(const b of panel.querySelectorAll('[data-coach-prompt]'))b.onclick=()=>send(b.dataset.coachPrompt);
   $('coach-clear').onclick=()=>{transcript=[];$('coach-messages').replaceChildren();};
-  new MutationObserver(()=>{if(document.body.dataset.activeScreen==='coach'){refresh().then(()=>{if(state.verified&&!state.ready&&!state.busy)prepare();});}else if(plugin){plugin.release().catch(()=>{});}}).observe(document.body,{attributes:true,attributeFilter:['data-active-screen']});
+  let lastScreen=document.body.dataset.activeScreen;
+  function enter(){refresh().then(()=>{if(state.verified&&!state.ready&&!state.busy)prepare();});}
+  new MutationObserver(()=>{const screen=document.body.dataset.activeScreen;if(screen===lastScreen)return;lastScreen=screen;if(screen==='coach')enter();else if(plugin)plugin.release().catch(()=>{});}).observe(document.body,{attributes:true,attributeFilter:['data-active-screen']});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.activeScreen==='coach')enter();});
   // First profile registration leads directly to the built-in trainer preparation.
   $('profile-onboarding-dialog')?.addEventListener('close',()=>{if(plugin&&!hadProfile&&app.getState().userProfile?.username){hadProfile=true;if(!state.verified)app.switchAppScreen('coach');}});
   window.RendoCoach={refresh,context};refresh();

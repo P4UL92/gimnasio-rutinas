@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { configureManifest, configureGradle, configureAppName } = require('./prepare_android.cjs');
+const { configureManifest, configureGradle, configureAppName, configureToolchain, configureAppGradle } = require('./prepare_android.cjs');
 
 const sampleManifest = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -29,10 +29,15 @@ const gradle = configureGradle('ext { minSdkVersion = 23; compileSdkVersion = 35
 assert.match(gradle.variables, /minSdkVersion = 24/);
 assert.match(gradle.variables, /compileSdkVersion = 36/);
 assert.match(gradle.variables, /targetSdkVersion = 36/);
-assert.match(gradle.build, /gradle:8\.9\.2/);
+assert.match(gradle.build, /gradle:9\.3\.3/);
 assert.deepEqual(configureGradle(gradle.variables, gradle.build), gradle);
 assert.throws(()=>configureGradle('', ''), /Review/);
-console.log('PASS: migración conservada de API 36 y AGP 8.9.2, sin compilar ni sincronizar Android.');
+const chain=configureToolchain('android.useAndroidX=true','distributionUrl=https\\://services.gradle.org/distributions/gradle-8.11.1-all.zip\nnetworkTimeout=10000');
+assert.match(chain.wrapper,/gradle-9\.5\.0-bin\.zip/);assert.match(chain.wrapper,/distributionSha256Sum=[a-f0-9]{64}/);
+assert.match(chain.properties,/android.newDsl=false/);assert.deepEqual(configureToolchain(chain.properties,chain.wrapper),chain);
+const appBuild=configureAppGradle("proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'");
+assert.match(appBuild,/proguard-android-optimize\.txt/);assert.equal(configureAppGradle(appBuild),appBuild);
+console.log('PASS: Android API 24–36, AGP 9.3.3 y Gradle 9.5.0 con checksum y compatibilidad Capacitor.');
 const names = configureAppName('<resources><string name="app_name">Gym Rutinas Pro</string><string name="package_name">com.p4ul92.gimnasiorutinas</string></resources>', 'Rendo Fit');
 assert.match(names, /name="app_name">Rendo Fit</);
 assert.match(names, /name="title_activity_main">Rendo Fit</);

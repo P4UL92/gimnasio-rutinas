@@ -59,8 +59,27 @@ function configureGradle(variables, build) {
   return {
     variables: variables.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 24').replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
       .replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36'),
-    build: build.replace(/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.9.2')
+    build: build.replace(/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:9.3.3')
   };
+}
+
+function configureToolchain(properties, wrapper) {
+  if(!/^distributionUrl=/m.test(wrapper))throw new Error('Review Gradle wrapper configuration.');
+  for(const key of ['android.newDsl','android.builtInKotlin']){
+    const re=new RegExp('^'+key.replace(/\./g,'\\.')+'=.*$','m');
+    properties=re.test(properties)?properties.replace(re,key+'=false'):properties+'\n'+key+'=false\n';
+  }
+  wrapper=wrapper.replace(/^distributionUrl=.*$/m,'distributionUrl=https\\://services.gradle.org/distributions/gradle-9.5.0-bin.zip');
+  wrapper=wrapper.replace(/^networkTimeout=.*$/m,'networkTimeout=60000');
+  const checksum='distributionSha256Sum=553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746';
+  wrapper=/^distributionSha256Sum=/m.test(wrapper)?wrapper.replace(/^distributionSha256Sum=.*$/m,checksum):wrapper+'\n'+checksum+'\n';
+  return {properties,wrapper};
+}
+
+function configureAppGradle(build) {
+  build=build.replace(/proguard-android\.txt/g,'proguard-android-optimize.txt');
+  if(!build.includes("apply from: 'rendo-gemma.gradle'"))build+="\napply from: 'rendo-gemma.gradle'\n";
+  return build;
 }
 
 function configureAppName(xml, name) {
@@ -104,6 +123,11 @@ function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
   fs.writeFileSync(variablesFile, gradle.variables);
   fs.writeFileSync(buildFile, gradle.build);
 
+  const propertiesFile=path.join(native,'gradle.properties');
+  const wrapperFile=path.join(native,'gradle/wrapper/gradle-wrapper.properties');
+  const toolchain=configureToolchain(fs.readFileSync(propertiesFile,'utf8'),fs.readFileSync(wrapperFile,'utf8'));
+  fs.writeFileSync(propertiesFile,toolchain.properties);fs.writeFileSync(wrapperFile,toolchain.wrapper);
+
   const manifest = path.join(native, 'app/src/main/AndroidManifest.xml');
   const before = fs.readFileSync(manifest, 'utf8');
   const after = configureManifest(before, config.appId);
@@ -122,8 +146,8 @@ function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
 
   fs.copyFileSync(path.join(root,'native/android/rendo-gemma.gradle'),path.join(native,'app/rendo-gemma.gradle'));
   const appBuild=path.join(native,'app/build.gradle');
-  let appGradle=fs.readFileSync(appBuild,'utf8');
-  if(!appGradle.includes("apply from: 'rendo-gemma.gradle'"))fs.writeFileSync(appBuild,appGradle+"\napply from: 'rendo-gemma.gradle'\n");
+  const appGradle=fs.readFileSync(appBuild,'utf8');
+  const configuredApp=configureAppGradle(appGradle);if(configuredApp!==appGradle)fs.writeFileSync(appBuild,configuredApp);
 
   const strings = path.join(native, 'app/src/main/res/values/strings.xml');
   fs.writeFileSync(strings, configureAppName(fs.readFileSync(strings, 'utf8'), config.appName));
@@ -136,7 +160,7 @@ function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
   console.log('Android project prepared: adaptive MainActivity, current web assets synced, native icons generated.');
 }
 
-module.exports = { configureManifest, configureGradle, configureAppName, prepare };
+module.exports = { configureManifest, configureGradle, configureAppName, configureToolchain, configureAppGradle, prepare };
 
 if (require.main === module) {
   try {

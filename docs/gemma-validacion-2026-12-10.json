@@ -1,0 +1,37 @@
+{
+  "model": "Gemma 4 E2B",
+  "realInference": true,
+  "passed": true,
+  "cases": [
+    "El registro abre el entrenador integrado",
+    "Descarga HTTPS real pausada con conservación del archivo parcial",
+    "Descarga HTTPS reanudada desde los bytes conservados",
+    "Modelo real transferido por streaming al almacenamiento privado de la app",
+    "Verificación SHA-256 y carga real de Gemma 4 E2B con LiteRT-LM",
+    "Respuesta real de Gemma sin red usando el perfil del usuario",
+    "El motor libera memoria al volver al entrenamiento"
+  ],
+  "errors": [],
+  "resumedBytes": 3611302,
+  "status": {
+    "model": "Gemma 4 E2B",
+    "supported": true,
+    "phase": "ready",
+    "error": "",
+    "busy": false,
+    "downloadedBytes": 2588147712,
+    "progressBytes": 2588147712,
+    "totalBytes": 2588147712,
+    "verified": true,
+    "ready": true,
+    "freeBytes": 7887302656,
+    "totalMemoryBytes": 2067865600
+  },
+  "answer": "Tu nombre de usuario es Ana Gemma.",
+  "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48620364489",
+  "commit": "b3d433218d4198a497cc19760ac47b3e11680982",
+  "sdk": "0.19.1",
+  "modelSha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+  "buildToolchain": "AGP 8.9.2 / Gradle 8.11.1",
+  "scope": "Inferencia real en emulador; no certifica recomendaciones ni rendimiento en telefonos fisicos."
+}

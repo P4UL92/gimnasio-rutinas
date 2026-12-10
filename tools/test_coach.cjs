@@ -26,7 +26,7 @@ const {createServer}=require('./serve.cjs');
    await page.locator('#coach-question').fill('Resume mi progreso.');await page.locator('#coach-send').click();
    await page.getByText('Respuesta local de prueba.',{exact:true}).waitFor();
    const call=await page.evaluate(()=>window.__gemmaCalls.find(x=>typeof x==='object'));
-   assert.equal(call.prompt,'Resume mi progreso.');assert.ok(JSON.parse(call.context).ejercicios.length>0);
+   const data=JSON.parse(call.context);assert.equal(call.prompt,'Resume mi progreso.');assert.ok(data.ejercicios.length>0);assert.equal(typeof data.ejercicios[0].carga,'number');assert.ok(data.calentamiento.length>0);assert.ok(data.calentamiento[0].paso.length>0);
    await page.evaluate(()=>{window.__gemmaState={...window.__gemmaState,ready:false,phase:'downloading',busy:true,downloadedBytes:1294073856};window.__gemmaListeners.status(window.__gemmaState);});
    await page.locator('#coach-pause').click();assert.equal(await page.evaluate(()=>window.__gemmaCalls.includes('cancel')),true);
    await page.evaluate(()=>{window.__gemmaState={...window.__gemmaState,phase:'error',busy:false,error:'Sin conexión. Puedes reanudar.'};window.__gemmaListeners.status(window.__gemmaState);});

@@ -60,6 +60,10 @@ async function main(){
   const answer=await page.locator('.coach-message-model p').last().textContent();report.answer=answer;
   assert.ok(answer.length>0);assert.match(answer,/Ana/i);assert.doesNotMatch(answer,/no pudo|No se pudo|tiempo disponible|Preparando respuesta/);
   assert.deepEqual(report.errors,[]);photo('offline-answer');record('Respuesta real de Gemma sin red usando el perfil del usuario');
+  await page.locator('#coach-question').fill('Explica con detalle cada ejercicio de mi rutina de hoy, usando los datos proporcionados.');await page.locator('#coach-send').click();
+  await page.waitForFunction(()=>{const p=[...document.querySelectorAll('.coach-message-model p')].at(-1);return p&&p.textContent!=='Preparando respuesta…'&&!document.getElementById('coach-stop').hidden;},null,{timeout:150000,polling:250});
+  await page.locator('#coach-stop').click();await page.waitForFunction(()=>!document.getElementById('coach-send').disabled,null,{timeout:30000,polling:250});
+  assert.match(await page.locator('.coach-message-model p').last().textContent(),/detenida/i);record('Cancelación real de una respuesta en curso sin bloquear el entrenador');
   await page.locator('#coach-back').click();await page.locator('#screen-home').waitFor({state:'visible'});
   await page.waitForFunction(async()=>!(await Capacitor.Plugins.RendoGemma.status()).ready,null,{timeout:30000,polling:500});record('El motor libera memoria al volver al entrenamiento');
   report.passed=true;
