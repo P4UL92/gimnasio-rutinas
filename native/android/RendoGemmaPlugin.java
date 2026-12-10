@@ -38,12 +38,12 @@ public class RendoGemmaPlugin extends Plugin {
     }
     @PluginMethod public void status(PluginCall call){call.resolve(snapshot());}
     @PluginMethod public void prepare(PluginCall call){
-        if(!supported()){call.reject("Gemma requiere Android de 64 bits.","UNSUPPORTED_DEVICE");return;}
-        if(!busy.compareAndSet(false,true)){call.reject("Gemma ya está trabajando.","BUSY");return;}
+        if(!supported()){call.reject("El asistente requiere Android de 64 bits.","UNSUPPORTED_DEVICE");return;}
+        if(!busy.compareAndSet(false,true)){call.reject("El asistente ya está trabajando.","BUSY");return;}
         stop.set(false);error="";wake(true);
         worker.execute(()->{String failureCode=null;
             try{store.prepare(stop,this::update);if(stop.get())throw new CancellationException();initialize();}
-            catch(Throwable t){error=stop.get()?"Preparación pausada. Puedes reanudarla.":"No se pudo preparar Gemma: "+safeMessage(t);update(stop.get()?"paused":"error",0);failureCode=stop.get()?"CANCELLED":"PREPARE_FAILED";}
+            catch(Throwable t){error=stop.get()?"Preparación pausada. Puedes reanudarla.":"No se pudo preparar el asistente: "+safeMessage(t);update(stop.get()?"paused":"error",0);failureCode=stop.get()?"CANCELLED":"PREPARE_FAILED";}
             finally{busy.set(false);wake(false);if(!destroyed)notifyListeners("status",snapshot());}
             if(failureCode!=null)call.reject(error,failureCode);else call.resolve(snapshot());});
     }
@@ -52,7 +52,7 @@ public class RendoGemmaPlugin extends Plugin {
     @PluginMethod public void generate(PluginCall call){
         String prompt=call.getString("prompt","");String context=call.getString("context","");String id=call.getString("requestId","");
         if(prompt.trim().isEmpty()||prompt.length()>1600||context.length()>6500||!id.matches("[a-zA-Z0-9-]{1,64}")){call.reject("Consulta inválida.","INVALID_INPUT");return;}
-        if(!store.ready()){call.reject("Es necesario preparar Gemma antes de consultar.","MODEL_MISSING");return;}
+        if(!store.ready()){call.reject("Es necesario preparar el asistente antes de consultar.","MODEL_MISSING");return;}
         if(!busy.compareAndSet(false,true)){call.reject("Espera a que termine la respuesta actual.","BUSY");return;}
         stop.set(false);error="";wake(true);
         worker.execute(()->{
@@ -71,7 +71,7 @@ public class RendoGemmaPlugin extends Plugin {
                 if(!done.await(180,TimeUnit.SECONDS)){conversation.cancelProcess();throw new TimeoutException("La respuesta superó el tiempo disponible.");}
                 if(stop.get())throw new CancellationException();if(failure[0]!=null)throw new RuntimeException(failure[0]);
                 response=new JSObject();response.put("text",result.toString());response.put("model","Gemma 4 E2B");
-            } catch(Throwable t){error=stop.get()?"Respuesta detenida.":"Gemma no pudo responder: "+safeMessage(t);failureCode=stop.get()?"CANCELLED":"INFERENCE_FAILED";}
+            } catch(Throwable t){error=stop.get()?"Respuesta detenida.":"El asistente no pudo responder: "+safeMessage(t);failureCode=stop.get()?"CANCELLED":"INFERENCE_FAILED";}
             finally{if(conversation!=null){conversation.close();conversation=null;}busy.set(false);wake(false);update(engine!=null?"ready":"error",0);}
             // Complete the bridge call only after cleanup publishes the idle state.
             // Otherwise JS can refresh while busy is still true and retain that stale snapshot.

@@ -28,6 +28,8 @@ async function main(){
   await page.locator('#profile-onboarding-dialog').waitFor({state:'visible'});
   await page.locator('#profile-name-input').fill('Ana Gemma');await page.locator('#btn-save-profile').click();
   await page.locator('#screen-coach').waitFor({state:'visible'});record('El registro abre el entrenador integrado');
+  await page.evaluate(()=>RendoLegal.open('privacy'));await page.locator('#legal-dialog').waitFor({state:'visible'});
+  run('shell','input','keyevent','4');await page.locator('#legal-dialog').waitFor({state:'hidden'});record('Privacidad accesible y cierre con Atrás en Android');
   let previous=0;
   for(let attempt=0;attempt<2;attempt++){
    await page.locator('#coach-prepare').click();

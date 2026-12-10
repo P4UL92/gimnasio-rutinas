@@ -1064,7 +1064,8 @@
           <div class="form-row-3">
             <div class="form-field">
               <label for="profile-age-input">Edad (años)</label>
-              <input type="number" id="profile-age-input" min="14" max="95" value="28" required="">
+              <input type="number" id="profile-age-input" min="18" max="95" value="28" required="" aria-describedby="profile-adult-help">
+              <small id="profile-adult-help">Para personas adultas, de 18 años o más.</small>
             </div>
             <div class="form-field">
               <label for="profile-weight-input">Peso Corporal (kg)</label>
@@ -2183,4 +2184,4 @@
   <script src="app.js"></script>
 
 
-<div id="ui-action-feedback" class="ui-action-feedback" role="status" aria-live="polite"></div><script src="interface.js"></script><script src="coach.js"></script></body></html>
+<div id="ui-action-feedback" class="ui-action-feedback" role="status" aria-live="polite"></div><script src="interface.js"></script><script src="coach.js"></script><script src="legal-content.js"></script><script src="legal.js"></script></body></html>

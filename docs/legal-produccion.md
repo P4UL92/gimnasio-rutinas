@@ -1,0 +1,34 @@
+# Documentos legales y publicación de Rendo Fit
+
+Decisiones del titular en esta conversación: distribución internacional, incluido Perú; público adulto; identidad, domicilio y correo del responsable pendientes. Estado de los documentos: **borrador**, sin aceptación contractual activada. No constituyen una certificación de cumplimiento en todos los países.
+
+## Nombre del asistente y licencia del modelo
+
+La función puede usar el nombre comercial «Asistente personal de Rendo Fit». El modelo subyacente conserva su identidad: Gemma 4 E2B, Google DeepMind / Gemma Team. La [licencia oficial de Gemma 4 es Apache 2.0](https://gemma.ai/resources/apache-2/); la ficha de la revisión fijada del bundle también declara `apache-2.0`. Los [términos de otras generaciones de Gemma](https://gemma.ai/resources/terms/) remiten expresamente a esa licencia para Gemma 4 y no deben confundirse con ella.
+
+Apache 2.0 permite el uso comercial y no exige que cada botón lleve el nombre del modelo. Deben acompañarse la licencia y los avisos aplicables, conservarse las atribuciones y documentarse modificaciones cuando corresponda. No concede un aval ni una licencia general sobre marcas o logotipos de Google. La app no debe atribuirse el entrenamiento original del modelo. Cambiar textos de interfaz no cambia los pesos. El uso local no tiene un pago por consulta al proveedor del modelo; distribución, alojamiento y tiendas pueden generar costes separados. Las condiciones de los componentes de terceros siguen vigentes.
+
+Se conservan créditos y textos originales del SDK en `assets/licenses/` y ahora se pueden leer desde Registro, Ajustes y el pie de página. La [guía de Apache](https://www.apache.org/foundation/license-faq.html) explica redistribución y componentes con avisos adicionales. La licencia del modelo no exige por sí misma abrir el código independiente de la app; la licencia MIT que ya tiene este repositorio es una decisión separada y no desaparece al ofuscar una compilación.
+
+## Perú y mercados internacionales
+
+La base propuesta incluye la [Ley 29733](https://www.minsa.gob.pe/Recursos/OGTI/SINADEF/Ley-29733.pdf) y su [reglamento DS 016-2024-JUS](https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus), vigente desde marzo de 2025. Deben concretarse responsable, finalidades, base jurídica, conservación, destinatarios, derechos y contactos. El formulario actual permite registrar restricciones físicas y otros datos que pueden revelar salud; no basta con una casilla general de términos para resolver el consentimiento que corresponda. No se debe presumir que toda arquitectura local está exenta de obligaciones ni que automáticamente crea un banco de datos en un servidor del desarrollador: hay que analizar los tratamientos efectivos. Si corresponde inscribir un banco, la [ANPD informa que el trámite es gratuito](https://www.gob.pe/8060-inscribir-banco-de-datos-en-el-registro-nacional-de-proteccion-de-datos-personales).
+
+También se consideran los derechos del consumidor. Las condiciones no pueden eliminar derechos imperativos mediante una exoneración total o una jurisdicción exclusiva perjudicial. Debe determinarse la obligación y el funcionamiento real del Libro de Reclamaciones según la oferta comercial. Véanse la [información de Indecopi sobre comercio electrónico](https://www.gob.pe/institucion/indecopi/noticias/1286430-comercios-electronicos-tambien-estan-obligados-a-contar-con-libro-de-reclamaciones-activo-y-visible) y la [actualización del Código mediante DL 1729](https://www.gob.pe/institucion/indecopi/noticias/1352010-por-primera-vez-el-codigo-de-proteccion-del-consumidor-introduce-cambios-para-garantizar-un-comercio-electronico-sin-practicas-abusivas).
+
+Para distribución internacional, una cláusula general no acredita cumplimiento universal. Deben revisarse los países habilitados en la tienda, sus normas obligatorias, el idioma y la edad/capacidad legal exigible. Si se dirigen servicios a personas en la UE o se monitoriza su comportamiento allí, hay que analizar el RGPD según su ámbito territorial; véanse las [directrices del EDPB](https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_3_2018_territorial_scope_after_public_consultation_en_1.pdf) y el [artículo 9 sobre categorías especiales](https://eur-lex.europa.eu/eli/reg/2016/679/). No se habilitan menores como público objetivo en esta versión.
+
+## Implementación preparada y pendientes reales
+
+`legal-content.js` es la fuente común de los documentos. `npm run legal:build` genera `terms.html` y `privacy.html`, páginas sin inicio de sesión, además del lector dentro de la app. Las páginas conservan un aviso visible de borrador. El registro establece mínimo de 18 años; esto es una restricción declarativa del formulario, no una verificación de identidad. No se solicitan aceptaciones de textos incompletos ni se simula envío de solicitudes legales.
+
+Antes del lanzamiento se necesita:
+
+1. Completar y verificar nombre/razón social, domicilio, país de establecimiento y contacto del responsable; definir los canales efectivos de derechos y reclamos.
+2. Revisar la oferta y los tratamientos por mercado, incluidos datos de salud, terceros de descarga/alojamiento, posibles transferencias y conservación. Definir consentimiento granular, retiro y prueba cuando corresponda. El asistente usa información local; la descarga del modelo sí hace una conexión a terceros con datos técnicos de red.
+3. Finalizar y aprobar documentos; implementar aceptación expresa de términos versionados antes del uso cuando se requiera, sin casillas premarcadas ni consentimiento de datos unido al contrato. Atender también usuarios existentes y cambios materiales. La versión borrador no implementa ese paso definitivo.
+4. Publicar la política definitiva en una URL HTTPS pública y estable, habilitar los mercados revisados y completar las declaraciones de [Seguridad de datos](https://support.google.com/googleplay/android-developer/answer/10787469) y [Salud y actividad física](https://support.google.com/googleplay/android-developer/answer/14738291) de Google Play.
+5. Para el chat generativo, completar y probar el canal de reporte dentro de la app y las medidas de prevención de contenido restringido que exige [Google Play](https://support.google.com/googleplay/android-developer/answer/13985936). La advertencia de que la IA puede equivocarse y la instrucción del modelo no sustituyen esas medidas. Este canal todavía no está implementado; requiere un destinatario operativo.
+6. Completar firma y publicación de producción. Las compilaciones de prueba y el AAB sin firma no equivalen a una app publicada.
+
+`npm run legal:check -- --production` devuelve un resultado no apto mientras estos puntos sigan pendientes. Es una barrera informativa explícita, no una revisión jurídica automatizada ni una certificación de tienda.

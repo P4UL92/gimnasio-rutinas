@@ -127,7 +127,7 @@
       button.classList.toggle('is-active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     });
     const title = document.getElementById('header-screen-title');
-    if(title) title.textContent = ({home:'Tu espacio',plan:'Tu semana',stats:'Tu progreso',coach:'Tu entrenador',hub:'Tus ajustes',profile:'Mi perfil'})[state.activeScreen] || 'Entrenamiento';
+    if(title) title.textContent = ({home:'Tu espacio',plan:'Tu semana',stats:'Tu progreso',coach:'Tu asistente',hub:'Tus ajustes',profile:'Mi perfil'})[state.activeScreen] || 'Entrenamiento';
     const days = document.getElementById('day-tabs-nav');
     const weekSlot = document.querySelector('.today-week-slot');
     if(state.activeScreen==='home') {weekSlot.append(days);days.hidden=false;}

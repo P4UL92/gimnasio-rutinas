@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rendo-fit-v40';
+const CACHE_NAME = 'rendo-fit-v41';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,13 @@ const ASSETS = [
   './interface.js',
   './launch-intro.js',
   './coach.js',
+  './legal-content.js',
+  './legal.js',
+  './terms.html',
+  './privacy.html',
+  './assets/licenses/gemma4-notice.txt',
+  './assets/licenses/litert-lm-LICENSE.txt',
+  './assets/licenses/litert-lm-NOTICE.txt',
   './routines-data.js',
   './visual-engine.js',
   './app.js',

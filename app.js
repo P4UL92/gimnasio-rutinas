@@ -6585,7 +6585,7 @@
     const SCREEN_TITLES = {
       plan: 'Entrenamiento',
       stats: 'Estadísticas',
-      coach: 'Tu entrenador',
+      coach: 'Tu asistente',
       hub: 'Configuración',
       profile: 'Mi Perfil',
       workout: 'Entrenamiento'
