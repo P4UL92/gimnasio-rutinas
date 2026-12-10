@@ -22,6 +22,7 @@ const {createServer}=require('./serve.cjs');
    await page.locator('#screen-coach').waitFor({state:'visible'});
    assert.equal(await page.locator('#coach-send').isDisabled(),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.equal(await page.locator('.coach-nav-icon').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
    await page.locator('#coach-prepare').click();await page.waitForFunction(()=>!document.getElementById('coach-send').disabled);
    await page.locator('#coach-question').fill('Resume mi progreso.');await page.locator('#coach-send').click();
    await page.getByText('Respuesta local de prueba.',{exact:true}).waitFor();
