@@ -1,0 +1,15 @@
+Rendo Fit — Entrenador integrado
+
+Gemma 4 E2B is developed by Google DeepMind / the Gemma Team.
+Model: https://huggingface.co/google/gemma-4-E2B-it
+Deployment bundle: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+License identified in the model card: Apache License 2.0.
+The model is fetched directly from its pinned upstream revision during setup.
+
+LiteRT-LM is developed by Google AI Edge and licensed under Apache License 2.0.
+Source: https://github.com/google-ai-edge/LiteRT-LM
+The original SDK license and third-party notices are included alongside this file:
+litert-lm-LICENSE.txt and litert-lm-NOTICE.txt.
+
+These credits identify the underlying technology. They do not imply endorsement
+of Rendo Fit or certification of generated fitness advice by Google.

@@ -6546,8 +6546,8 @@
   // =========================================================================
   // Módulo Focus UI v1.8 & v2.0: Navegación Direccional Multi-Pantalla y Menú Principal
   // =========================================================================
-  const SCREENS_ORDER = ['home', 'plan', 'workout', 'stats', 'hub', 'profile'];
-  const MAIN_SCREENS_ORDER = ['home', 'plan', 'stats', 'hub', 'profile'];
+  const SCREENS_ORDER = ['home', 'plan', 'workout', 'stats', 'coach', 'hub', 'profile'];
+  const MAIN_SCREENS_ORDER = ['home', 'plan', 'stats', 'coach', 'hub', 'profile'];
 
   function syncScreenVisibility(direction = 'right') {
     const activeScreen = SCREENS_ORDER.includes(state.activeScreen) ? state.activeScreen : 'plan';
@@ -6585,6 +6585,7 @@
     const SCREEN_TITLES = {
       plan: 'Entrenamiento',
       stats: 'Estadísticas',
+      coach: 'Tu entrenador',
       hub: 'Configuración',
       profile: 'Mi Perfil',
       workout: 'Entrenamiento'

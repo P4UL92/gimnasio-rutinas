@@ -57,7 +57,7 @@ function configureGradle(variables, build) {
     throw new Error('Review Android Gradle configuration before upgrading the target SDK.');
   }
   return {
-    variables: variables.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
+    variables: variables.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 24').replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36')
       .replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36'),
     build: build.replace(/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.9.2')
   };
@@ -116,9 +116,14 @@ function prepare(root = path.resolve(__dirname, '..'), settings = {}) {
 
   const javaDir = path.join(native, 'app/src/main/java', ...config.appId.split('.'));
   fs.mkdirSync(javaDir, {recursive:true});
-  for (const file of ['MainActivity.java', 'RendoAppearancePlugin.java']) {
+  for (const file of ['MainActivity.java', 'RendoAppearancePlugin.java', 'RendoGemmaPlugin.java', 'GemmaModelStore.java']) {
     fs.copyFileSync(path.join(root, 'native/android', file), path.join(javaDir, file));
   }
+
+  fs.copyFileSync(path.join(root,'native/android/rendo-gemma.gradle'),path.join(native,'app/rendo-gemma.gradle'));
+  const appBuild=path.join(native,'app/build.gradle');
+  let appGradle=fs.readFileSync(appBuild,'utf8');
+  if(!appGradle.includes("apply from: 'rendo-gemma.gradle'"))fs.writeFileSync(appBuild,appGradle+"\napply from: 'rendo-gemma.gradle'\n");
 
   const strings = path.join(native, 'app/src/main/res/values/strings.xml');
   fs.writeFileSync(strings, configureAppName(fs.readFileSync(strings, 'utf8'), config.appName));

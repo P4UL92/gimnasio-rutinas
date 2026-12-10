@@ -1,0 +1,56 @@
+name: Gemma real on Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['coach.js', 'native/android/*Gemma*', 'native/android/rendo-gemma.gradle', 'tools/test_gemma_native.cjs', 'tools/fetch_gemma_model.cjs', '.github/workflows/gemma-inference.yml']
+permissions:
+  contents: read
+concurrency:
+  group: gemma-real-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v7
+        with: {node-version: '24', cache: npm}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: package-lock.json}
+      - run: npm ci
+      - run: npm run test:native-unit
+      - name: Install SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - run: npm run android:build:protected
+      - name: Download pinned real model and verify hash
+        run: timeout --signal=KILL 20m node tools/fetch_gemma_model.cjs
+      - name: Enable KVM
+        run: sudo chown "$USER" /dev/kvm
+      - name: Run actual inference in installed app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          avd-name: RendoFit_Audit_Gemma35
+          emulator-build: '13823996'
+          ram-size: '6144M'
+          disk-size: '12G'
+          cores: 2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            timeout --signal=KILL 3m node tools/install_native_test_apk.cjs emulator-5554 android/app/build/outputs/apk/debug/app-debug.apk
+            timeout --signal=KILL 15m node tools/test_gemma_native.cjs emulator-5554
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gemma-real-evidence
+          path: .git/native-validation/gemma/native/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn

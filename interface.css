@@ -553,3 +553,22 @@ dialog :is(.sunday-badge-ready,.sunday-badge-blocked) { color: var(--ui-ink) !im
 .focus-clock-label { color: var(--ui-ink) !important; }
 .trophy-celebration-dialog { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; }
 .trophy-celebration-content { border-color: var(--ui-line); box-shadow: none; }
+
+/* Gemma is a main destination. All surfaces use the active day/night palette. */
+.coach-home-card,.coach-model-card,.coach-chat {padding:clamp(18px,4vw,32px);border:1px solid var(--ui-line);border-radius:24px;background:var(--ui-surface);color:var(--ui-ink);margin:24px 0;min-width:0}
+.coach-home-card {display:flex;align-items:center;justify-content:space-between;gap:20px}
+.coach-home-card h2,.coach-model-card h2 {margin:8px 0}
+.coach-home-card p,.coach-model-card p,.coach-disclaimer {color:var(--ui-muted);line-height:1.6}
+.coach-controls,.coach-suggestions {display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.coach-suggestions button {border:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-ink);padding:12px 14px;border-radius:16px;cursor:pointer}
+#screen-coach button:disabled {opacity:.55;cursor:default}
+#coach-progress {width:100%;height:14px;accent-color:var(--accent-emerald)}
+#coach-question {display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:1px solid var(--ui-line);border-radius:16px;resize:vertical;background:var(--ui-bg);color:var(--ui-ink);font:inherit;min-height:100px}
+.coach-message {padding:16px 18px;border:1px solid var(--ui-line);border-radius:18px;margin:14px 0;max-width:100%;overflow-wrap:anywhere;background:var(--ui-bg)}
+.coach-message p {white-space:pre-wrap;line-height:1.65;margin:10px 0 0}
+.coach-message-user {border-inline-start:4px solid var(--accent-emerald)}
+.coach-empty,.coach-disclaimer {font-size:.9rem;color:var(--ui-muted)}
+.coach-nav-icon {color:inherit;font-size:1.7rem}
+#screen-coach [hidden] {display:none!important}
+@media(max-width:820px){#bottom-app-nav {grid-template-columns:repeat(4,minmax(0,1fr))}.coach-home-card {align-items:stretch;flex-direction:column}}
+@media(max-width:400px){#bottom-app-nav {padding-inline:6px;gap:2px}#bottom-app-nav .bottom-nav-btn {padding-inline:2px}#bottom-app-nav .bottom-nav-label {font-size:.65rem;max-width:none}.coach-chat .section-heading {align-items:flex-start;flex-direction:column;gap:12px}}

@@ -23,7 +23,10 @@
     "android:release": "node tools/android_toolchain.cjs --release",
     "test:native-unit": "node tools/test_android_prepare.cjs && node tools/test_android_icons.cjs && node tools/test_native_lifecycle.cjs && node tools/test_native_lifecycle.cjs --legacy",
     "test:native": "node tools/test_native_android.cjs",
-    "test:intro": "node tools/test_launch_intro.cjs"
+    "test:intro": "node tools/test_launch_intro.cjs",
+    "test:coach": "node tools/test_coach.cjs",
+    "test:gemma-native": "node tools/test_gemma_native.cjs",
+    "gemma:model": "node tools/fetch_gemma_model.cjs"
   },
   "keywords": [
     "gym",

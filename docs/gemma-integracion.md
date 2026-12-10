@@ -1,0 +1,37 @@
+# Gemma 4 E2B en Rendo Fit
+
+Gemma es parte de la aplicación Android: el motor se incluye en todas las compilaciones, «Entrenador» es una pantalla de navegación principal y también se accede desde Hoy. No hay un interruptor de activación, módulo de Herramientas opcionales ni dependencia de AI Edge Gallery o de una app externa. El registro inicial lleva a la preparación del entrenador.
+
+## Preparación y uso
+
+La primera preparación descarga el modelo dentro de la app, con progreso, pausa y reanudación. Son 2.588.147.712 bytes, aproximadamente 2,59 GB; conviene usar Wi-Fi y mantener la app en primer plano. La descarga se pausa al salir a segundo plano. El archivo permanece en almacenamiento privado excluido de copias de seguridad. Una descarga necesaria del componente no es una suscripción ni una activación opcional de la función.
+
+Se fija la revisión `2e12bfd869b2962984f97a1f2a26807316d534cc` del [bundle LiteRT de Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm). El hash esperado es `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`. Se valida tamaño, rangos de reanudación y SHA-256 antes de ponerlo a disposición del motor. Una interrupción entre el renombrado final y el comprobante se recupera sin volver a descargar todo el archivo. No se aceptan rutas ni URL arbitrarias desde JavaScript.
+
+Después de la preparación, las consultas se procesan localmente. No se envían el perfil, los registros ni las conversaciones a una API de inferencia. El motor usa un hilo de trabajo y dos hilos CPU para evitar bloquear la interfaz. La conversación permite detener una respuesta y limpiar su contenido; se conserva solamente durante la sesión. Al abandonar Entrenador o pasar a segundo plano se libera el motor para reducir la presión de memoria.
+
+## Funciones implementadas
+
+- Consulta en español sobre la rutina, el calentamiento y el progreso registrado.
+- Contexto estructurado con nombre, día seleccionado, ejercicios, cargas y unidades, series completadas, sesiones recientes y parte del catálogo.
+- Respuestas progresivas desde LiteRT-LM, con estados de carga, errores y cancelación.
+- Texto generado mostrado como texto literal, sin ejecutar HTML ni herramientas. El modelo no puede modificar cargas, rutinas, registros ni logros.
+- Navegación y superficies adaptadas a los temas de la aplicación.
+
+Esta integración inicial es conversacional. No implementa todavía identificación fotográfica de máquinas, valoración clínica ni conteo por cámara. La capacidad multimodal del modelo no equivale a tener esas funciones desarrolladas y verificadas en Rendo Fit.
+
+## Requisitos y SDK
+
+El AAR oficial exige Android API 24 o superior. La aplicación pasa a declarar ese mínimo y empaqueta `arm64-v8a` y `x86_64`; no se ofrece una compilación de 32 bits con una IA ficticia. El consumo y la velocidad dependen del dispositivo y de la memoria disponible; una versión Android compatible no garantiza rendimiento suficiente.
+
+Se fija `com.google.ai.edge.litertlm:litertlm-android:0.19.1`. Se comprobó que 0.20.1 publica clases Java 25, incompatibles con el JDK 21 del proyecto. 0.19.1 se compila con la cadena actual y proporciona la API real de Gemma. La configuración está en `native/android/rendo-gemma.gradle` y se restaura al regenerar Android.
+
+Fuentes: [SDK Kotlin/Android](https://developers.google.com/edge/litert-lm/android), [repositorio LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), [modelo Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it). Se incluyen las licencias y avisos del SDK en `assets/licenses/`.
+
+## Validación
+
+`npm run test:coach` comprueba la interfaz con un puente simulado: cuatro tamaños/temas, preparación, progreso, pausa, error, contexto real, respuestas, limpieza y navegación. Esas respuestas simuladas no acreditan inferencia.
+
+`npm run test:native-unit` comprueba la regeneración Android y el puente existente. La compilación local del APK protegido con LiteRT-LM 0.19.1 terminó correctamente; las pruebas generales web también aprobaron.
+
+El flujo `Gemma real on Android` descarga los pesos fijados, verifica su hash y los transfiere por streaming al almacenamiento privado de un emulador dedicado. La app vuelve a verificar SHA-256, carga el motor y responde con el perfil real de prueba en modo avión. También se comprueba la liberación de memoria. Ese recorrido debe completarse antes de afirmar que la inferencia real está validada. No debe confundirse una compilación correcta con una respuesta del modelo.

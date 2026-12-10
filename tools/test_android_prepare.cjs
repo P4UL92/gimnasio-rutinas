@@ -26,7 +26,7 @@ assert.equal(configureManifest(permissions, 'com.p4ul92.gimnasiorutinas'), permi
 
 console.log('PASS: Configuración de AndroidManifest verificada.');
 const gradle = configureGradle('ext { minSdkVersion = 23; compileSdkVersion = 35; targetSdkVersion = 35 }', "classpath 'com.android.tools.build:gradle:8.7.2'");
-assert.match(gradle.variables, /minSdkVersion = 23/);
+assert.match(gradle.variables, /minSdkVersion = 24/);
 assert.match(gradle.variables, /compileSdkVersion = 36/);
 assert.match(gradle.variables, /targetSdkVersion = 36/);
 assert.match(gradle.build, /gradle:8\.9\.2/);

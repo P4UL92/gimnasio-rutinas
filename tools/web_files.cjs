@@ -2,5 +2,5 @@
 module.exports = Object.freeze([
   'index.html', 'styles.css', 'interface.css', 'interface-theme.js',
   'routines-data.js', 'visual-engine.js', 'app.js', 'interface.js',
-  'manifest.json', 'sw.js', 'webview-update.html', 'launch-intro.js'
+  'manifest.json', 'sw.js', 'webview-update.html', 'launch-intro.js', 'coach.js'
 ]);
