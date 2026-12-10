@@ -17,8 +17,27 @@ async function main(){
  let device,page;
  const record=name=>{report.cases.push(name);fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log('PASS: '+name);};
  const photo=name=>fs.writeFileSync(path.join(out,name+'.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p'],{timeout:30000,killSignal:'SIGKILL'}));
+ async function attach(){
+  const devices=await _android.devices();device=devices.find(d=>d.serial()===serial);assert.ok(device);
+  const view=await device.webView({pkg:PKG},{timeout:60000});page=await view.page();page.setDefaultTimeout(60000);
+  page.on('pageerror',e=>report.errors.push(e.message));await page.waitForFunction(()=>window.RendoCoach&&window.GymApp);
+ }
  try{
   run('shell','pm','clear',PKG);
+  run('shell','wm','dismiss-keyguard');run('shell','am','start','-W','-n',PKG+'/.MainActivity');await attach();
+  await page.locator('#profile-onboarding-dialog').waitFor({state:'visible'});
+  await page.locator('#profile-name-input').fill('Ana Gemma');await page.locator('#btn-save-profile').click();
+  await page.locator('#screen-coach').waitFor({state:'visible'});record('El registro abre el entrenador integrado');
+  let previous=0;
+  for(let attempt=0;attempt<2;attempt++){
+   await page.locator('#coach-prepare').click();
+   await page.waitForFunction(async before=>{const s=await Capacitor.Plugins.RendoGemma.status();return s.phase==='downloading'&&s.downloadedBytes>before+262144;},previous,{timeout:90000,polling:500});
+   await page.locator('#coach-pause').click();
+   await page.waitForFunction(async()=>{const s=await Capacitor.Plugins.RendoGemma.status();return s.phase==='paused'&&!s.busy;},null,{timeout:45000,polling:500});
+   const s=await page.evaluate(()=>Capacitor.Plugins.RendoGemma.status());assert.ok(s.downloadedBytes>previous&&s.downloadedBytes<BYTES);previous=s.downloadedBytes;
+   record(attempt===0?'Descarga HTTPS real pausada con conservación del archivo parcial':'Descarga HTTPS reanudada desde los bytes conservados');
+  }
+  report.resumedBytes=previous;run('shell','am','force-stop',PKG);await Promise.race([device.close(),new Promise(r=>setTimeout(r,3000))]);device=null;
   run('shell','run-as',PKG,'mkdir','-p','no_backup/gemma4-e2b');
   // Stream the pinned bytes into the actual private directory; prepare() still
   // performs its own SHA-256 and atomic finalization on the Android filesystem.
@@ -29,13 +48,7 @@ async function main(){
   assert.equal(Number(run('shell','run-as',PKG,'stat','-c','%s','no_backup/gemma4-e2b/model.part')),BYTES);
   record('Modelo real transferido por streaming al almacenamiento privado de la app');
   run('shell','wm','dismiss-keyguard');run('shell','am','start','-W','-n',PKG+'/.MainActivity');
-  const devices=await _android.devices();device=devices.find(d=>d.serial()===serial);assert.ok(device);
-  const view=await device.webView({pkg:PKG},{timeout:60000});page=await view.page();page.setDefaultTimeout(60000);
-  page.on('pageerror',e=>report.errors.push(e.message));
-  await page.waitForFunction(()=>window.RendoCoach&&window.GymApp);
-  await page.locator('#profile-onboarding-dialog').waitFor({state:'visible'});
-  await page.locator('#profile-name-input').fill('Ana Gemma');await page.locator('#btn-save-profile').click();
-  await page.locator('#screen-coach').waitFor({state:'visible'});record('El registro abre el entrenador integrado');
+  await attach();await page.evaluate(()=>GymApp.switchAppScreen('coach'));await page.locator('#screen-coach').waitFor({state:'visible'});
   await page.locator('#coach-prepare').click();
   await page.waitForFunction(()=>!document.getElementById('coach-send').disabled,null,{timeout:240000,polling:500});
   const status=await page.evaluate(()=>Capacitor.Plugins.RendoGemma.status());assert.equal(status.verified,true);assert.equal(status.ready,true);report.status=status;
