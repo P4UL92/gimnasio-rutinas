@@ -584,5 +584,34 @@ dialog :is(.sunday-badge-ready,.sunday-badge-blocked) { color: var(--ui-ink) !im
 .legal-document h3 {font-size:1rem;margin-top:24px}
 .legal-document pre {white-space:pre-wrap;overflow-wrap:anywhere;font: .8rem/1.5 monospace;max-width:100%}
 .legal-document>.ui-text-button {display:block;margin:10px 0;min-height:44px;text-align:start}
+/* Live technique review: camera and detector remain inside a dedicated modal. */
+.technique-entry {padding:24px;border:1px solid var(--ui-line);border-radius:22px;background:var(--ui-surface);color:var(--ui-ink);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.technique-entry h2 {margin:0 0 8px;font-size:1.3rem}.technique-entry p {margin:0;color:var(--ui-muted);line-height:1.6}
+#technique-dialog {width:min(1100px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:0;overflow:hidden;color:var(--ui-ink);background:var(--ui-surface)}
+#technique-dialog[open] {display:flex;flex-direction:column}#technique-dialog .dialog-header {flex:0 0 auto;margin:0;gap:12px}
+.technique-body {padding:0 24px 24px;overflow:auto;min-height:0;overscroll-behavior:contain;line-height:1.6}
+.technique-limits {color:var(--ui-muted);font-size:.84rem;line-height:1.6}
+.technique-setup {display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:18px 0}
+.technique-setup label {font-weight:600;min-width:0}.technique-setup select {display:block;width:100%;min-height:48px;margin-top:6px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-bg);color:var(--ui-ink);font:inherit;padding:10px;max-width:100%}
+.technique-consent {display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--ui-line);border-radius:12px;font-size:.9rem;background:var(--ui-soft)}
+.technique-consent input {flex:0 0 22px;width:22px;height:22px;accent-color:var(--accent-emerald);margin:3px 0}
+.technique-layout {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
+.technique-stage {position:relative;aspect-ratio:4/3;max-height:360px;max-height:min(46dvh,480px);overflow:hidden;background:#101512;border:1px solid var(--ui-line);border-radius:16px;min-width:0}
+.technique-stage video,.technique-stage canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.technique-stage.is-mirrored video,.technique-stage.is-mirrored canvas {transform:scaleX(-1)}
+#technique-stage-note {position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#101512;margin:0;padding:20px;text-align:center}
+#technique-camera-indicator {position:absolute;top:10px;left:10px;background:#101512;color:#fff;padding:4px 10px;font-size:.72rem;border:1px solid #fff;border-radius:20px}
+.technique-feedback {min-width:0}.technique-feedback h3 {margin-top:0;font-size:1.15rem}
+#technique-status {min-height:80px;border-inline-start:4px solid var(--accent-emerald);background:var(--ui-soft);padding:14px;color:var(--ui-ink);border-radius:0 12px 12px 0}
+.technique-metrics {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.technique-metrics div:last-child {grid-column:1/-1}
+.technique-metrics dt {color:var(--ui-muted);font-size:.78rem}.technique-metrics dd {font-size:1.5rem;font-weight:700;margin:4px 0;color:var(--ui-ink)}
+#technique-performance {font-size:.8rem;color:var(--ui-muted)}
+.technique-controls {flex:0 0 auto;display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:14px 24px;border-top:1px solid var(--ui-line);background:var(--ui-surface)}.technique-controls button {min-height:48px;white-space:normal;max-width:100%}
+.technique-controls .ui-secondary {border:1px solid var(--ui-line);color:var(--ui-ink);background:var(--ui-surface);padding:12px 16px;border-radius:14px;font-weight:600}
+.technique-controls .ui-primary {width:auto;flex:1 1 160px}
+@media(max-height:450px){#technique-dialog .dialog-header {padding:10px 18px}#technique-dialog .dialog-header h2 {font-size:1.1rem}#technique-dialog .ui-overline {margin:0 0 4px}.technique-controls {padding:8px 18px}}
+#technique-dialog button:disabled {opacity:.5;cursor:default}#technique-dialog [hidden] {display:none!important}
+#technique-summary {padding:16px;border:1px solid var(--ui-line);background:var(--ui-bg);border-radius:12px;margin-top:18px}
+@media(max-width:700px){.technique-entry {flex-direction:column;align-items:stretch}.technique-layout {grid-template-columns:1fr}.technique-body {padding-inline:18px}.technique-setup {grid-template-columns:1fr}.technique-controls {display:grid;grid-template-columns:1fr 1fr;padding-inline:18px}.technique-controls button {width:100%;min-width:0}#technique-explain {grid-column:1/-1}}
 @media(max-width:820px){#bottom-app-nav {grid-template-columns:repeat(4,minmax(0,1fr))}.coach-home-card {align-items:stretch;flex-direction:column}}
 @media(max-width:400px){#bottom-app-nav {padding-inline:6px;gap:2px}#bottom-app-nav .bottom-nav-btn {padding-inline:2px}#bottom-app-nav .bottom-nav-label {font-size:.65rem;max-width:none}.coach-chat .section-heading {align-items:flex-start;flex-direction:column;gap:12px}}

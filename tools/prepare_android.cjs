@@ -15,6 +15,14 @@ function configureManifest(xml, appId) {
     }
     const app = applications[0];
     let reordered = false;
+    if(![...doc.getElementsByTagName('uses-permission')].some(n=>n.getAttributeNS(androidNS,'name')==='android.permission.CAMERA')){
+      const permission=doc.createElement('uses-permission');permission.setAttributeNS(androidNS,'android:name','android.permission.CAMERA');doc.documentElement.insertBefore(permission,app);reordered=true;
+    }
+    for(const name of ['android.hardware.camera','android.hardware.camera.any','android.hardware.camera.autofocus']){
+      let feature=[...doc.getElementsByTagName('uses-feature')].find(n=>n.getAttributeNS(androidNS,'name')===name);
+      if(!feature){feature=doc.createElement('uses-feature');feature.setAttributeNS(androidNS,'android:name',name);doc.documentElement.insertBefore(feature,app);reordered=true;}
+      if(feature.getAttributeNS(androidNS,'required')!=='false'){feature.setAttributeNS(androidNS,'android:required','false');reordered=true;}
+    }
     for (const node of [...doc.documentElement.children]) {
       if (node.tagName === 'uses-permission' && (app.compareDocumentPosition(node) & 4)) {
         doc.documentElement.insertBefore(node, app);

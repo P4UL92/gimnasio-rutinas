@@ -14,6 +14,9 @@ const sampleManifest = `<?xml version="1.0" encoding="utf-8"?>
 </manifest>`;
 
 const updated = configureManifest(sampleManifest, 'com.p4ul92.gimnasiorutinas');
+assert.match(updated, /android.permission.CAMERA/);
+assert.ok(!updated.includes('android.permission.RECORD_AUDIO'));
+for(const name of ['android.hardware.camera','android.hardware.camera.any','android.hardware.camera.autofocus']) assert.ok(updated.includes(`android:name="${name}" android:required="false"`));
 assert.ok(!updated.includes('android:screenOrientation'), 'Debe permitir orientación y tamaño adaptables');
 assert.ok(updated.includes('android:windowSoftInputMode="adjustResize"'), 'El teclado debe reducir el área disponible');
 const locked = sampleManifest.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"');

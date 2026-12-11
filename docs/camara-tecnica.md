@@ -1,5 +1,7 @@
 # Viabilidad de una pantalla de revisión de técnica
 
+> Documento histórico de investigación previo a la integración. Para el estado actual, consultar [la función de cámara implementada](camara-integrada.md). Las referencias a ausencia de cámara en este documento describen la versión anterior.
+
 ## Resultado de la comprobación
 
 Gemma 4 E2B admite entrada visual. La [documentación de Gemma 4](https://gemma.ai/models/gemma-4/) contempla imágenes y vídeo; [LiteRT-LM Android](https://developers.google.com/edge/litert-lm/android) permite enviar imágenes con `Content.ImageBytes` o `Content.ImageFile` y configurar `visionBackend`. Se inspeccionó además el AAR **0.19.1 que usa Rendo Fit**: existen `Content.ImageBytes(byte[])`, `Contents.of(Content...)` y `EngineConfig.getVisionBackend()`. Por tanto, la viabilidad no depende solo de una descripción comercial del modelo.

@@ -13,7 +13,7 @@
   const $=id=>document.getElementById(id), runtime=window.Capacitor;
   const plugin=runtime?.isNativePlatform?.()?(runtime.registerPlugin?.('RendoGemma')||runtime.Plugins?.RendoGemma):null;
   let state={phase:'missing',ready:false,busy:false}, requestId='', generation=false, responseNode=null, connecting=false;
-  let transcript=[],statusRevision=0;
+  let transcript=[],statusRevision=0,techniqueActive=false,techniqueSummary=null;
   let hadProfile=!!app.getState().userProfile?.username;
   const labels={missing:'La primera preparación es necesaria para usar el asistente.',downloaded:'El modelo está guardado. Preparando el motor…',downloading:'Descargando el modelo del asistente…',verifying:'Verificando la integridad del modelo…',loading:'Cargando el asistente en el dispositivo…',ready:'El asistente está listo. Tus consultas se procesan en el teléfono.',paused:'Preparación pausada. Se conservaron los datos descargados.',generating:'El asistente está preparando tu respuesta…',error:'No se pudo completar la operación.'};
   function render(){
@@ -23,17 +23,17 @@
     const amount=state.phase==='verifying'?state.progressBytes:state.downloadedBytes;
     $('coach-progress').value=state.totalBytes?Math.min(100,100*amount/state.totalBytes):0;
     if(!$('coach-progress').hidden)$('coach-status').textContent+=' '+Math.floor($('coach-progress').value)+' %';
-    $('coach-prepare').hidden=!!state.ready;$('coach-prepare').disabled=!plugin||state.supported===false||state.busy||connecting;
+    $('coach-prepare').hidden=!!state.ready;$('coach-prepare').disabled=!plugin||state.supported===false||state.busy||connecting||techniqueActive;
     $('coach-prepare').textContent=state.verified?'Cargar asistente':state.downloadedBytes>0?'Reanudar preparación':'Preparar asistente';
-    $('coach-pause').hidden=!active||state.phase==='loading';$('coach-send').disabled=!state.ready||state.busy||generation;
+    $('coach-pause').hidden=!active||state.phase==='loading';$('coach-send').disabled=!state.ready||state.busy||generation||techniqueActive;
     $('coach-stop').hidden=!generation;$('coach-question').disabled=generation;$('coach-clear').disabled=generation;
-    for(const button of panel.querySelectorAll('[data-coach-prompt]'))button.disabled=!state.ready||state.busy||generation;
+    for(const button of panel.querySelectorAll('[data-coach-prompt]'))button.disabled=!state.ready||state.busy||generation||techniqueActive;
     $('coach-model-title').textContent=state.ready?'Asistente personal':'Preparar el asistente';
     $('coach-download-note').hidden=!!state.ready;
   }
   async function refresh(){if(!plugin)return render();const revision=statusRevision;try{const snapshot=await plugin.status();if(revision===statusRevision)state=snapshot;render();}catch(e){if(revision===statusRevision)state.error='No se pudo consultar el motor del asistente. Reinicia la aplicación.';render();}}
   async function prepare(){
-    if(connecting||state.busy||!plugin)return;connecting=true;state.error='';render();
+    if(connecting||state.busy||!plugin||techniqueActive)return;connecting=true;state.error='';render();
     try{state=await plugin.prepare();}catch(e){await refresh();state.error=e.message||'No se pudo preparar el asistente. Puedes volver a intentarlo.';}finally{connecting=false;await refresh();render();}
   }
   function context(question=''){
@@ -45,6 +45,7 @@
     const catalogue=(window.GYM_VISUALS?.EXERCISE_LIBRARY||[]).map(e=>{const text=normalize(e.name+' '+e.muscle+' '+e.equipment);return {entry:e,score:queryWords.reduce((n,w)=>n+(text.includes(w)?3:0),0)+dayWords.reduce((n,w)=>n+(text.includes(w)?1:0),0)};}).sort((a,b)=>b.score-a.score).slice(0,8).map(({entry:e})=>({nombre:trim(e.name),musculo:trim(e.muscle,65),equipo:trim(e.equipment,65)}));
     const data={usuario:trim(s.userProfile?.username,40),dia:s.selectedDay,rutina:trim(d.title),descanso:!(d.exercises||[]).length,ejercicios:(d.exercises||[]).slice(0,12).map(e=>({nombre:trim(e.name),series:e.sets,repeticiones:e.reps,carga:e.loadValue,unidad:e.loadType,completadas:(e.completedSets||[]).filter(Boolean).length})),totalSesionesRegistradas:(s.history||[]).length,sesionesRecientes:(s.history||[]).slice(0,4).map(h=>({dia:trim(h.dayId,20),fecha:trim(h.dateISO,32),series:h.setsDone,volumenKg:h.volumeKg,duracion:trim(h.durationText,20),incompleta:!!h.isTruncated})),calentamiento:(d.exercises?.length?window.GYM_VISUALS?.getWarmupProtocolForDay(d)||[]:[]).map(w=>({paso:trim(w.label,150),duracion:trim(w.duration,20)})),catalogo:catalogue};
     data.intercambiosRecientes=transcript.slice(-2).map(m=>({pregunta:trim(m.question,200),respuesta:trim(m.response,350)}));
+    if(techniqueSummary)data.observacionTecnica=techniqueSummary;
     let json=JSON.stringify(data);if(json.length>5000){delete data.catalogo;data.sesionesRecientes=data.sesionesRecientes.slice(0,2);json=JSON.stringify(data);}return json;
   }
   function message(role,text){
@@ -54,7 +55,7 @@
     const body=document.createElement('p');body.textContent=text;article.append(title,body);$('coach-messages').append(article);return body;
   }
   async function send(question){
-    if(generation||!state.ready||state.busy)return;
+    if(generation||!state.ready||state.busy||techniqueActive)return;
     const prompt=question.trim().slice(0,1000);if(!prompt)return;
     generation=true;requestId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
     message('user',prompt);responseNode=message('model','Preparando respuesta…');$('coach-question').value='';render();
@@ -66,7 +67,7 @@
     finally {generation=false;responseNode=null;await refresh();render();}
   }
   if(plugin){
-    Promise.resolve(plugin.addListener('status',s=>{statusRevision++;state=s;render();if(s.phase==='downloaded'&&!s.busy&&!connecting&&!document.hidden&&document.body.dataset.activeScreen==='coach')prepare();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado del asistente.';});
+    Promise.resolve(plugin.addListener('status',s=>{statusRevision++;state=s;render();if(s.phase==='downloaded'&&!s.busy&&!connecting&&!techniqueActive&&!document.hidden&&document.body.dataset.activeScreen==='coach')prepare();})).catch(()=>{$('coach-status').textContent='No se pudo escuchar el estado del asistente.';});
     Promise.resolve(plugin.addListener('token',e=>{if(e.requestId!==requestId||!responseNode||!generation)return;if(responseNode.textContent==='Preparando respuesta…')responseNode.textContent='';responseNode.textContent+=e.delta||'';})).catch(()=>{});
   }
   $('coach-back').onclick=()=>app.switchAppScreen('home');$('coach-prepare').onclick=prepare;
@@ -75,12 +76,21 @@
   $('coach-stop').onclick=cancel;
   $('coach-form').onsubmit=e=>{e.preventDefault();send($('coach-question').value);};
   for(const b of panel.querySelectorAll('[data-coach-prompt]'))b.onclick=()=>send(b.dataset.coachPrompt);
-  $('coach-clear').onclick=()=>{transcript=[];$('coach-messages').replaceChildren();};
+  $('coach-clear').onclick=()=>{transcript=[];techniqueSummary=null;$('coach-messages').replaceChildren();};
   let lastScreen=document.body.dataset.activeScreen;
-  function enter(){refresh().then(()=>{if(state.verified&&!state.ready&&!state.busy)prepare();});}
+  function enter(){if(techniqueActive)return;refresh().then(()=>{if(state.verified&&!state.ready&&!state.busy)prepare();});}
   new MutationObserver(()=>{const screen=document.body.dataset.activeScreen;if(screen===lastScreen)return;lastScreen=screen;if(screen==='coach')enter();else if(plugin)plugin.release().catch(()=>{});}).observe(document.body,{attributes:true,attributeFilter:['data-active-screen']});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.activeScreen==='coach')enter();});
   // First profile registration leads directly to the built-in trainer preparation.
   $('profile-onboarding-dialog')?.addEventListener('close',()=>{if(plugin&&!hadProfile&&app.getState().userProfile?.username){hadProfile=true;if(!state.verified)app.switchAppScreen('coach');}});
-  window.RendoCoach={refresh,context};refresh();
+  async function setTechniqueActive(active){techniqueActive=!!active;if(active){techniqueSummary=null;if(plugin){try{await plugin.cancel();await plugin.release();}catch(_){}}}else if(document.body.dataset.activeScreen==='coach')enter();render();}
+  function explainTechnique(summary){
+    const mode=window.RendoTechniqueEngine?.MODES?.[summary?.mode];if(!mode)return;
+    const integer=(value,max)=>Math.max(0,Math.min(max,Math.round(Number(value)||0)));
+    const projected=value=>typeof value==='number'&&Number.isFinite(value)?integer(value,180):null;
+    techniqueSummary={movimiento:mode.name,vista:mode.view,repeticionesEstimadas:integer(summary.repetitions,9999),segundosConSeguimiento:integer(summary.visibleSeconds,600),angulosProyectados:{minimo:projected(summary.estimatedAngleMin),maximo:projected(summary.estimatedAngleMax)},observaciones:(summary.observations||[]).slice(0,4).filter(o=>window.RendoTechniqueEngine.CUES[o.code]).map(o=>({senal:window.RendoTechniqueEngine.CUES[o.code],episodios:integer(o.count,9999)})),limitaciones:'El detector midió una práctica sin carga. No viste imágenes, no certifica técnica ni seguridad. No cambies la rutina ni registres series.'};
+    app.switchAppScreen('coach');$('coach-question').value='Explícame las observaciones de mi revisión de técnica, usando solo el resumen del detector. Distingue lo medido de lo que no se pudo evaluar.';
+    message('model','Tu resumen de cámara está disponible para esta conversación. El asistente recibe observaciones, no imágenes. Cuando esté listo, pulsa Consultar al asistente.');refresh();
+  }
+  window.RendoCoach={refresh,context,setTechniqueActive,explainTechnique};refresh();
 })();

@@ -42,6 +42,7 @@ jobs:
       - name: 🧪 Ejecutar Pruebas de Integridad
         run: |
           npm test
+          npm run test:technique
 
       - name: Compilar APK de pruebas con recursos protegidos
         run: npm run android:build:protected

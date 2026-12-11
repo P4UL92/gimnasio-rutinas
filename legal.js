@@ -13,7 +13,7 @@
     text('p','Versión '+data.version+' · Público: mayores de 18 años · '+data.territory);
     if(kind==='licenses'){
       text('p','Asistente personal de Rendo Fit. Modelo local: Gemma 4 E2B, desarrollado por Google DeepMind / Gemma Team. Motor: LiteRT-LM. Usar estos componentes no implica un aval de Google.');
-      for(const [label,file] of [['Créditos del modelo','gemma4-notice.txt'],['Apache License 2.0 y licencia del motor','litert-lm-LICENSE.txt'],['Avisos de dependencias','litert-lm-NOTICE.txt']]){
+      for(const [label,file] of [['Créditos del modelo','gemma4-notice.txt'],['Apache License 2.0 y licencia del motor','litert-lm-LICENSE.txt'],['Avisos de dependencias','litert-lm-NOTICE.txt'],['Créditos de la detección de postura','pose-notice.txt'],['Licencia de MediaPipe y BlazePose','mediapipe-LICENSE.txt'],['Avisos de MediaPipe','mediapipe-NOTICE.txt']]){
         const button=text('button',label);button.type='button';button.className='ui-text-button';button.onclick=async()=>{
           const current=++request;const pre=body.querySelector('pre')||text('pre','');pre.textContent='Cargando licencia…';
           try{const response=await fetch('assets/licenses/'+file);if(!response.ok)throw Error();const value=await response.text();if(request===current)pre.textContent=value;}catch(_){if(request===current)pre.textContent='No se pudo abrir el aviso. Cierra esta ventana y vuelve a intentarlo.';}

@@ -3,6 +3,7 @@ const path = require('node:path');
 const { prepareWebRelease, WEB_FILES } = require('./prepare_web_release.cjs');
 async function buildWebDist({ root = path.resolve(__dirname, '..'), protected: protect = false } = {}) {
   root = fs.realpathSync(root);
+  require('./prepare_pose_assets.cjs').preparePoseAssets(root);
   const target = path.join(root,'www');
   if (path.dirname(target) !== root || path.basename(target) !== 'www' ||
       fs.existsSync(target) && (fs.lstatSync(target).isSymbolicLink() || path.dirname(fs.realpathSync(target)) !== root)) {

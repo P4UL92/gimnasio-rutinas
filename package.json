@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node tools/build_web_dist.cjs",
     "start": "node tools/serve.cjs",
-    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs && node tools/test_female_media.cjs && node tools/test_interface.cjs && node tools/test_optional_tools.cjs && node tools/test_palette_colors.cjs && node tools/test_sleep.cjs && node tools/test_day_swap.cjs && node tools/test_calculator_display.cjs && node tools/test_audit_regressions.cjs && node tools/test_media_security.cjs && node tools/test_server.cjs && node tools/test_legal.cjs",
+    "test": "node tools/test_app.cjs && node tools/test_media.cjs && node tools/test_library.cjs && node tools/test_female_media.cjs && node tools/test_interface.cjs && node tools/test_optional_tools.cjs && node tools/test_palette_colors.cjs && node tools/test_sleep.cjs && node tools/test_day_swap.cjs && node tools/test_calculator_display.cjs && node tools/test_audit_regressions.cjs && node tools/test_media_security.cjs && node tools/test_server.cjs && node tools/test_legal.cjs && node tools/test_technique_engine.cjs",
     "test:media": "node tools/test_media.cjs",
     "test:android-prepare": "node tools/test_android_prepare.cjs",
     "android:prepare": "node tools/prepare_android.cjs",
@@ -29,7 +29,8 @@
     "gemma:model": "node tools/fetch_gemma_model.cjs",
     "legal:build": "node tools/build_legal_pages.cjs",
     "legal:check": "node tools/check_legal_production.cjs",
-    "test:legal": "node tools/test_legal.cjs"
+    "test:legal": "node tools/test_legal.cjs",
+    "test:technique": "node tools/test_technique_engine.cjs && node tools/test_technique_browser.cjs"
   },
   "keywords": [
     "gym",
@@ -53,6 +54,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@mediapipe/tasks-vision": "1.3.0",
     "javascript-obfuscator": "5.11.0",
     "playwright": "1.65.2",
     "sharp": "0.35.6",

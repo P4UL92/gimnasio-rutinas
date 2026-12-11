@@ -9,7 +9,7 @@ const { prepareWebRelease, WEB_FILES } = require('./prepare_web_release.cjs');
 const root = path.resolve(__dirname, '..');
 const artifacts = path.join(root, '.git', 'audit-dec8');
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm':'application/wasm', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
 function startServer(directory) {
   const server = http.createServer((request, response) => {
@@ -24,7 +24,7 @@ function startServer(directory) {
     response.writeHead(200, {
       'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     });
     fs.createReadStream(file).pipe(response);
   });
@@ -112,9 +112,17 @@ async function browserCheck(output, manifest) {
     assert.equal(await page.evaluate(() => GymApp.getState().schedule.lunes.exercises[0].completedSets.filter(Boolean).length), completed);
     await page.evaluate(() => { GymApp.switchAppScreen('home'); GymApp.selectDay('lunes'); });
     assert.match(await page.locator('#ui-start-label').textContent(), /Continuar/);
+    const pose=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const worker=new Worker(new URL('./technique-worker.js',location.href),{type:'module'});
+      const timeout=setTimeout(()=>{worker.terminate();reject(Error('Detector offline agotó el tiempo'));},60000);
+      worker.onerror=e=>{clearTimeout(timeout);worker.terminate();reject(Error(e.message));};
+      worker.onmessage=async e=>{if(e.data.type==='ready'){const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const bitmap=await createImageBitmap(canvas);worker.postMessage({type:'frame',bitmap,timestamp:100},[bitmap]);}else{clearTimeout(timeout);worker.terminate();if(e.data.type==='error')reject(Error(e.data.message));else resolve({type:e.data.type,count:e.data.poseCount});}};
+      worker.postMessage({type:'init'});
+    }));
+    assert.deepEqual(pose,{type:'pose',count:0});
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
-    return { bootMs, themes: 8, media, offline: true, registered: true, seriesPersisted: true, runtimeErrors: errors };
+    return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, registered: true, seriesPersisted: true, runtimeErrors: errors };
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
@@ -136,7 +144,9 @@ async function run() {
     const output = fs.readFileSync(path.join(outputDir, file.path));
     assert.equal(digest(output), file.sha256);
     if (file.path.startsWith('assets/')) assert.equal(file.sha256, file.sourceSha256, `Imagen alterada: ${file.path}`);
-    if (file.path.endsWith('.js')) assert.ok(!output.includes(Buffer.from('//# sourceMappingURL=')));
+    // Upstream Apache runtime is kept verbatim, including its inert source-map
+    // comment; no .map is copied. Our own protected scripts expose no map.
+    if (WEB_FILES.includes(file.path) && file.path.endsWith('.js')) assert.ok(!output.includes(Buffer.from('//# sourceMappingURL=')));
   }
   assert.ok(!fs.existsSync(path.join(outputDir, 'package.json')));
   assert.ok(!fs.existsSync(path.join(outputDir, 'docs')));

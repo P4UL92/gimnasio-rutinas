@@ -1,0 +1,32 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');const {_android}=require('playwright');const {options}=require('./android_toolchain.cjs');
+const serial=process.argv[2],PKG='com.p4ul92.gimnasiorutinas',adb=path.join(options([]).sdkDir,'platform-tools',process.platform==='win32'?'adb.exe':'adb');
+const run=(...args)=>execFileSync(adb,['-s',serial,...args],{encoding:'utf8',timeout:45000}).trim();
+async function main(){
+ assert.match(serial||'',/^emulator-\d+$/);assert.match(run('emu','avd','name'),/^RendoFit_Audit_/);
+ const api=Number(run('shell','getprop','ro.build.version.sdk'));if(![33,35].includes(api)&&process.argv.includes('--matrix')){console.log('Cámara: matriz dedicada a API 33 y 35');return;}
+ const out=path.resolve('.git/native-validation',serial,'technique');fs.mkdirSync(out,{recursive:true});const report={api,passed:false,cases:[],errors:[],input:'Android emulated camera; no human exercise accuracy claims'};let device,page;
+ const record=name=>{report.cases.push(name);console.log('PASS: '+name);};
+ try{
+  run('shell','pm','clear',PKG);run('shell','wm','dismiss-keyguard');run('shell','am','start','-W','-n',PKG+'/.MainActivity');
+  device=(await _android.devices()).find(d=>d.serial()===serial);assert.ok(device);const view=await device.webView({pkg:PKG},{timeout:60000});page=await view.page();
+  page.on('pageerror',e=>report.errors.push(e.message));await page.waitForFunction(()=>window.RendoTechnique,null,{timeout:60000});
+  await page.locator('#profile-name-input').fill('Ana Cámara');await page.locator('#btn-save-profile').click();await page.locator('#profile-onboarding-dialog').waitFor({state:'hidden'});
+  await page.evaluate(()=>{window.__streams=[];window.__frames=0;window.__workers=0;const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{window.__options=o;const s=await g(o);__streams.push(s);return s;};const W=Worker;window.Worker=class extends W{constructor(...a){super(...a);this.live=true;__workers++;this.addEventListener('message',e=>{if(e.data.type==='pose')__frames++;});}terminate(){if(this.live){this.live=false;__workers--;}super.terminate();}};GymApp.switchAppScreen('coach');RendoTechnique.open();});
+  await page.locator('#technique-mode').selectOption('squat');await page.locator('#technique-consent').check();await page.locator('#technique-start').click();
+  await device.tap({res:/.*:id\/permission_deny_button/},{timeout:90000});await page.getByText(/No se autorizó la cámara\./).waitFor({timeout:30000});record('Permiso nativo denegado sin bloquear el cierre ni el detector');
+  run('shell','pm','grant',PKG,'android.permission.CAMERA');run('shell','cmd','connectivity','airplane-mode','enable');run('shell','svc','wifi','disable');run('shell','svc','data','disable');
+  await page.locator('#technique-start').click();await page.waitForFunction(()=>__frames>=3&&!!document.getElementById('technique-video').srcObject,null,{timeout:120000});
+  assert.equal(await page.evaluate(()=>__options.audio),false);assert.equal(await page.locator('#technique-reps').textContent(),'0');record('Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias');
+  fs.writeFileSync(path.join(out,'camera.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));
+  const stopped=()=>page.waitForFunction(()=>__workers===0&&__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))&&!document.getElementById('technique-video').srcObject);
+  await page.locator('#technique-stop').click();await stopped();record('Detener libera cámara y worker');
+  await page.locator('#technique-start').click();await page.waitForFunction(()=>__streams.length>=2&&document.getElementById('technique-video').readyState>=2,null,{timeout:120000});
+  run('shell','input','keyevent','4');await page.locator('#technique-dialog').waitFor({state:'hidden'});await stopped();record('Atrás Android cierra la pantalla y apaga la cámara');
+  await page.evaluate(()=>RendoTechnique.open());await page.locator('#technique-mode').selectOption('curl');await page.locator('#technique-consent').check();await page.locator('#technique-start').click();await page.waitForFunction(()=>__streams.length>=3&&document.getElementById('technique-video').readyState>=2,null,{timeout:120000});
+  run('shell','input','keyevent','3');await stopped();run('shell','am','start','-W','-n',PKG+'/.MainActivity');await stopped();record('Segundo plano apaga la cámara y regresar no la reinicia automáticamente');
+  await page.locator('#technique-close').click();assert.deepEqual(report.errors,[]);report.passed=true;
+ }catch(e){report.error=e.stack;try{fs.writeFileSync(path.join(out,'failure.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));report.logcat=run('logcat','-d','-t','150');}catch(_){}throw e;}
+ finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));try{run('shell','cmd','connectivity','airplane-mode','disable');run('shell','svc','wifi','enable');}catch(_){}await device?.close();}
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});

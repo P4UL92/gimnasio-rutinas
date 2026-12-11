@@ -28,6 +28,9 @@ const {createServer}=require('./serve.cjs');
    await page.getByText('Respuesta local de prueba.',{exact:true}).waitFor();
    const call=await page.evaluate(()=>window.__gemmaCalls.find(x=>typeof x==='object'));
    const data=JSON.parse(call.context);assert.equal(call.prompt,'Resume mi progreso.');assert.ok(data.ejercicios.length>0);assert.equal(typeof data.ejercicios[0].carga,'number');assert.ok(data.calentamiento.length>0);assert.ok(data.calentamiento[0].paso.length>0);
+   await page.evaluate(()=>RendoCoach.explainTechnique({mode:'curl',repetitions:3,visibleSeconds:20,estimatedAngleMin:null,estimatedAngleMax:175,observations:[{code:'torso',count:2},{code:'invented',count:999}]}));
+   const observation=await page.evaluate(()=>JSON.parse(RendoCoach.context()).observacionTecnica);
+   assert.equal(observation.repeticionesEstimadas,3);assert.equal(observation.angulosProyectados.minimo,null);assert.equal(observation.observaciones.length,1);assert.match(observation.limitaciones,/No viste imágenes/);
    // Reproduce a late bridge status response arriving after a newer idle event.
    await page.evaluate(()=>{
     const plugin=Capacitor.Plugins.RendoGemma;window.__originalGemma={...plugin};

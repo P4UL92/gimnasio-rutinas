@@ -13,6 +13,7 @@ on:
       - 'capacitor.config.json'
       - 'tools/**'
       - 'native/**'
+      - 'assets/pose/**'
 
 permissions:
   contents: read
@@ -121,12 +122,13 @@ jobs:
           cores: 2
           disable-animations: true
           enable-hw-keyboard: false
-          emulator-options: -no-window -gpu ${{ matrix.api == 37 && 'software' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu ${{ matrix.api == 37 && 'software' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back ${{ (matrix.api == 33 || matrix.api == 35) && 'emulated' || 'none' }} -camera-front ${{ (matrix.api == 33 || matrix.api == 35) && 'emulated' || 'none' }}
           pre-emulator-launch-script: |
             node -e "const fs=require('fs'),assert=require('assert/strict');const ini=fs.readFileSync(process.env.ANDROID_AVD_HOME+'/RendoFit_Audit_API${{ matrix.api }}.ini','utf8');console.log(ini);assert.match(ini,/^target=android-${{ matrix.api == 37 && '37.2' || matrix.api }}\s*$/m);"
           script: |
             timeout --signal=KILL 3m node tools/install_native_test_apk.cjs emulator-5554 artifacts/native-apk/app-debug.apk
             timeout --signal=KILL 12m node tools/test_native_android.cjs emulator-5554
+            timeout --signal=KILL 6m node tools/test_technique_native.cjs emulator-5554 --matrix
       - name: Collect test evidence
         if: always()
         run: node tools/collect_native_artifacts.cjs
