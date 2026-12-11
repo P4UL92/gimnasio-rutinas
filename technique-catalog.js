@@ -98,6 +98,7 @@
    if(profile.id==='machine-bicep-curl')profile.initialArm=[0,100];
    if(profile.id==='high-cable-bicep-curl')profile.initialArm=[65,130];
    if(profile.id==='face-pull')profile.initialArm=[55,125];
+   if(profile.id==='seated-cable-row')profile.initialArm=[15,130];
    if(['tricep-overhead','mid-cable-overhead-triceps','dumbbell-overhead-triceps'].includes(profile.id))profile.initialArm=[110,180];
    if(profile.id==='ezbar-skullcrusher')profile.initialArm=[60,130];
    if(profile.id==='machine-dips')profile.initialArm=[0,70];

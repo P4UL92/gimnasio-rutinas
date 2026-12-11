@@ -36,14 +36,16 @@
    if(values.some(v=>v===null))return {reason:'No puedo medir ambos lados con este encuadre.'};value=(values[0]+values[1])/2;result.asymmetry=Math.abs(values[0]-values[1]);
   }
   if(config.metric==='wristSpread'||config.metric==='kneeSpread'){
-   const wrist=config.metric==='wristSpread',a=wrist?15:25,b=wrist?16:26,l=wrist?11:23,r=wrist?12:24,center=(p[l].x+p[r].x)/2,width=Math.max(.01,Math.abs(p[l].x-p[r].x));
-   result.leftValue=(center-p[a].x)/width*200;result.rightValue=(p[b].x-center)/width*200;result.asymmetry=Math.abs(result.leftValue-result.rightValue);value=(result.leftValue+result.rightValue)/2;
+   const wrist=config.metric==='wristSpread',a=wrist?15:25,b=wrist?16:26,l=wrist?11:23,r=wrist?12:24,center=(p[l].x+p[r].x)/2,width=Math.abs(p[l].x-p[r].x),axis=Math.sign(p[r].x-p[l].x);
+   if(width<.02)return {reason:'No se distingue el ancho del cuerpo para esta medición. Reencuadra de frente.'};
+   result.leftValue=axis*(center-p[a].x)/width*200;result.rightValue=axis*(p[b].x-center)/width*200;result.asymmetry=Math.abs(result.leftValue-result.rightValue);value=(result.leftValue+result.rightValue)/2;
   }
   if(config.metric==='hipSide'){
-   const dx=p[ids[5]].x-hip.x,dy=p[ids[5]].y-hip.y;value=Math.atan2((selected.index?1:-1)*dx,dy)*180/Math.PI;
+   if(!has([23,24])||Math.abs(p[24].x-p[23].x)<.02)return {reason:'Necesito distinguir ambas caderas de frente para medir la dirección de la pierna.'};
+   const dx=p[ids[5]].x-hip.x,dy=p[ids[5]].y-hip.y,axis=Math.sign(p[24].x-p[23].x);value=Math.atan2(axis*(selected.index?1:-1)*dx,dy)*180/Math.PI;
   }
   if(config.metric==='ankle')value=angle(p[ids[4]],p[ids[5]],p[ids[7]]);
-  if(config.metric==='shrug'){value=(distance(p[7],p[11])+distance(p[8],p[12]))/2/torso*100;result.headTilt=Math.atan2(p[8].y-p[7].y,p[8].x-p[7].x)*180/Math.PI;}
+  if(config.metric==='shrug'){value=(distance(p[7],p[11])+distance(p[8],p[12]))/2/torso*100;const axis=Math.sign(p[12].x-p[11].x);result.headTilt=Math.atan2(axis*(p[8].y-p[7].y),axis*(p[8].x-p[7].x))*180/Math.PI;}
   if(config.metric==='plank'){
    value=angle(sh,hip,p[ids[5]]);const ankle=p[ids[5]],den=ankle.x-sh.x;if(Math.abs(den)<torso*.5)return {reason:'Para la plancha, coloca la cámara de perfil con el cuerpo horizontal.'};
    result.hipOffset=(hip.y-(sh.y+(ankle.y-sh.y)*(hip.x-sh.x)/den))/torso;

@@ -30,7 +30,7 @@
     "legal:build": "node tools/build_legal_pages.cjs",
     "legal:check": "node tools/check_legal_production.cjs",
     "test:legal": "node tools/test_legal.cjs",
-    "test:technique": "node tools/test_technique_engine.cjs && node tools/test_technique_catalog.cjs && node tools/test_technique_browser.cjs"
+    "test:technique": "node tools/test_technique_engine.cjs && node tools/test_technique_catalog.cjs && node tools/test_technique_real_motion.cjs && node tools/test_technique_browser.cjs"
   },
   "keywords": [
     "gym",

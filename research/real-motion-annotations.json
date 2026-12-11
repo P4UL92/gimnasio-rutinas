@@ -1,0 +1,18 @@
+{
+  "review": "Non-expert, post-hoc visual comparison of the real footage; not blinded and not a clinical quality label",
+  "annotations": [
+    {
+      "source": "commons-lat-pulldown",
+      "visibleCompletedCycles": 5,
+      "approximateReturnWindowsSeconds": [[3,4],[6.5,7.5],[10,11],[13.5,14.5],[17,18.3]],
+      "scope": "Five visible pull-and-return cycles in a fixed-camera clip. Agreement on this single clip does not establish general count accuracy or correction precision.",
+      "observableErrorLabels": null
+    },
+    {
+      "source": "wger-105",
+      "framesSeconds": [2.55,4.95],
+      "scope": "Low-grip row with comfortably extended elbow and upper arm below horizontal. Eligibility regression only; no assertion that every aspect of the execution is correct.",
+      "observableErrorLabels": null
+    }
+  ]
+}
