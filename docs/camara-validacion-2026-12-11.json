@@ -1,0 +1,137 @@
+{
+  "application": "Rendo Fit",
+  "dateLocal": "2026-12-11",
+  "applicationSourceCommit": "72bc14e32efdbdd8e2000013071e1848e754b41b",
+  "testHarnessCommit": "72bc14e32efdbdd8e2000013071e1848e754b41b",
+  "implemented": [
+    "Pantalla desde Asistente y ejercicio actual",
+    "Cámara frontal/trasera con autorización explícita, sin audio",
+    "Detección local CPU/WASM en Worker, una imagen en vuelo",
+    "Calibración, confianza mínima, fases y ciclos completos",
+    "Curl, sentadilla y elevación lateral sin carga",
+    "Resumen acotado para explicación textual del asistente",
+    "Parada, cierre, retirada del consentimiento y limpieza de recursos"
+  ],
+  "browser": {
+    "passed": true,
+    "input": "Fotografía oficial estática mediante cámara Y4M de prueba de Chromium",
+    "realPoseModel": true,
+    "landmarks": 33,
+    "staticRepetitions": 0,
+    "responsiveViewports": [
+      "320x640",
+      "390x844",
+      "800x360",
+      "800x1280"
+    ],
+    "simulatedFailures": [
+      "Permiso denegado",
+      "Permiso resuelto después de cerrar"
+    ],
+    "checked": [
+      "Consentimiento",
+      "Parada y reinicio",
+      "Escape",
+      "Retirada de consentimiento",
+      "Controles accesibles",
+      "Ausencia de errores JavaScript"
+    ]
+  },
+  "movementRules": {
+    "passed": true,
+    "input": "Puntos corporales sintéticos, no vídeos humanos",
+    "checked": [
+      "Ciclo completo por modo",
+      "Postura estática",
+      "Comienzo a mitad de gesto",
+      "Pérdida de seguimiento",
+      "Señales sostenidas",
+      "Vista incorrecta",
+      "Varias personas",
+      "Elevación bilateral sin contar un solo brazo"
+    ]
+  },
+  "protectedRelease": {
+    "passed": true,
+    "realWorkerInferenceOffline": true,
+    "input": "Imagen vacía: cero personas",
+    "csp": "WASM permitido sin unsafe-eval de JavaScript",
+    "exerciseImageBytesPreserved": true
+  },
+  "assistant": {
+    "summaryContextIntegrationPassed": true,
+    "summaryContextTestUsesMockNativeBridge": true,
+    "receivesImages": false,
+    "missingAnglesRemainNull": true,
+    "nativeGemmaRegressionPassed": true,
+    "nativeGemmaRun": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48714813258",
+    "nativeGemmaRunSource": "049f80e",
+    "nativeGemmaScope": "Texto real sin conexión, cancelación, nueva consulta y liberación; no acredita entrada visual ni precisión de técnica"
+  },
+  "android": {
+    "protectedApkBuildPassed": true,
+    "lintErrors": 0,
+    "lintWarnings": 19,
+    "nativeCameraValidation": "passed",
+    "run": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48718984277",
+    "physicalDeviceTested": false,
+    "cameraReports": [
+      {
+        "api": 33,
+        "passed": true,
+        "cases": [
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims"
+      },
+      {
+        "api": 35,
+        "passed": true,
+        "cases": [
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims"
+      }
+    ],
+    "generalFlowApis": [
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "generalFlowCasesPerApi": 52,
+    "oldWebViewApi30Scope": "Aviso de actualización: no se ejecuta la aplicación incompatible",
+    "workflowResult": "success"
+  },
+  "privacy": {
+    "policyVersion": "borrador-3",
+    "recordsVideo": false,
+    "uploadsImages": false,
+    "requestsMicrophonePermission": false,
+    "legalOwnerAndContact": "Pendientes por decisión del titular"
+  },
+  "limits": [
+    "No valida precisión biomecánica con personas reales",
+    "No certifica técnica, seguridad ni ausencia de lesiones",
+    "No evalúa genéricamente todas las máquinas o variantes",
+    "No garantiza rendimiento en todos los teléfonos",
+    "La firma y publicación de producción siguen pendientes"
+  ],
+  "apk": {
+    "type": "debug: solo pruebas",
+    "bytes": 99891650,
+    "sha256": "16c1f8de980b3620fc4052f5bb82b2eb2f2d1fb641f7df8a431769df97ba3f75",
+    "productionSigned": false
+  }
+}

@@ -24,6 +24,8 @@ Para servidores con CSP, permitir `script-src 'self' 'wasm-unsafe-eval'`, `worke
 
 ## Verificación reproducible
 
+El [informe del 11 de diciembre de 2026](camara-validacion-2026-12-11.json) registra la ejecución aprobada: cinco casos de cámara por versión en Android 13 y 15, sin errores JavaScript; 52 comprobaciones generales por versión en Android 13–17. En Android 11 se verifica el aviso de WebView antiguo, sin presentar ese aviso como una prueba de cámara. La entrada de cámara Android es emulada y no representa una ejecución humana.
+
 - `npm run test:technique`: ciclos y pérdidas con puntos sintéticos; cámara Chromium alimentada con fotografía oficial, detector real de 33 puntos, cero repeticiones en imagen estática, permisos denegados/tardíos, parada/reinicio y cuatro tamaños/temas. Es una entrada de cámara de prueba, no una ejecución humana.
 - `npm run test:coach`: resumen acotado para el asistente, sin inventar ángulos ausentes, además de los flujos anteriores del chat.
 - `npm run test:release`: inferencia real del Worker sobre una imagen vacía en distribución protegida, con CSP y sin conexión; debe devolver cero personas.
