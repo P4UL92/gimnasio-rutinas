@@ -23,7 +23,9 @@ async function main(){
   await page.locator('#technique-start').click();await page.waitForFunction(()=>__frames>=3&&!!document.getElementById('technique-video').srcObject,null,{timeout:120000});
   assert.equal(await page.evaluate(()=>__options.audio),false);assert.equal(await page.locator('#technique-reps').textContent(),'0');record('Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias');
   fs.writeFileSync(path.join(out,'technique-camera.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));
-  const stopped=()=>page.waitForFunction(()=>__workers===0&&__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))&&!document.getElementById('technique-video').srcObject);
+  // Poll from Node: background WebViews suspend requestAnimationFrame, which
+  // is Playwright waitForFunction's default and would hide a successful stop.
+  const stopped=async()=>{const deadline=Date.now()+30000;do{if(await page.evaluate(()=>__workers===0&&__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))&&!document.getElementById('technique-video').srcObject))return;await new Promise(r=>setTimeout(r,250));}while(Date.now()<deadline);assert.fail('La cámara o el worker siguen activos después de detener');};
   await page.locator('#technique-stop').click();await stopped();record('Detener libera cámara y worker');
   await page.locator('#technique-start').click();await page.waitForFunction(()=>__streams.length>=2&&document.getElementById('technique-video').readyState>=2,null,{timeout:120000});
   run('shell','input','keyevent','4');await page.locator('#technique-dialog').waitFor({state:'hidden'});await stopped();record('Atrás Android cierra la pantalla y apaga la cámara');
@@ -31,6 +33,8 @@ async function main(){
   run('shell','input','keyevent','3');await stopped();run('shell','am','start','-W','-n',PKG+'/.MainActivity');await stopped();record('Segundo plano apaga la cámara y regresar no la reinicia automáticamente');
   await page.locator('#technique-close').click();assert.deepEqual(report.errors,[]);report.passed=true;
  }catch(e){report.error=e.stack;try{fs.writeFileSync(path.join(out,'technique-failure.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));report.logcat=run('logcat','-d','-t','150');}catch(_){}throw e;}
- finally{fs.writeFileSync(path.join(out,'technique-report.json'),JSON.stringify(report,null,2));try{run('shell','cmd','connectivity','airplane-mode','disable');run('shell','svc','wifi','enable');}catch(_){}await device?.close();}
+ finally{fs.writeFileSync(path.join(out,'technique-report.json'),JSON.stringify(report,null,2));try{run('shell','cmd','connectivity','airplane-mode','disable');run('shell','svc','wifi','enable');run('shell','am','force-stop','com.microsoft.playwright.androiddriver');}catch(_){}if(device)await Promise.race([device.close().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);}
 }
-if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
+// The UI driver can retain an adb transport after close. Exit only after all
+// assertions and the report have completed, preserving a failing exit code.
+if(require.main===module)main().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

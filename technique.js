@@ -85,7 +85,7 @@
     if(token!==epoch||!running)return;raf=requestAnimationFrame(loop);
     if(inFlight||t-lastSent<100||video.readyState<2||video.currentTime===lastVideoTime)return;
     inFlight=true;lastSent=t;lastVideoTime=video.currentTime;
-    let bitmap;try{const width=Math.min(640,video.videoWidth);bitmap=await createImageBitmap(video,{resizeWidth:width,resizeHeight:Math.round(width*video.videoHeight/video.videoWidth)});if(token!==epoch){bitmap.close();return;}activeWorker.postMessage({type:'frame',bitmap,timestamp:t},[bitmap]);}catch(_){bitmap?.close();if(token===epoch)stop('No se pudo leer la imagen de la cámara. Vuelve a intentarlo.');}
+    let bitmap;try{const scale=Math.min(1,640/video.videoWidth,640/video.videoHeight),width=Math.max(1,Math.round(video.videoWidth*scale)),height=Math.max(1,Math.round(video.videoHeight*scale));bitmap=await createImageBitmap(video,{resizeWidth:width,resizeHeight:height});if(token!==epoch){bitmap.close();return;}activeWorker.postMessage({type:'frame',bitmap,timestamp:t},[bitmap]);}catch(_){bitmap?.close();if(token===epoch)stop('No se pudo leer la imagen de la cámara. Vuelve a intentarlo.');}
    }
    raf=requestAnimationFrame(loop);
   }catch(error){if(token!==epoch)return;const denied=['NotAllowedError','SecurityError'].includes(error.name);stop(denied?'No se autorizó la cámara. Puedes habilitarla en los permisos de Rendo Fit y volver a intentarlo.':error.name==='NotFoundError'?'No se encontró una cámara disponible.':error.message==='cancelled'?'Revisión detenida.':error.message||'No se pudo abrir la cámara.',true);}
