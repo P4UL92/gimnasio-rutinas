@@ -116,9 +116,13 @@ async function run() {
     // Check the native state too; keep the dialog-close assertion unchanged.
     await until(() => {
       const state=command('shell','dumpsys','input_method');
-      const flags=[...state.matchAll(/\bm(?:InputShown|IsInputViewShown)=(true|false)\b/g)].map(m=>m[1]);
-      assert.ok(flags.length,'Android debe exponer el estado del teclado');
-      assert.ok(flags.every(value=>value==='false'),'El teclado nativo debe haber terminado de ocultarse');
+      fs.writeFileSync(path.join(OUT,'input-method-state.txt'),state);
+      // mIsInputViewShown describes the IME's input view and can stay true
+      // while its window is hidden. Use the manager's current mInputShown,
+      // before any historical/client state, as AndroidX UI Automator does.
+      const shown=state.match(/\bmInputShown=(true|false)\b/);
+      assert.ok(shown,'Android debe exponer el estado actual del teclado');
+      assert.equal(shown[1],'false','El teclado nativo debe haber terminado de ocultarse');
     },10000);
     await sleep(500);
     assert.equal(await page.locator('#calc-dialog').isVisible(), true, 'El primer Atrás cierra el teclado, conservando el formulario');
