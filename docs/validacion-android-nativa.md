@@ -4,7 +4,7 @@ Continuación de la auditoría del 8 de diciembre de 2026. El usuario autorizó 
 
 ## Actualización con el asistente integrado
 
-La [ejecución 48631753987](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48631753987), código `9f5fae8`, terminó aprobada: 52 comprobaciones en cada Android 13, 14, 15, 16 y 17, y el aviso de WebView antigua en Android 11. La ejecución fallida inicial de Android 14 leyó `102` antes de que WebView procesara el final de la entrada ADB; la captura posterior ya mostraba `102.5` y el cálculo correcto. La repetición aprobó. El test ahora espera el valor final antes de comprobarlo, sin omitir la validación decimal.
+La [ejecución 48709674958](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48709674958), código `7396980`, terminó aprobada: 52 comprobaciones en cada Android 13, 14, 15, 16 y 17, y el aviso de WebView antigua en Android 11. Esta compilación ya retira el documento separado de términos y conserva Privacidad y Licencias. En la ejecución anterior de Android 14 se leyó `102` antes de que WebView procesara el final de la entrada ADB; la captura posterior ya mostraba `102.5` y el cálculo correcto. La repetición aprobó. El test ahora espera el valor final antes de comprobarlo, sin omitir la validación decimal.
 
 Con Gemma 4 E2B se exige API 24 y arquitectura de 64 bits; se empaquetan `arm64-v8a` y `x86_64`. La cadena actual usa LiteRT-LM 0.19.1, AGP 9.3.3 y Gradle 9.5.0. El APK y AAB de release compilaron; Lint registró cero errores y 19 advertencias. Las bibliotecas de LiteRT-LM tienen alineación ELF de 16 KB y el APK pasó `zipalign -c -P 16 4`. No se afirma que R8 esté activado ni que exista firma de producción.
 
