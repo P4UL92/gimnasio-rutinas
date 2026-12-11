@@ -1,0 +1,135 @@
+{
+  "application": "Rendo Fit",
+  "dateLocal": "2026-12-11",
+  "sourceCommit": "f356e5d9e5432247d3602ba72d5ff82e679b34de",
+  "passed": true,
+  "coverage": {
+    "training": 82,
+    "estimatedCycleCounting": 77,
+    "limitedTrainingProfiles": [
+      "incline-dumbbell-fly",
+      "single-arm-cable-chest-fly",
+      "chest-supported-reverse-fly",
+      "cable-crunch-abs",
+      "machine-ab-crunch"
+    ],
+    "warmups": 11,
+    "warmupCycleCounting": 2,
+    "warmupHoldObservation": 1,
+    "warmupGuidedObservation": 8
+  },
+  "softwareRules": {
+    "passed": true,
+    "profiles": 93,
+    "input": "Synthetic projected landmarks, not human motion recordings",
+    "counterexamplesPassed": true,
+    "catalogReport": "camara-catalogo-validacion.json",
+    "checks": [
+      "Exact profile and variant matching",
+      "Opposite knee extension and knee curl directions",
+      "Arm position at calibration distinguishes curl and pulldown",
+      "No curl arm cue on rows/pulldowns",
+      "No torso immobility cue on hinge or crunch",
+      "Bilateral movement and explicit unilateral side",
+      "No counting through occlusions",
+      "No invented counting on partial profiles",
+      "Per-profile cue allowlist in assistant context",
+      "Projected ratios do not become degrees"
+    ]
+  },
+  "browser": {
+    "passed": true,
+    "actualPoseModel": true,
+    "input": "Static official photo through Chromium fake camera",
+    "landmarks": 33,
+    "staticRepetitions": 0,
+    "viewports": [
+      "320x640",
+      "390x844",
+      "800x360",
+      "800x1280"
+    ],
+    "fullSelectorTested": true,
+    "femaleTrainingAndWarmupReferencesDecoded": true,
+    "exerciseImagesChanged": false
+  },
+  "protectedRelease": {
+    "passed": true,
+    "offlineWorkerInference": true,
+    "offlineCatalogAndMachineProfileSelection": true,
+    "sourceImagesPreserved": true
+  },
+  "android": {
+    "run": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48723753425",
+    "passed": true,
+    "generalFlows": {
+      "apis": [
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "casesPerApi": 52
+    },
+    "api30": "Old WebView update notice only; not camera validation",
+    "cameraReports": [
+      {
+        "api": 33,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims"
+      },
+      {
+        "api": 35,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims"
+      }
+    ],
+    "selectedMachineAndCableProfiles": [
+      "quad-extension",
+      "seated-hamstring-curl",
+      "pulley-narrow-back"
+    ],
+    "cameraInput": "Emulated Android camera; no human technique accuracy claims",
+    "physicalDeviceTested": false
+  },
+  "assistant": {
+    "summaryIntegrationTestsPassed": true,
+    "summaryTestsUseMockNativeBridge": true,
+    "realGemmaOfflineRegressionPassed": true,
+    "run": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48723753303",
+    "receivesImages": false,
+    "realGemmaTestScope": "Profile-based text answer, cancellation, subsequent answer and memory release; not visual analysis or biomechanical accuracy"
+  },
+  "apk": {
+    "type": "debug: solo pruebas",
+    "sha256": "110a5a514f93ae1681d1f015b078a0ebf3f9df01653abb75bb4a57a5007d1719",
+    "bytes": 99907022,
+    "productionSigned": false
+  },
+  "limits": [
+    "No validation of correction accuracy with human exercise recordings",
+    "No recognition or certification of machine, cable routing, tension, pivots, anchors, pads or load",
+    "Projected cycles and angles are partial observations, not clinical or safety certification",
+    "Five training profiles and eight warmup sequences do not provide automatic repetition counting or technique corrections",
+    "Production signing, legal owner/contact and store publication remain pending"
+  ]
+}
