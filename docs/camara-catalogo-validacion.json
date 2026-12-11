@@ -1,0 +1,1276 @@
+{
+  "passed": true,
+  "input": "Synthetic projected landmarks, not human execution validation",
+  "sourceHashes": {
+    "catalog": "defef4ffc022a93660e91f0f9b304d55102d9ae963f879a07dc2a27ad9a56c01",
+    "engine": "0a763abd07c521015f1fb79446aee0d564c09976231ee1826f0b4c74553f72ad"
+  },
+  "counterexamplesPassed": true,
+  "profiles": [
+    {
+      "id": "cable-bicep-curl",
+      "name": "Curl de bíceps en polea baja con barra",
+      "equipment": "Polea baja con barra recta",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Curl martillo con mancuernas",
+      "equipment": "Mancuernas",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "preacher-machine-curl",
+      "name": "Curl de bíceps en máquina Scott",
+      "equipment": "Máquina predicador Scott",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-bicep-curl",
+      "name": "Curl de Bíceps en Máquina Sentada",
+      "equipment": "Máquina Guiada",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "concentration-curl",
+      "name": "Curl Concentrado con Mancuerna",
+      "equipment": "Mancuerna",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "high-cable-bicep-curl",
+      "name": "Curl en Polea Alta Hércules",
+      "equipment": "Torre de Poleas Doble",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "crossbody-hammer-curl",
+      "name": "Curl Martillo Cruzado con Mancuernas",
+      "equipment": "Par de Mancuernas",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-ezbar-curl",
+      "name": "Curl de Bíceps en Polea Baja Supino",
+      "equipment": "Polea Baja + Barra Z",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-wide-back",
+      "name": "Remo con agarre amplio en máquina",
+      "equipment": "Máquina de remo con apoyo pectoral",
+      "family": "row",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Remo sentado en polea baja",
+      "equipment": "Polea baja con triángulo y banco",
+      "family": "row",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-row",
+      "name": "Remo con mancuerna a una mano",
+      "equipment": "Mancuerna y banco",
+      "family": "row",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "chest-supported-dumbbell-row",
+      "name": "Remo con mancuernas con apoyo pectoral",
+      "equipment": "Mancuernas y banco inclinado",
+      "family": "row",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pulley-narrow-back",
+      "name": "Jalón en polea con agarre estrecho",
+      "equipment": "Polea alta con triángulo",
+      "family": "pulldown",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "wide-cable-pulldown",
+      "name": "Jalón al pecho con agarre amplio",
+      "equipment": "Polea alta con barra larga",
+      "family": "pulldown",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-lat-pulldown",
+      "name": "Jalón en Máquina Convergente Amplio",
+      "equipment": "Máquina Hammer",
+      "family": "pulldown",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "face-pull",
+      "name": "Face pull en polea con cuerda",
+      "equipment": "Polea alta con cuerda",
+      "family": "pulldown",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "chest-press",
+      "name": "Press de pecho sentado en máquina",
+      "equipment": "Máquina de press pectoral",
+      "family": "press",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "incline-chest-press",
+      "name": "Press inclinado con mancuernas",
+      "equipment": "Mancuernas y banco inclinado a 30°",
+      "family": "press",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Press de pecho con mancuernas en banco plano",
+      "equipment": "Mancuernas y banco plano",
+      "family": "press",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Press de hombros en máquina",
+      "equipment": "Máquina de hombros",
+      "family": "overhead",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-shoulder-press",
+      "name": "Press de hombros con mancuernas sentado",
+      "equipment": "Mancuernas y banco con respaldo",
+      "family": "overhead",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "arnold-press",
+      "name": "Press Arnold Sentado con Mancuernas",
+      "equipment": "Mancuernas + Banco 80°",
+      "family": "overhead",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "tricep-pushdown",
+      "name": "Extensión de tríceps en polea con cuerda",
+      "equipment": "Polea alta con cuerda",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "straight-bar-pushdown",
+      "name": "Extensión en Polea Alta con Barra Recta",
+      "equipment": "Polea Alta",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "tricep-overhead",
+      "name": "Extensión de tríceps sobre la cabeza en polea",
+      "equipment": "Polea baja con cuerda",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "mid-cable-overhead-triceps",
+      "name": "Extensión Tras Nuca en Polea",
+      "equipment": "Polea Media + Cuerda",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-overhead-triceps",
+      "name": "Extensión Copa Tras Nuca con Mancuerna",
+      "equipment": "Mancuerna Pesada",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "ezbar-skullcrusher",
+      "name": "Press francés con barra Z",
+      "equipment": "Banco plano y barra Z",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-dips",
+      "name": "Fondos de tríceps en máquina sentada",
+      "equipment": "Máquina de fondos sentada",
+      "family": "triceps",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "bench-dip",
+      "name": "Fondos en Banco Plano con Pies Apoyados",
+      "equipment": "Banco Plano",
+      "family": "dip",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "assisted-dip",
+      "name": "Fondos Asistidos en Máquina",
+      "equipment": "Máquina de Fondos",
+      "family": "dip",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hack-squat",
+      "name": "Sentadilla Hack en máquina",
+      "equipment": "Máquina Hack",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Sentadilla goblet con mancuerna",
+      "equipment": "Mancuerna",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-lunge",
+      "name": "Zancadas estáticas con mancuernas",
+      "equipment": "Mancuernas",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "low-cable-squat",
+      "name": "Sentadilla en Polea Baja con Maneral",
+      "equipment": "Polea Baja",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-belt-squat",
+      "name": "Sentadilla en polea baja con cinturón",
+      "equipment": "Polea baja y cinturón de cadera",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-sumo-squat",
+      "name": "Sentadilla Sumo con Mancuerna Pesada",
+      "equipment": "Mancuerna",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Sentadilla búlgara con mancuernas",
+      "equipment": "Par de mancuernas y banco",
+      "family": "squat",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "leg-press",
+      "name": "Prensa de piernas inclinada a 45°",
+      "equipment": "Máquina de prensa 45°",
+      "family": "legPress",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "low-foot-leg-press",
+      "name": "Prensa 45° Enfoque Cuádriceps (Pies Bajos)",
+      "equipment": "Prensa 45°",
+      "family": "legPress",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "high-foot-leg-press",
+      "name": "Prensa 45° Pies en Parte Alta",
+      "equipment": "Prensa 45°",
+      "family": "legPress",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "wide-foot-leg-press",
+      "name": "Prensa de Piernas con Pies Abiertos (Sumo)",
+      "equipment": "Prensa 45°",
+      "family": "legPress",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "quad-extension",
+      "name": "Extensión de cuádriceps en máquina",
+      "equipment": "Máquina de extensión de piernas",
+      "family": "kneeExtension",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hamstring-curl",
+      "name": "Curl femoral tumbado en máquina",
+      "equipment": "Máquina de curl femoral tumbado",
+      "family": "kneeCurl",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "seated-hamstring-curl",
+      "name": "Curl femoral sentado en máquina",
+      "equipment": "Máquina de curl femoral sentado",
+      "family": "kneeCurl",
+      "metric": "knee",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Peso muerto rumano con barra",
+      "equipment": "Barra",
+      "family": "hinge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "knee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "name": "Peso muerto rumano con mancuernas",
+      "equipment": "Mancuernas",
+      "family": "hinge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "knee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "barbell-good-morning",
+      "name": "Buenos días con barra",
+      "equipment": "Barra sobre trapecios",
+      "family": "hinge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "knee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-pull-through",
+      "name": "Pull-through en polea baja con cuerda",
+      "equipment": "Polea baja con cuerda",
+      "family": "hinge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "knee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hip-thrust",
+      "name": "Hip thrust en multipower",
+      "equipment": "Multipower Smith y banco",
+      "family": "bridge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "barbell-glute-bridge",
+      "name": "Puente de Glúteo en Suelo con Barra",
+      "equipment": "Barra Olímpica",
+      "family": "bridge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Elevaciones laterales con mancuernas",
+      "equipment": "Mancuernas",
+      "family": "lateral",
+      "metric": "shoulder",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Elevación lateral en polea baja",
+      "equipment": "Polea baja con maneral",
+      "family": "lateral",
+      "metric": "shoulder",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-lateral-raise",
+      "name": "Elevaciones Laterales en Máquina Guiada",
+      "equipment": "Máquina de Hombros",
+      "family": "lateral",
+      "metric": "shoulder",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "seated-dumbbell-lateral-raise",
+      "name": "Elevaciones Laterales Estrictas Sentado",
+      "equipment": "Par de Mancuernas",
+      "family": "lateral",
+      "metric": "shoulder",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-pullover",
+      "name": "Pull-over en polea alta con cuerda",
+      "equipment": "Polea alta con cuerda",
+      "family": "pullover",
+      "metric": "shoulder",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "straight-bar-cable-pullover",
+      "name": "Pull-Over en Polea Alta con Barra",
+      "equipment": "Torre de Poleas",
+      "family": "pullover",
+      "metric": "shoulder",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-pullover",
+      "name": "Pull-over con mancuerna en banco",
+      "equipment": "Mancuerna y banco plano",
+      "family": "pullover",
+      "metric": "shoulder",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "pec-deck-fly",
+      "name": "Aperturas en máquina Pec Deck",
+      "equipment": "Máquina Pec Deck",
+      "family": "fly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Cruces de pecho en polea alta",
+      "equipment": "Doble polea alta con manerales",
+      "family": "fly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "incline-dumbbell-fly",
+      "name": "Aperturas Inclinadas con Mancuernas",
+      "equipment": "Banco 30° + Mancuernas",
+      "family": "fly",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "mid-cable-chest-fly",
+      "name": "Cruces en Polea Media para Pecho",
+      "equipment": "Torre de Poleas Doble",
+      "family": "fly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "low-to-high-cable-fly",
+      "name": "Cruces en Polea Baja hacia Arriba",
+      "equipment": "Torre de Poleas",
+      "family": "fly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "single-arm-cable-chest-fly",
+      "name": "Aperturas Unilaterales en Polea",
+      "equipment": "Polea Regulable",
+      "family": "fly",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "rear-delt-shrugs",
+      "name": "Vuelos posteriores en máquina",
+      "equipment": "Máquina Pec Deck inversa",
+      "family": "reverseFly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "chest-supported-reverse-fly",
+      "name": "Pájaros con Mancuernas Pecho Apoyado en Banco",
+      "equipment": "Mancuernas + Banco",
+      "family": "reverseFly",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "reverse-cable-fly",
+      "name": "Cruces Invertidos en Polea Alta",
+      "equipment": "Torre de Poleas Doble",
+      "family": "reverseFly",
+      "metric": "wristSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hip-abductor",
+      "name": "Abducción de cadera en máquina",
+      "equipment": "Máquina abductora",
+      "family": "hipOpen",
+      "metric": "kneeSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hip-adductor",
+      "name": "Aductores en máquina sentada",
+      "equipment": "Máquina aductora",
+      "family": "hipClose",
+      "metric": "kneeSpread",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "asymmetry",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-hip-adduction",
+      "name": "Aducción de cadera en polea baja",
+      "equipment": "Polea baja con tobillera",
+      "family": "hipCable",
+      "metric": "hipSide",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-hip-abduction",
+      "name": "Abducción de cadera en polea baja",
+      "equipment": "Polea baja con tobillera",
+      "family": "hipCable",
+      "metric": "hipSide",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "torso",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "calf-raise",
+      "name": "Elevación de talones de pie en máquina",
+      "equipment": "Máquina de gemelos de pie",
+      "family": "calf",
+      "metric": "ankle",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "calfKnee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "seated-calf-raise",
+      "name": "Elevación de talones sentado en máquina",
+      "equipment": "Máquina de gemelos sentado",
+      "family": "calf",
+      "metric": "ankle",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-calf-raise",
+      "name": "Elevación de Talones en Polea Baja",
+      "equipment": "Polea Baja + Bloque",
+      "family": "calf",
+      "metric": "ankle",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "calfKnee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "name": "Elevación de Talones en Prensa 45°",
+      "equipment": "Prensa 45°",
+      "family": "calf",
+      "metric": "ankle",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "single-leg-dumbbell-calf",
+      "name": "Elevación Unilateral en Escalón con Mancuerna",
+      "equipment": "Escalón + Mancuerna",
+      "family": "calf",
+      "metric": "ankle",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "calfKnee",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "dumbbell-shrug",
+      "name": "Encogimientos con mancuernas",
+      "equipment": "Mancuernas",
+      "family": "shrug",
+      "metric": "shrug",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "head",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-shrug",
+      "name": "Encogimientos en polea baja",
+      "equipment": "Polea baja con barra",
+      "family": "shrug",
+      "metric": "shrug",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "head",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "machine-shrug",
+      "name": "Encogimientos en máquina de trapecio",
+      "equipment": "Máquina de trapecio",
+      "family": "shrug",
+      "metric": "shrug",
+      "view": "frontal",
+      "counted": true,
+      "cues": [
+        "head",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "hanging-leg-raise",
+      "name": "Elevaciones de Piernas Colgado en Barra",
+      "equipment": "Barra de Dominadas",
+      "family": "legRaise",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "cable-crunch-abs",
+      "name": "Crunch abdominal en polea alta",
+      "equipment": "Polea alta con cuerda",
+      "family": "trunk",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "machine-ab-crunch",
+      "name": "Crunch en Máquina Abdominal Guiada",
+      "equipment": "Máquina de Core",
+      "family": "trunk",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:scapular",
+      "name": "Deslizamientos escapulares en pared",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:dislocate",
+      "name": "Movilidad de hombros con bastón",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:rotator",
+      "name": "Rotación externa con banda",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:chest-open",
+      "name": "Apertura dinámica de pectorales",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:hip-mobility",
+      "name": "Transiciones de cadera 90/90",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:glute-bridge",
+      "name": "Puente de glúteos en suelo",
+      "equipment": "Calentamiento",
+      "family": "bridge",
+      "metric": "hip",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "warmup:core-plank",
+      "name": "Plancha sobre antebrazos",
+      "equipment": "Calentamiento",
+      "family": "plank",
+      "metric": "plank",
+      "view": "lateral",
+      "counted": false,
+      "cues": [
+        "plankLow",
+        "plankHigh"
+      ],
+      "passed": true
+    },
+    {
+      "id": "warmup:arm-elbow-curl",
+      "name": "Flexión suave de codos",
+      "equipment": "Calentamiento",
+      "family": "curl",
+      "metric": "elbow",
+      "view": "lateral",
+      "counted": true,
+      "cues": [
+        "torso",
+        "arm",
+        "fast"
+      ],
+      "passed": true
+    },
+    {
+      "id": "warmup:ankle-dorsi",
+      "name": "Dorsiflexión de tobillo contra pared",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:joint-circles",
+      "name": "Círculos suaves de hombros",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    },
+    {
+      "id": "warmup:ytw-scapular",
+      "name": "Y-T-W escapular sin peso",
+      "equipment": "Calentamiento",
+      "family": "guided",
+      "metric": "guide",
+      "view": "frontal",
+      "counted": false,
+      "cues": [],
+      "passed": true
+    }
+  ]
+}

@@ -11,7 +11,7 @@ function pose(mode,angle,rightAngle=angle){
  return p;
 }
 function stream(mode){const tracker=createTracker(mode);let t=0;return {tracker,feed:(angle,n=1,edit)=>{let value;for(let i=0;i<n;i++){const points=pose(mode,angle);edit?.(points);value=tracker.process({timestamp:t+=100,width:480,height:480,poseCount:1,points});}return value;},blank:(n=1)=>{for(let i=0;i<n;i++)tracker.process({timestamp:t+=100,width:480,height:480,poseCount:0,points:[]});},frame:frame=>tracker.process({...frame,timestamp:t+=100})};}
-for(const mode of Object.keys(MODES)){
+for(const mode of ['curl','squat','lateral']){
  const s=stream(mode),rest=mode==='lateral'?0:175,peak=mode==='lateral'?85:mode==='curl'?50:90;
  s.feed(rest,15);for(let i=1;i<=10;i++)s.feed(rest+(peak-rest)*i/10);s.feed(peak,8);for(let i=1;i<=10;i++)s.feed(peak+(rest-peak)*i/10);s.feed(rest,8);
  assert.equal(s.tracker.summary().repetitions,1,mode+' cuenta un ciclo completo');assert.ok(s.tracker.summary().visibleSeconds>=3);

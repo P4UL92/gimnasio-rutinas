@@ -593,6 +593,7 @@ dialog :is(.sunday-badge-ready,.sunday-badge-blocked) { color: var(--ui-ink) !im
 .technique-limits {color:var(--ui-muted);font-size:.84rem;line-height:1.6}
 .technique-setup {display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:18px 0}
 .technique-setup label {font-weight:600;min-width:0}.technique-setup select {display:block;width:100%;min-height:48px;margin-top:6px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-bg);color:var(--ui-ink);font:inherit;padding:10px;max-width:100%}
+.technique-search-label {display:block;font-weight:600;margin-top:14px}.technique-search-label input {display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:6px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-bg);color:var(--ui-ink);font:inherit;padding:10px}#technique-reference {padding:12px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-bg)}#technique-reference summary {cursor:pointer;min-height:36px}#technique-reference img {display:block;width:100%;height:auto;max-height:250px;object-fit:contain;margin-top:12px}#technique-side-label {grid-column:1/-1}
 .technique-consent {display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--ui-line);border-radius:12px;font-size:.9rem;background:var(--ui-soft)}
 .technique-consent input {flex:0 0 22px;width:22px;height:22px;accent-color:var(--accent-emerald);margin:3px 0}
 .technique-layout {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}

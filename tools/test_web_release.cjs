@@ -120,6 +120,9 @@ async function browserCheck(output, manifest) {
       worker.postMessage({type:'init'});
     }));
     assert.deepEqual(pose,{type:'pose',count:0});
+    const catalog=await page.evaluate(()=>({count:Object.values(RendoTechniqueEngine.MODES).filter(p=>p.category==='training').length,extension:RendoTechniqueEngine.MODES['quad-extension'].up,curl:RendoTechniqueEngine.MODES['seated-hamstring-curl'].up,unknown:RendoTechniqueEngine.resolveExercise({name:'Curl inventado XYZ',spriteType:'auto'})}));
+    assert.deepEqual(catalog,{count:82,extension:true,curl:false,unknown:null});
+    await page.evaluate(()=>{GymApp.switchAppScreen('coach');RendoTechnique.open();});await page.locator('#technique-mode').selectOption('quad-extension');assert.match(await page.locator('#technique-guide').textContent(),/rodillas flexionadas/);await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
     return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, registered: true, seriesPersisted: true, runtimeErrors: errors };

@@ -31,6 +31,11 @@ const {createServer}=require('./serve.cjs');
    await page.evaluate(()=>RendoCoach.explainTechnique({mode:'curl',repetitions:3,visibleSeconds:20,estimatedAngleMin:null,estimatedAngleMax:175,observations:[{code:'torso',count:2},{code:'invented',count:999}]}));
    const observation=await page.evaluate(()=>JSON.parse(RendoCoach.context()).observacionTecnica);
    assert.equal(observation.repeticionesEstimadas,3);assert.equal(observation.angulosProyectados.minimo,null);assert.equal(observation.observaciones.length,1);assert.match(observation.limitaciones,/No viste imágenes/);
+   const familyChecks=await page.evaluate(()=>{
+    const get=(mode,observations,extra={})=>{RendoCoach.explainTechnique({mode,repetitions:2,visibleSeconds:10,estimatedAngleMin:45,estimatedAngleMax:160,observations,measurement:{min:20,max:230},...extra});return JSON.parse(RendoCoach.context()).observacionTecnica;};
+    return {row:get('seated-cable-row',[{code:'arm',count:1},{code:'torso',count:1}]),hinge:get('romanian-deadlift',[{code:'torso',count:1},{code:'knee',count:1}]),fly:get('pec-deck-fly',[{code:'asymmetry',count:1}]),partial:get('incline-dumbbell-fly',[{code:'torso',count:1}]),adduction:get('cable-hip-adduction',[],{estimatedAngleMin:-12})};
+   });
+   assert.equal(familyChecks.row.observaciones.length,1);assert.match(familyChecks.row.observaciones[0].senal,/torso/);assert.equal(familyChecks.hinge.observaciones.length,1);assert.match(familyChecks.hinge.observaciones[0].senal,/rodilla/);assert.equal(familyChecks.fly.medicion.unidad,'% hombros');assert.equal(familyChecks.fly.angulosProyectados.minimo,null);assert.equal(familyChecks.partial.repeticionesEstimadas,null);assert.equal(familyChecks.partial.medicion.minimo,null);assert.equal(familyChecks.partial.observaciones.length,0);assert.equal(familyChecks.adduction.angulosProyectados.minimo,-12);
    // Reproduce a late bridge status response arriving after a newer idle event.
    await page.evaluate(()=>{
     const plugin=Capacitor.Plugins.RendoGemma;window.__originalGemma={...plugin};

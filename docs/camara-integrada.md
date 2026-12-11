@@ -1,16 +1,27 @@
 # Revisión de técnica con cámara
 
-Implementada el 10 de diciembre de 2026. Acceso desde **Asistente → Revisar técnica** y desde el ejercicio en curso. No modifica las ilustraciones, las series ni los registros.
+Implementada el 10 de diciembre y ampliada el 11 de diciembre de 2026. Acceso desde **Asistente → Revisar técnica** y desde el ejercicio en curso. No modifica las ilustraciones, las series ni los registros.
 
-La pantalla pide seleccionar una práctica y autorizar el análisis antes de abrir la cámara frontal o trasera. Muestra vista previa, puntos corporales, fase, ángulo proyectado, repeticiones estimadas e indicaciones breves. Detener, salir, retirar el consentimiento o pasar a segundo plano libera cámara y detector; regresar no reinicia la captura. Cerrar y detener permanecen fuera de la zona desplazable.
+La pantalla permite buscar por ejercicio o equipo, elegir una variante exacta, revisar su referencia rasterizada según el perfil guardado y autorizar el análisis. Desde la sesión se preselecciona el ejercicio cuando su identificador o nombre exacto es conocido; un nombre ambiguo, como «curl femoral tumbado o sentado», exige elegir la variante. No se utiliza el reconocimiento difuso de ilustraciones para elegir reglas. Los movimientos unilaterales requieren seleccionar el lado anatómico. Detener, salir, retirar el consentimiento o pasar a segundo plano libera cámara y detector; regresar no reinicia la captura. Cerrar y detener permanecen fuera de la zona desplazable.
 
-| Práctica sin carga | Vista | Señales disponibles |
+El catálogo contiene **82 perfiles de entrenamiento y 11 de calentamiento**, además de las tres prácticas iniciales sin carga. El [informe por ejercicio](camara-catalogo-validacion.json) enumera identidad, equipo, familia, métrica, vista y correcciones permitidas. Hay 77 ejercicios de entrenamiento con conteo estimado del ciclo visible. En los calentamientos se cuenta la flexión suave de codos y el puente, se observa el tiempo de plancha y se ofrece guía para las ocho secuencias de rotación o movilidad restantes.
+
+| Familia | Medición visible | Distinción relevante |
 | --- | --- | --- |
-| Curl de pie | De perfil | Ciclos completos, balanceo, desplazamiento del brazo y ritmo |
-| Sentadilla | De perfil | Ciclos completos y ritmo; no certifica profundidad ni alineación de rodillas |
-| Elevación lateral | De frente | Ciclos completos, asimetría de brazos, balanceo y ritmo |
+| Curl / extensión de tríceps | Flexión del codo | Direcciones de ciclo opuestas; la estabilidad del brazo se calibra en su posición inicial, incluso elevada |
+| Remo, jalón, face pull | Flexión del codo | El desplazamiento del brazo es intencional; no recibe la corrección de curl |
+| Press de pecho / hombros | Extensión del codo | Preparación y postura según banco o máquina; no se mide rotación del Arnold |
+| Sentadilla / prensa | Flexión de rodilla | No se penaliza la inclinación natural del torso ni se certifica posición de pies o pelvis |
+| Extensión de piernas / curl femoral | Flexión de rodilla | La extensión empieza flexionada y el curl extendido; tumbado y sentado tienen posiciones distintas |
+| Bisagra / puente / elevación de piernas | Ángulo hombro–cadera–rodilla | No se interpreta como curvatura lumbar; la bisagra permite inclinar el torso |
+| Elevación lateral | Ángulo brazo–torso | Bilateral exige ambos lados; polea unilateral exige el lado elegido |
+| Aperturas de pie / Pec Deck / aductores y abductores | Separación proyectada de manos o rodillas | Se usa una proporción, no grados; sentidos opuestos para apertura/cierre y control bilateral |
+| Gemelos | Ángulo rodilla–tobillo–pie | Requiere ver también talón y punta; gemelos en prensa no se analiza como prensa de rodillas |
+| Encogimientos | Distancia oreja–hombro normalizada | No confundir el identificador histórico rear-delt-shrugs con un encogimiento |
 
-No existe evaluación genérica para todas las máquinas. Hay calibración inicial, confianza mínima, comprobación de encuadre, rechazo de varias personas y reinicio de ciclos incompletos tras perder seguimiento. Los umbrales son heurísticas de movimiento proyectado en 2D, no criterios clínicos validados. No se muestra una puntuación de «técnica correcta».
+**Observación parcial sin conteo ni correcciones automáticas:** aperturas inclinadas con mancuernas, aperturas unilaterales en polea, pájaros con pecho apoyado, crunch en polea y crunch en máquina. Las tres primeras dependen de profundidad no observada de forma fiable; los crunches no pueden distinguir flexión de columna de bisagra con hombro, cadera y rodilla. Se conserva vista previa, guía específica y, donde corresponde, la medición proyectada claramente limitada. No se inventa un corrector 3D para completar una lista.
+
+Cada perfil tiene una lista cerrada de señales permitidas. Hay calibración inicial, confianza mínima, comprobación de encuadre y posición inicial, rechazo de varias personas y reinicio de ciclos incompletos tras perder seguimiento. No se examinan automáticamente cable, polea, tensión, anclaje, eje de la máquina, presión del apoyo o contacto con el respaldo. Esas comprobaciones aparecen como preparación manual, separadas de observaciones medidas. Los umbrales son heurísticas 2D para reconocer un ciclo; no son objetivos de profundidad o amplitud que el usuario deba forzar. No se muestra una puntuación de «técnica correcta».
 
 ## Arquitectura y privacidad
 
@@ -24,13 +35,13 @@ Para servidores con CSP, permitir `script-src 'self' 'wasm-unsafe-eval'`, `worke
 
 ## Verificación reproducible
 
-El [informe del 11 de diciembre de 2026](camara-validacion-2026-12-11.json) registra la ejecución aprobada: cinco casos de cámara por versión en Android 13 y 15, sin errores JavaScript; 52 comprobaciones generales por versión en Android 13–17. En Android 11 se verifica el aviso de WebView antiguo, sin presentar ese aviso como una prueba de cámara. La entrada de cámara Android es emulada y no representa una ejecución humana.
+El [informe de la primera integración](camara-validacion-2026-12-11.json) registra cinco casos de cámara por versión en Android 13 y 15 y 52 comprobaciones generales por versión en Android 13–17. Ese informe corresponde al alcance inicial. La ampliación tiene su [informe del catálogo](camara-catalogo-validacion.json) y una ejecución nativa separada; no se debe atribuir la validación anterior a código nuevo. La cámara Android es emulada y no representa una ejecución humana.
 
-- `npm run test:technique`: ciclos y pérdidas con puntos sintéticos; cámara Chromium alimentada con fotografía oficial, detector real de 33 puntos, cero repeticiones en imagen estática, permisos denegados/tardíos, parada/reinicio y cuatro tamaños/temas. Es una entrada de cámara de prueba, no una ejecución humana.
+- `npm run test:technique`: pruebas de los 93 perfiles con puntos sintéticos, ciclos, posturas estáticas, oclusiones y contraejemplos que impiden aplicar una corrección de otro ejercicio; cámara Chromium con fotografía oficial, detector real de 33 puntos, permisos denegados/tardíos, selector completo, referencias y cuatro tamaños/temas. Es entrada de prueba, no ejecución humana.
 - `npm run test:coach`: resumen acotado para el asistente, sin inventar ángulos ausentes, además de los flujos anteriores del chat.
 - `npm run test:release`: inferencia real del Worker sobre una imagen vacía en distribución protegida, con CSP y sin conexión; debe devolver cero personas.
 - `node tools/test_technique_native.cjs emulator-5554`: permiso Android, cámara emulada sin conexión, parada, Atrás y segundo plano. El workflow Android incluye API 33 y 35. Configurar una prueba no acredita su resultado: consultar su informe.
 
 Estas pruebas no acreditan precisión biomecánica ni rendimiento en teléfonos físicos. Sigue pendiente evaluar vídeos autorizados de personas diversas, iluminación, ropa, oclusiones y ejecución revisada por profesionales antes de presentar la función como un corrector validado. Se respeta la preferencia de probar solo con emuladores.
 
-Referencias: [Pose Landmarker Web](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web), [modelo BlazePose](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf), [Gemma 4](https://gemma.ai/models/gemma-4/). La entrada visual de Gemma no está activada: esta función combina detector continuo y explicación textual del resumen.
+Referencias: [Pose Landmarker Web](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web), [modelo BlazePose](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf), [Gemma 4](https://gemma.ai/models/gemma-4/), [remo en máquina, ACE](https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/), [extensión de rodilla, Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/knee-extension/vid-20084686), [press de pecho, Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/chest-press/vid-20084687), [prensa, Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/leg-press/vid-20084684). Estas guías respaldan distinciones de movimiento y preparación; no validan los umbrales de nuestro detector. La entrada visual de Gemma no está activada: recibe un resumen textual, con guía manual y mediciones identificadas por separado.

@@ -4,5 +4,5 @@ module.exports = Object.freeze([
   'routines-data.js', 'visual-engine.js', 'app.js', 'interface.js',
   'manifest.json', 'sw.js', 'webview-update.html', 'launch-intro.js', 'coach.js',
   'legal-content.js', 'legal.js', 'privacy.html',
-  'technique-engine.js', 'technique-worker.js', 'technique.js'
+  'technique-catalog.js', 'technique-engine.js', 'technique-worker.js', 'technique.js'
 ]);
