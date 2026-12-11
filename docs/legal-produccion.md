@@ -1,6 +1,14 @@
 # Documentos legales y publicación de Rendo Fit
 
-Decisiones del titular en esta conversación: distribución internacional, incluido Perú; público adulto; identidad, domicilio y correo del responsable pendientes. Estado de los documentos: **borrador**, sin aceptación contractual activada. No constituyen una certificación de cumplimiento en todos los países.
+Decisiones del titular: distribución internacional, incluido Perú; público adulto; identidad, domicilio y correo del responsable pendientes. Se retiró el documento separado de términos de uso por indicación del titular. La política de privacidad permanece en **borrador**, sin aceptación contractual activada. Esto no constituye una certificación de cumplimiento en todos los países.
+
+## Qué se mantiene y por qué
+
+No se encontró una exigencia general de que toda app gratuita de esta clase tenga un documento separado con el título «Términos y condiciones». Eso no elimina la información y condiciones que puedan exigirse al ofrecer un servicio: el [artículo 47 del Código de Protección al Consumidor](https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17) regula la contratación y la comunicación de restricciones. La evaluación internacional depende de los mercados y de la oferta concreta, no del nombre del documento. Para la versión actual, sin compras, suscripciones ni cuentas en línea, se elimina la página y sus enlaces; si se incorporan transacciones habrá que definir sus condiciones.
+
+La privacidad se conserva: [Google Play exige una política a todas las apps](https://support.google.com/googleplay/android-developer/answer/10144311), incluso si no acceden a datos personales, con enlace público y acceso dentro de la app. Los avisos de licencia de terceros también permanecen. Los permisos y consentimientos que correspondan no se sustituyen con un documento genérico.
+
+No es imprescindible constituir una sociedad para ser titular de la app. [SUNAT distingue la actividad como persona natural de la persona jurídica](https://www.gob.pe/es/252-abrir-un-negocio-en-peru). El responsable puede identificarse con su nombre completo y los datos que correspondan; tener RUC no equivale a constituir una sociedad. La [inscripción tributaria](https://centrovirtual.sunat.gob.pe/tramites/inscribete-ruc) debe analizarse si se inicia una actividad económica o se generan ingresos. Quitar los términos no elimina la necesidad de identificar al responsable en privacidad y en la información aplicable del servicio.
 
 ## Nombre del asistente y licencia del modelo
 
@@ -20,13 +28,13 @@ Para distribución internacional, una cláusula general no acredita cumplimiento
 
 ## Implementación preparada y pendientes reales
 
-`legal-content.js` es la fuente común de los documentos. `npm run legal:build` genera `terms.html` y `privacy.html`, páginas sin inicio de sesión, además del lector dentro de la app. Las páginas conservan un aviso visible de borrador. El registro establece mínimo de 18 años; esto es una restricción declarativa del formulario, no una verificación de identidad. No se solicitan aceptaciones de textos incompletos ni se simula envío de solicitudes legales.
+`legal-content.js` es la fuente de la política. `npm run legal:build` genera `privacy.html`, sin inicio de sesión, además del lector dentro de la app. Se conserva un aviso visible de borrador. El registro establece mínimo de 18 años; esto es una restricción declarativa del formulario, no una verificación de identidad. No se solicitan aceptaciones de textos incompletos ni se simula envío de solicitudes legales. `terms.html` dejó de servirse y de empaquetarse; la caché se actualiza para retirar la copia anterior.
 
 Antes del lanzamiento se necesita:
 
 1. Completar y verificar nombre/razón social, domicilio, país de establecimiento y contacto del responsable; definir los canales efectivos de derechos y reclamos.
 2. Revisar la oferta y los tratamientos por mercado, incluidos datos de salud, terceros de descarga/alojamiento, posibles transferencias y conservación. Definir consentimiento granular, retiro y prueba cuando corresponda. El asistente usa información local; la descarga del modelo sí hace una conexión a terceros con datos técnicos de red.
-3. Finalizar y aprobar documentos; implementar aceptación expresa de términos versionados antes del uso cuando se requiera, sin casillas premarcadas ni consentimiento de datos unido al contrato. Atender también usuarios existentes y cambios materiales. La versión borrador no implementa ese paso definitivo.
+3. Finalizar y aprobar la política, los avisos contextuales y los consentimientos que correspondan, sin casillas premarcadas ni aceptación implícita. Atender usuarios existentes y cambios materiales. Si cambia la oferta y se incorpora contratación, definir entonces condiciones y aceptación; no se mantiene un paso de términos generales para esta versión.
 4. Publicar la política definitiva en una URL HTTPS pública y estable, habilitar los mercados revisados y completar las declaraciones de [Seguridad de datos](https://support.google.com/googleplay/android-developer/answer/10787469) y [Salud y actividad física](https://support.google.com/googleplay/android-developer/answer/14738291) de Google Play.
 5. Para el chat generativo, completar y probar el canal de reporte dentro de la app y las medidas de prevención de contenido restringido que exige [Google Play](https://support.google.com/googleplay/android-developer/answer/13985936). La advertencia de que la IA puede equivocarse y la instrucción del modelo no sustituyen esas medidas. Este canal todavía no está implementado; requiere un destinatario operativo.
 6. Completar firma y publicación de producción. Las compilaciones de prueba y el AAB sin firma no equivalen a una app publicada.

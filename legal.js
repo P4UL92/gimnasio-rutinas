@@ -7,6 +7,7 @@
   const body=dialog.querySelector('.dialog-body');let request=0;
   function text(tag,value,parent=body){const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;}
   function open(kind){
+    if(!['privacy','licenses'].includes(kind))kind='privacy';
     request++;body.replaceChildren();document.getElementById('legal-title').textContent=kind==='licenses'?'Licencias y tecnología':data[kind].title;
     text('p',data.warning).className='legal-draft';
     text('p','Versión '+data.version+' · Público: mayores de 18 años · '+data.territory);
@@ -23,7 +24,7 @@
   }
   function links(parent){
     const nav=document.createElement('nav');nav.className='legal-links';nav.setAttribute('aria-label','Información legal');
-    for(const [kind,label] of [['terms','Términos y condiciones'],['privacy','Privacidad'],['licenses','Licencias']]){const b=document.createElement('button');b.type='button';b.className='ui-text-button';b.textContent=label;b.onclick=()=>open(kind);nav.append(b);}
+    for(const [kind,label] of [['privacy','Privacidad'],['licenses','Licencias']]){const b=document.createElement('button');b.type='button';b.className='ui-text-button';b.textContent=label;b.onclick=()=>open(kind);nav.append(b);}
     parent.append(nav);
   }
   const card=document.createElement('section');card.className='legal-card';text('h2','Información legal',card);text('p','Documentos en preparación para adultos de varios países, incluido Perú.',card);text('p',data.warning,card).className='legal-draft';links(card);

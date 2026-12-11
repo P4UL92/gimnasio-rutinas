@@ -103,6 +103,8 @@ async function run() {
     assert.ok(report.keyboardInputTypes.some(t => (parseInt(t,16) & 15) === 2), 'Android recibe un campo numérico, no una conexión de texto genérica');
     await page.locator('#calc-target-kg').fill('');
     command('shell','input','text','102.5');
+    // adb returns before WebView necessarily consumes the final IME events.
+    await page.waitForFunction(()=>document.getElementById('calc-target-kg')?.value==='102.5',null,{timeout:10000});
     assert.equal(await page.locator('#calc-target-kg').inputValue(),'102.5','Se puede introducir un peso decimal desde el teclado Android');
     await page.locator('#calc-target-kg').fill('100');
     record('Teclado numérico e introducción decimal mediante Android');

@@ -4,6 +4,7 @@
   "passed": true,
   "cases": [
     "El registro abre el entrenador integrado",
+    "Privacidad accesible y cierre con Atrás en Android",
     "Descarga HTTPS real pausada con conservación del archivo parcial",
     "Descarga HTTPS reanudada desde los bytes conservados",
     "Modelo real transferido por streaming al almacenamiento privado de la app",
@@ -14,7 +15,7 @@
     "El motor libera memoria al volver al entrenamiento"
   ],
   "errors": [],
-  "resumedBytes": 2897743,
+  "resumedBytes": 1204551,
   "status": {
     "model": "Gemma 4 E2B",
     "supported": true,
@@ -26,15 +27,15 @@
     "totalBytes": 2588147712,
     "verified": true,
     "ready": true,
-    "freeBytes": 7891042304,
+    "freeBytes": 7855906816,
     "totalMemoryBytes": 2067865600
   },
   "answer": "Tu nombre de usuario es Ana Gemma.",
   "answerAfterCancel": "Tu nombre de usuario es Ana Gemma.",
-  "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48627133236",
-  "commit": "ddf390b9aea41cca4cac8b1ca3b12ee237d2d8ac",
+  "evidence": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48630616706",
+  "commit": "a763e18d0899b393c4f125c60a659040cefd874a",
   "sdk": "0.19.1",
   "modelSha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
   "buildToolchain": "AGP 9.3.3 / Gradle 9.5.0",
-  "scope": "Inferencia real en emulador; no certifica recomendaciones ni rendimiento en teléfonos físicos."
+  "scope": "Inferencia real de texto y navegación legal en emulador; no acredita análisis visual, recomendaciones ni rendimiento en teléfonos físicos."
 }

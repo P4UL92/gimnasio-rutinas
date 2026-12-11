@@ -2,6 +2,16 @@
 
 Continuación de la auditoría del 8 de diciembre de 2026. El usuario autorizó las compilaciones y pidió continuar solo con emuladores.
 
+## Actualización con el asistente integrado
+
+La [ejecución 48631753987](https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48631753987), código `9f5fae8`, terminó aprobada: 52 comprobaciones en cada Android 13, 14, 15, 16 y 17, y el aviso de WebView antigua en Android 11. La ejecución fallida inicial de Android 14 leyó `102` antes de que WebView procesara el final de la entrada ADB; la captura posterior ya mostraba `102.5` y el cálculo correcto. La repetición aprobó. El test ahora espera el valor final antes de comprobarlo, sin omitir la validación decimal.
+
+Con Gemma 4 E2B se exige API 24 y arquitectura de 64 bits; se empaquetan `arm64-v8a` y `x86_64`. La cadena actual usa LiteRT-LM 0.19.1, AGP 9.3.3 y Gradle 9.5.0. El APK y AAB de release compilaron; Lint registró cero errores y 19 advertencias. Las bibliotecas de LiteRT-LM tienen alineación ELF de 16 KB y el APK pasó `zipalign -c -P 16 4`. No se afirma que R8 esté activado ni que exista firma de producción.
+
+La inferencia real de texto, con modo avión, pausa/reanudación de descarga, cancelación y nueva consulta se acredita por separado en [diez casos de Gemma](gemma-validacion-2026-12-10.json). No se cuenta como prueba de cámara ni de precisión de recomendaciones. La investigación y la prueba de postura de escritorio están separadas en [cámara y técnica](camara-tecnica.md).
+
+La política permanece en borrador por falta de identidad y contacto del responsable. Se retiró el documento separado de términos de uso a petición del titular. Los apartados siguientes conservan la historia de la preparación anterior a Gemma; sus mínimos, advertencias y bibliotecas no describen por sí solos la compilación actual.
+
 ## Entorno y compilaciones verificadas
 
 Se completó la instalación parcial existente y se configuró el SDK: JDK 21, plataforma Android 16/API 36, Build Tools 35.0.0 y 36.0.0, Platform Tools y emuladores Android 11/API 30 y Android 16/API 36.

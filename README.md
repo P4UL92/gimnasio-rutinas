@@ -96,4 +96,4 @@ Cada `git push` a la rama `main` ejecuta el flujo `.github/workflows/build_apk.y
 npm run android:build -- --java-home "D:/AndroidRETools/jdk/jdk-21.0.12.1+1" --sdk-dir "D:/Desarrollo - Android/lex-peru-rpg/tmp/android-sdk"
 ```
 
-Los términos y la privacidad para adultos de varios países están en **borrador**, disponibles desde Registro y Ajustes y en `terms.html` / `privacy.html`. Faltan los datos del responsable y la revisión de producción: [alcance y pendientes legales](docs/legal-produccion.md). `npm run legal:build` regenera las páginas; `npm run legal:check -- --production` informa el bloqueo pendiente.
+La política de privacidad para adultos de varios países está en **borrador**, disponible desde Registro y Ajustes y en `privacy.html`. Se retiró el documento separado de términos de uso por indicación del titular; se conservan privacidad y licencias. Faltan los datos del responsable y la revisión de producción: [alcance y pendientes legales](docs/legal-produccion.md). `npm run legal:build` regenera las páginas; `npm run legal:check -- --production` informa el bloqueo pendiente.

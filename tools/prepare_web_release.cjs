@@ -82,7 +82,8 @@ function removePreviousRelease(root, output) {
     const absolute = path.resolve(output, file.path);
     if (!within(output, absolute)) throw new Error('Ruta fuera de distribución en el manifiesto anterior.');
     assertNoLinks(root, absolute);
-    if (!WEB_FILES.includes(file.path) && !file.path.startsWith('assets/')) throw new Error('Archivo no permitido en el manifiesto anterior.');
+    // Retired document may be removed only if registered by a prior release.
+    if (!WEB_FILES.includes(file.path) && file.path !== 'terms.html' && !file.path.startsWith('assets/')) throw new Error('Archivo no permitido en el manifiesto anterior.');
     registered.add(file.path);
   }
   if (present.some(file => !registered.has(file))) throw new Error('El destino contiene archivos ajenos; no se sobrescribirá.');

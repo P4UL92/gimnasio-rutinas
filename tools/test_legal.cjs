@@ -22,10 +22,10 @@ const content=require('../legal-content.js');
    await page.locator('#profile-name-input').fill('Ana Legal');await page.locator('#profile-age-input').fill('17');await page.locator('#btn-save-profile').click();
    assert.equal(await page.locator('#profile-age-input').evaluate(e=>e.validity.rangeUnderflow),true);assert.equal(await page.locator('#profile-onboarding-dialog').isVisible(),true);
    await page.locator('#profile-age-input').fill('28');await page.locator('#btn-save-profile').click();await page.locator('#profile-onboarding-dialog').waitFor({state:'hidden'});
-   await page.evaluate(()=>GymApp.switchAppScreen('hub'));await page.locator('.legal-card button').nth(1).click();
+   await page.evaluate(()=>GymApp.switchAppScreen('hub'));await page.locator('.legal-card').getByRole('button',{name:'Privacidad',exact:true}).click();
    assert.match(await page.locator('#legal-dialog').textContent(),/derechos y consentimiento/);
    await page.keyboard.press('Escape');await page.locator('#legal-dialog').waitFor({state:'hidden'});
-   await page.locator('.legal-card button').nth(2).click();assert.match(await page.locator('#legal-dialog').textContent(),/Gemma 4 E2B/);
+   await page.locator('.legal-card').getByRole('button',{name:'Licencias',exact:true}).click();assert.match(await page.locator('#legal-dialog').textContent(),/Gemma 4 E2B/);
    await page.getByRole('button',{name:'Apache License 2.0 y licencia del motor',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#legal-dialog pre')?.textContent.includes('TERMS AND CONDITIONS'));
    await page.locator('.legal-document').evaluate(e=>e.scrollTop=e.scrollHeight);
    const closeBox=await page.locator('#legal-dialog [aria-label="Cerrar información legal"]').boundingBox();assert.ok(closeBox.y>=0&&closeBox.y+closeBox.height<=height);
@@ -33,9 +33,10 @@ const content=require('../legal-content.js');
    assert.equal(await page.locator('#legal-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
    assert.deepEqual(errors,[]);await page.close();console.log('PASS: legal '+name+' '+theme);
   }
-  for(const [kind,file] of [['terms','terms.html'],['privacy','privacy.html']]){
+  for(const [kind,file] of [['privacy','privacy.html']]){
    const page=await browser.newPage();await page.goto(base+'/'+file);assert.equal(await page.title(),content[kind].title+' · Rendo Fit');assert.equal(await page.locator('main section').count(),content[kind].sections.length);assert.match(await page.locator('.draft').textContent(),/no están vigentes/);await page.close();
   }
+  assert.equal(fs.existsSync(path.resolve('terms.html')),false);assert.equal((await fetch(base+'/terms.html')).status,404);
   console.log('PASS: borradores accesibles antes del registro, edad adulta, cierre y retorno, ocho tamaños/temas, licencias locales y páginas públicas. No acredita conformidad jurídica de producción.');
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
