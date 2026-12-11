@@ -23,6 +23,7 @@ for(const mode of Object.keys(MODES)){
 const curl=stream('curl');curl.feed(175,15);const cue=curl.feed(110,10,p=>{for(const i of [11,12,13,14,15,16])p[i].x+=.08;});assert.equal(cue.cue,'torso');assert.ok(curl.tracker.summary().observations.some(o=>o.code==='torso'));
 const raise=stream('lateral');raise.feed(0,15);const uneven=raise.feed(70,10,p=>{const other=pose('lateral',85,10);for(const i of [13,14,15,16])p[i]=other[i];});assert.equal(uneven.cue,'asymmetry');
 const p=pose('lateral',0);assert.match(measure('curl',p,1).reason,/perfil/);
+const unilateral=stream('lateral');unilateral.feed(0,15);unilateral.feed(90,15,points=>{const other=pose('lateral',90,40);for(const i of [14,16])points[i]=other[i];});unilateral.feed(0,20);assert.equal(unilateral.tracker.summary().repetitions,0,'Una elevación bilateral requiere el recorrido de ambos brazos');
 const missing=stream('curl');assert.equal(missing.frame({width:480,height:480,poseCount:2,points:pose('curl',170)}).tracking,false);assert.equal(missing.tracker.summary().repetitions,0);
 assert.throws(()=>createTracker('prensa'));assert.equal(measure('curl',[],1).angle,undefined);
 console.log('PASS: señales sostenidas, vista incorrecta, varias personas y rechazo de movimientos no compatibles. No acredita validación clínica.');

@@ -20,7 +20,7 @@
    if(distance(p[11],p[12])/torso<.45)return {reason:'Para este movimiento, colócate de frente a la cámara.'};
    const left=angle(p[23],p[11],p[13]),right=angle(p[24],p[12],p[14]);
    const sh={x:(p[11].x+p[12].x)/2,y:(p[11].y+p[12].y)/2},hip={x:(p[23].x+p[24].x)/2,y:(p[23].y+p[24].y)/2};
-   return {angle:(left+right)/2,asymmetry:Math.abs(left-right),tilt:Math.atan2(sh.x-hip.x,hip.y-sh.y)*180/Math.PI,side:'both',arm:0};
+   return {angle:(left+right)/2,leftAngle:left,rightAngle:right,asymmetry:Math.abs(left-right),tilt:Math.atan2(sh.x-hip.x,hip.y-sh.y)*180/Math.PI,side:'both',arm:0};
   }
   const candidates=[[11,13,15,23,25,27],[12,14,16,24,26,28]].map((ids,index)=>{const needed=mode==='squat'?[ids[0],ids[3],ids[4],ids[5]]:[ids[0],ids[1],ids[2],ids[3]];return {ids,index,ok:needed.every(i=>visible(points[i])),score:Math.min(...needed.map(i=>points[i].visibility))};}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
   if(!candidates.length)return {reason:mode==='squat'?'Necesito ver cadera, rodilla y tobillo del mismo lado.':'Necesito ver hombro, codo, muñeca y cadera del mismo lado.'};
@@ -44,7 +44,7 @@
    if(side&&side!==m.side){resetMotion();filtered=null;phase='calibrate';neutralSince=null;}side=m.side;
    validFrames++;if(previousValid&&gap<=350)visibleMs+=gap;lastValid=t;previousValid=true;
    filtered=filtered===null?m.angle:filtered*.55+m.angle*.45;
-   const rest=config.up?filtered<=config.rest:filtered>=config.rest,peak=config.up?filtered>=config.peak:filtered<=config.peak;
+   const rest=config.up?filtered<=config.rest&&m.leftAngle<=config.rest&&m.rightAngle<=config.rest:filtered>=config.rest,peak=config.up?filtered>=config.peak&&m.leftAngle>=config.peak&&m.rightAngle>=config.peak:filtered<=config.peak;
    if(phase==='calibrate'){
     if(!rest){neutralSince=null;return {tracking:true,reps,angle:Math.round(filtered),phase:'Posición inicial',message:'Empieza en la posición inicial y mantente un instante.',cue:null};}
     if(neutralSince===null||Math.abs(m.tilt-neutralTilt)>3||Math.abs(filtered-neutralAngle)>8){neutralSince=t;neutralTilt=m.tilt;neutralAngle=filtered;}
