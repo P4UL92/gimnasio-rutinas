@@ -47,7 +47,7 @@ async function run(){
   await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
   for(const [width,height,theme,palette] of [[320,640,'light','purple'],[390,844,'dark','blue'],[800,360,'light','coral'],[800,1280,'dark','green']]){
    await page.setViewportSize({width,height});await page.evaluate(({theme,palette})=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.palette=palette;RendoTechnique.open();},{theme,palette});
-   if(width<700){await page.locator('.technique-stage').evaluate(e=>e.style.aspectRatio='3/4');const stage=await page.locator('.technique-stage').boundingBox(),layout=await page.locator('.technique-layout').boundingBox();assert.ok(stage.width>=layout.width-2,'La vista de cámara vertical ocupa el ancho disponible');}
+   if(width<700){const sizes=await page.evaluate(()=>{const stage=document.querySelector('.technique-stage');stage.style.aspectRatio='3/4';return {stage:stage.getBoundingClientRect().width,layout:document.querySelector('.technique-layout').getBoundingClientRect().width};});assert.ok(sizes.stage>=sizes.layout-2,'La vista de cámara vertical ocupa el ancho disponible');}
    for(const selector of ['#technique-close','#technique-start','#technique-stop']){const b=await page.locator(selector).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,selector+' accesible '+width+'x'+height);}
    assert.equal(await page.locator('#technique-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
    await page.screenshot({path:path.join(OUT,`layout-${width}-${height}.png`)});await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
