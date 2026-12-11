@@ -5,6 +5,10 @@ const run=(...args)=>execFileSync(adb,['-s',serial,...args],{encoding:'utf8',tim
 async function main(){
  assert.match(serial||'',/^emulator-\d+$/);assert.match(run('emu','avd','name'),/^RendoFit_Audit_/);
  const api=Number(run('shell','getprop','ro.build.version.sdk'));if(![33,35].includes(api)&&process.argv.includes('--matrix')){console.log('Cámara: matriz dedicada a API 33 y 35');return;}
+ // WebView inspection needs only adb, whereas tapping Android's permission
+ // controller requires Playwright's separate UI driver. Install its cached APKs
+ // before starting the permission flow; they are test tooling, never app assets.
+ execFileSync(process.execPath,[path.join(path.dirname(require.resolve('playwright/package.json')),'cli.js'),'install','android'],{stdio:'inherit',timeout:120000});
  const out=path.resolve('.git/native-validation',serial);fs.mkdirSync(out,{recursive:true});const report={api,passed:false,cases:[],errors:[],input:'Android emulated camera; no human exercise accuracy claims'};let device,page;
  const record=name=>{report.cases.push(name);console.log('PASS: '+name);};
  try{
