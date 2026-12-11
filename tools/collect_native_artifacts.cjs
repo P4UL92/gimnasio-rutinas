@@ -9,7 +9,7 @@ if (fs.existsSync(source)) {
     if (!entry.isDirectory() || !/^emulator-\d+$/.test(entry.name)) continue;
     const target = path.join(output, entry.name); fs.mkdirSync(target, { recursive: true });
     for (const file of fs.readdirSync(path.join(source, entry.name))) {
-      if (/\.(json|png)$/.test(file)) fs.copyFileSync(path.join(source, entry.name, file), path.join(target, file));
+      if (/\.(json|png|txt)$/.test(file)) fs.copyFileSync(path.join(source, entry.name, file), path.join(target, file));
     }
   }
 }

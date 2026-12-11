@@ -111,6 +111,16 @@ async function run() {
     screenshot('native-keyboard');
     command('shell', 'input', 'keyevent', '4');
     await page.waitForFunction(height => innerHeight >= height - 5, originalHeight);
+    // Layout can recover before Android finishes hiding the IME. A second
+    // immediate key can still be consumed by the keyboard instead of the app.
+    // Check the native state too; keep the dialog-close assertion unchanged.
+    await until(() => {
+      const state=command('shell','dumpsys','input_method');
+      const flags=[...state.matchAll(/\bm(?:InputShown|IsInputViewShown)=(true|false)\b/g)].map(m=>m[1]);
+      assert.ok(flags.length,'Android debe exponer el estado del teclado');
+      assert.ok(flags.every(value=>value==='false'),'El teclado nativo debe haber terminado de ocultarse');
+    },10000);
+    await sleep(500);
     assert.equal(await page.locator('#calc-dialog').isVisible(), true, 'El primer Atrás cierra el teclado, conservando el formulario');
     record('Teclado nativo reduce el área y Atrás lo cierra antes del diálogo');
     command('shell', 'input', 'keyevent', '4');
@@ -221,6 +231,15 @@ async function run() {
     console.log(`PASS: Android ${report.android}, ${report.cases.length} verificaciones nativas.`);
   } catch (error) {
     report.passed = false; report.error = error.stack;
+    // A closed WebView can be an app renderer failure, Android System UI ANR,
+    // or host resource pressure. Preserve system evidence instead of treating
+    // every disconnected inspector as an application JavaScript failure.
+    for (const [name,args] of Object.entries({
+      'system-logcat':['logcat','-d','-t','2000'],
+      'last-anr':['shell','dumpsys','activity','lastanr'],
+      'app-memory':['shell','dumpsys','meminfo',PACKAGE],
+      'activity-state':['shell','dumpsys','activity','activities']
+    })) {try {fs.writeFileSync(path.join(OUT,name+'.txt'),command(...args));} catch (_) {}}
     try {report.nativeCrashLog=command('logcat','-b','crash','-d','-t','150');} catch (_) {}
     try { report.failureLayout = await connection?.page.evaluate(() => ({
       width:innerWidth,height:innerHeight,visibility:document.visibilityState,focused:document.activeElement?.id,

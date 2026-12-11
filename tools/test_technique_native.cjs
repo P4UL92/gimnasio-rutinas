@@ -18,6 +18,22 @@ async function main(){
   await page.locator('#profile-name-input').fill('Ana Cámara');await page.locator('#btn-save-profile').click();await page.locator('#profile-onboarding-dialog').waitFor({state:'hidden'});
   await page.evaluate(()=>{window.__streams=[];window.__frames=0;window.__workers=0;const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{window.__options=o;const s=await g(o);__streams.push(s);return s;};const W=Worker;window.Worker=class extends W{constructor(...a){super(...a);this.live=true;__workers++;this.addEventListener('message',e=>{if(e.data.type==='pose')__frames++;});}terminate(){if(this.live){this.live=false;__workers--;}super.terminate();}};GymApp.switchAppScreen('coach');RendoTechnique.open();});
   assert.deepEqual(await page.evaluate(()=>({training:Object.values(RendoTechniqueEngine.MODES).filter(p=>p.category==='training').length,warmup:Object.values(RendoTechniqueEngine.MODES).filter(p=>p.category==='warmup').length})),{training:82,warmup:11});record('Catálogo completo de 82 ejercicios y 11 calentamientos en Android');
+  // Deterministic geometry on the installed, protected JS bundle. These are
+  // licensed coordinates extracted from real footage, not a human camera test.
+  const geometry=await page.evaluate(samples=>samples.map(sample=>{
+   const engine=RendoTechniqueEngine,aspect=sample.width/sample.height;
+   const original=engine.measure(sample.profile,sample.points,aspect),mirrored=engine.measure(sample.profile,sample.points.map(p=>({...p,x:1-p.x})),aspect);
+   const tracker=engine.createTracker(sample.profile);
+   for(let i=0;i<12;i++)tracker.process({...sample,timestamp:i*100});
+   return {source:sample.source,profile:sample.profile,original:original.value,mirrored:mirrored.value,calibrated:tracker.summary().calibrated};
+  }),require('../research/real-motion-landmarks.json').samples);
+  const rows=geometry.filter(s=>s.profile==='seated-cable-row');assert.equal(rows.length,2);
+  for(const sample of rows)assert.equal(sample.calibrated,true,'El agarre bajo sostenido debe calibrar en el APK instalado');
+  record('Regresión del remo en polea baja con cuadros reales sostenidos en WebView Android');
+  assert.ok(geometry.some(s=>s.profile==='hip-abductor'));
+  for(const sample of geometry){assert.ok(Number.isFinite(sample.original)&&Number.isFinite(sample.mirrored));assert.ok(Math.abs(sample.original-sample.mirrored)<1e-7,'Reflejar no debe invertir la medición: '+sample.source);}
+  report.geometry=geometry;
+  record('Regresión de mediciones reflejadas con coordenadas reales en el APK protegido');
   await page.locator('#technique-mode').selectOption('quad-extension');assert.match(await page.locator('#technique-guide').textContent(),/rodillas flexionadas/);await page.locator('#technique-consent').check();await page.locator('#technique-start').click();
   await device.tap({res:/.*:id\/permission_deny_button/},{timeout:90000});await page.getByText(/No se autorizó la cámara\./).waitFor({timeout:30000});record('Permiso nativo denegado sin bloquear el cierre ni el detector');
   run('shell','pm','grant',PKG,'android.permission.CAMERA');run('shell','cmd','connectivity','airplane-mode','enable');run('shell','svc','wifi','disable');run('shell','svc','data','disable');
