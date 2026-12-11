@@ -41,6 +41,10 @@ async function run(){
   await page.locator('#technique-stop').click();await stopped();assert.equal(await page.locator('#technique-explain').isDisabled(),true);
   await page.locator('#technique-start').click();await page.waitForFunction(()=>__cameraStreams.length===2&&__poseFrames.length>2);
   await page.keyboard.press('Escape');await stopped();await page.locator('#technique-dialog').waitFor({state:'hidden'});
+  await page.evaluate(()=>RendoTechnique.open());await page.locator('#technique-mode').selectOption('lateral');await page.locator('#technique-consent').check();await page.locator('#technique-start').click();
+  await page.waitForFunction(()=>__cameraStreams.length===3&&document.getElementById('technique-video').readyState>=2);
+  await page.locator('#technique-consent').uncheck();await stopped();assert.equal(await page.locator('#technique-start').isDisabled(),true);assert.equal(await page.locator('#technique-summary').isVisible(),false);
+  await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
   for(const [width,height,theme,palette] of [[320,640,'light','purple'],[390,844,'dark','blue'],[800,360,'light','coral'],[800,1280,'dark','green']]){
    await page.setViewportSize({width,height});await page.evaluate(({theme,palette})=>{document.documentElement.dataset.theme=theme;document.documentElement.dataset.palette=palette;RendoTechnique.open();},{theme,palette});
    for(const selector of ['#technique-close','#technique-start','#technique-stop']){const b=await page.locator(selector).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,selector+' accesible '+width+'x'+height);}

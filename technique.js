@@ -74,7 +74,9 @@
    activeWorker.onerror=()=>{if(token===epoch)stop('El análisis se interrumpió. Vuelve a iniciar la cámara.');};
    activeWorker.onmessage=event=>{
     if(token!==epoch||!running)return;inFlight=false;const result=event.data;if(result.type==='error'){stop(result.message);return;}if(result.type!=='pose')return;
-    lastResultAt=performance.now();frames++;draw(result.poseCount===1?result.points:[]);const observation=tracker.process(result);
+    lastResultAt=performance.now();frames++;
+    if(canvas.width!==result.width||canvas.height!==result.height){canvas.width=result.width;canvas.height=result.height;dialog.querySelector('.technique-stage').style.aspectRatio=`${result.width}/${result.height}`;}
+    draw(result.poseCount===1?result.points:[]);const observation=tracker.process(result);
     $('technique-reps').textContent=String(observation.reps);$('technique-angle').textContent=observation.angle===null?'—':observation.angle+'°';$('technique-phase').textContent=observation.phase;status(observation.message);
     if(frames%10===0)$('technique-performance').textContent=`Seguimiento: ${(frames*1000/(performance.now()-startedAt)).toFixed(1)} imágenes/s · Solo en este dispositivo`;
    };

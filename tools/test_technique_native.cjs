@@ -5,7 +5,7 @@ const run=(...args)=>execFileSync(adb,['-s',serial,...args],{encoding:'utf8',tim
 async function main(){
  assert.match(serial||'',/^emulator-\d+$/);assert.match(run('emu','avd','name'),/^RendoFit_Audit_/);
  const api=Number(run('shell','getprop','ro.build.version.sdk'));if(![33,35].includes(api)&&process.argv.includes('--matrix')){console.log('Cámara: matriz dedicada a API 33 y 35');return;}
- const out=path.resolve('.git/native-validation',serial,'technique');fs.mkdirSync(out,{recursive:true});const report={api,passed:false,cases:[],errors:[],input:'Android emulated camera; no human exercise accuracy claims'};let device,page;
+ const out=path.resolve('.git/native-validation',serial);fs.mkdirSync(out,{recursive:true});const report={api,passed:false,cases:[],errors:[],input:'Android emulated camera; no human exercise accuracy claims'};let device,page;
  const record=name=>{report.cases.push(name);console.log('PASS: '+name);};
  try{
   run('shell','pm','clear',PKG);run('shell','wm','dismiss-keyguard');run('shell','am','start','-W','-n',PKG+'/.MainActivity');
@@ -18,7 +18,7 @@ async function main(){
   run('shell','pm','grant',PKG,'android.permission.CAMERA');run('shell','cmd','connectivity','airplane-mode','enable');run('shell','svc','wifi','disable');run('shell','svc','data','disable');
   await page.locator('#technique-start').click();await page.waitForFunction(()=>__frames>=3&&!!document.getElementById('technique-video').srcObject,null,{timeout:120000});
   assert.equal(await page.evaluate(()=>__options.audio),false);assert.equal(await page.locator('#technique-reps').textContent(),'0');record('Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias');
-  fs.writeFileSync(path.join(out,'camera.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));
+  fs.writeFileSync(path.join(out,'technique-camera.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));
   const stopped=()=>page.waitForFunction(()=>__workers===0&&__streams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))&&!document.getElementById('technique-video').srcObject);
   await page.locator('#technique-stop').click();await stopped();record('Detener libera cámara y worker');
   await page.locator('#technique-start').click();await page.waitForFunction(()=>__streams.length>=2&&document.getElementById('technique-video').readyState>=2,null,{timeout:120000});
@@ -26,7 +26,7 @@ async function main(){
   await page.evaluate(()=>RendoTechnique.open());await page.locator('#technique-mode').selectOption('curl');await page.locator('#technique-consent').check();await page.locator('#technique-start').click();await page.waitForFunction(()=>__streams.length>=3&&document.getElementById('technique-video').readyState>=2,null,{timeout:120000});
   run('shell','input','keyevent','3');await stopped();run('shell','am','start','-W','-n',PKG+'/.MainActivity');await stopped();record('Segundo plano apaga la cámara y regresar no la reinicia automáticamente');
   await page.locator('#technique-close').click();assert.deepEqual(report.errors,[]);report.passed=true;
- }catch(e){report.error=e.stack;try{fs.writeFileSync(path.join(out,'failure.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));report.logcat=run('logcat','-d','-t','150');}catch(_){}throw e;}
- finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));try{run('shell','cmd','connectivity','airplane-mode','disable');run('shell','svc','wifi','enable');}catch(_){}await device?.close();}
+ }catch(e){report.error=e.stack;try{fs.writeFileSync(path.join(out,'technique-failure.png'),execFileSync(adb,['-s',serial,'exec-out','screencap','-p']));report.logcat=run('logcat','-d','-t','150');}catch(_){}throw e;}
+ finally{fs.writeFileSync(path.join(out,'technique-report.json'),JSON.stringify(report,null,2));try{run('shell','cmd','connectivity','airplane-mode','disable');run('shell','svc','wifi','enable');}catch(_){}await device?.close();}
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
