@@ -99,7 +99,8 @@ ASSETS.push(...ASSETS.filter(asset => asset.startsWith('./assets/sprites/verifie
   .map(asset => asset.replace('/verified/', '/verified/female/')));
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
+  // Keep open clients on their matching engine/Worker protocol. An update
+  // activates only after those clients close, rather than mixing versions.
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS.map(asset => new Request(asset, { cache: 'reload' }))))
   );

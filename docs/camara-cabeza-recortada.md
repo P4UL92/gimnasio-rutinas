@@ -6,6 +6,8 @@ Los tres perfiles de encogimientos, que ya requerían vista frontal, sí depende
 
 Esta separación evita exigir un rostro frontal a los ejercicios de perfil. El verificador facial no se ejecuta en sus sesiones. No se añade una opción ni un paso de registro. La comprobación no identifica personas, no graba imágenes y no utiliza servicios externos. El consentimiento de cámara, detener, salir y segundo plano mantienen el mismo comportamiento.
 
+La actualización PWA espera a que se cierren las pantallas de la versión anterior antes de activar su caché. Así no se combina un motor anterior con el nuevo protocolo del Worker durante una sesión abierta. La prueba de distribución comprueba espera, activación al reabrir y conservación del perfil.
+
 ## Evidencia
 
 El [informe reproducible](camara-cabeza-recortada-2026-12-12.json) compara las geometrías y conteos de quince clips anteriores: los ángulos comparables no cambian y los conteos coinciden. El Worker de producción conserva cinco repeticiones en el jalón lateral y dos ciclos aceptados en Hack. En la toma de polea con cabeza fuera de imagen, antes se emitían coordenadas faciales no verificadas en 41 paquetes; ahora no sale ninguna coordenada de cabeza. Al forzar el verificador sobre sus 70 fotogramas tampoco se autoriza ninguna cabeza ni corrección basada en ella.

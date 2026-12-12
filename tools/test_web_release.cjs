@@ -128,7 +128,23 @@ async function browserCheck(output, manifest) {
     await page.evaluate(()=>{GymApp.switchAppScreen('coach');RendoTechnique.open();});await page.locator('#technique-mode').selectOption('quad-extension');assert.match(await page.locator('#technique-guide').textContent(),/rodillas flexionadas/);await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
-    return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, headWorkerOffline:true, frontalAndCroppedHeadControls:true, registered: true, seriesPersisted: true, runtimeErrors: errors };
+    await context.setOffline(false);
+    const swFile=path.join(output,'sw.js'),swSource=fs.readFileSync(swFile,'utf8');
+    const nextCache=manifest.cacheName+'-update-control';
+    assert.ok(swSource.includes(manifest.cacheName));
+    fs.writeFileSync(swFile,swSource.replaceAll(manifest.cacheName,nextCache));
+    try {
+      await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+      await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
+      assert.ok(await page.evaluate(name=>caches.has(name),manifest.cacheName),'Una pantalla abierta conserva su versión');
+      await page.close();
+      const updated=await context.newPage();
+      await updated.goto(base,{waitUntil:'networkidle'});
+      await updated.waitForFunction(async name=>!(await caches.has(name)),manifest.cacheName);
+      assert.ok(await updated.evaluate(name=>caches.has(name),nextCache),'La nueva versión se activa al reabrir');
+      assert.equal(await updated.evaluate(()=>GymApp.getState().userProfile.username),'Prueba distribución');
+    } finally { fs.writeFileSync(swFile,swSource); }
+    return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, headWorkerOffline:true, frontalAndCroppedHeadControls:true, coherentUpdate:true, registered: true, seriesPersisted: true, runtimeErrors: errors };
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
