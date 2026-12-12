@@ -1,0 +1,292 @@
+{
+  "application": "Rendo Fit",
+  "dateLocal": "2026-12-12",
+  "applicationSourceCommit": "aa2ab690fd60f2e338f63bcf671cddde9d431699",
+  "nativeValidation": {
+    "passed": true,
+    "workflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48933517200",
+    "buildWorkflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48933517225",
+    "jobs": [
+      {
+        "id": 150501262224,
+        "name": "Build one protected APK",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721394,
+        "name": "Android API 34",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721415,
+        "name": "Android API 37",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721421,
+        "name": "Android API 36",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721439,
+        "name": "Android API 35",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721440,
+        "name": "Android API 30",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150501721598,
+        "name": "Android API 33",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "generalReports": [
+      {
+        "api": 30,
+        "android": "11",
+        "passed": true,
+        "scope": "unsupported_webview_notice",
+        "cases": 1,
+        "webview": "Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 33,
+        "android": "13",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.123 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 34,
+        "android": "14",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 35,
+        "android": "15",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 36,
+        "android": "16",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 37,
+        "android": "17",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP41.260831.015; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/149.0.7827.5 Mobile Safari/537.36",
+        "pageSizeBytes": 16384,
+        "javascriptErrors": []
+      }
+    ],
+    "cameraReports": [
+      {
+        "api": 33,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Regresión del remo en polea baja con cuadros reales sostenidos en WebView Android",
+          "Regresión de mediciones reflejadas con coordenadas reales en el APK protegido",
+          "Hack inclinado calibra con coordenadas reales en Android",
+          "Prensa rechaza rodilla mal localizada sin contaminar ángulos ni contar un ciclo perdido",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims",
+        "geometry": [
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 148.67780390367574,
+            "mirrored": 148.6778039036757,
+            "calibrated": true
+          },
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 155.3975139488731,
+            "mirrored": 155.3975139488731,
+            "calibrated": true
+          },
+          {
+            "source": "wger-158",
+            "profile": "hip-abductor",
+            "original": 58.85587546305494,
+            "mirrored": 58.85587546305494,
+            "calibrated": false
+          }
+        ],
+        "machineGeometry": {
+          "hackCalibrated": true,
+          "pressTracking": false,
+          "pressCue": null,
+          "pressReason": "No puedo medir la pierna con fiabilidad: cambia demasiado su proyección o el equipo la oculta. Reencuadra de perfil y mantén el teléfono fijo.",
+          "pressSummary": {
+            "version": 2,
+            "mode": "leg-press",
+            "exercise": "Prensa de piernas inclinada a 45°",
+            "equipment": "Máquina de prensa 45°",
+            "view": "lateral",
+            "side": "auto",
+            "calibrated": true,
+            "counted": true,
+            "hold": false,
+            "repetitions": 0,
+            "durationSeconds": 2,
+            "visibleSeconds": 2,
+            "validFrames": 24,
+            "totalFrames": 25,
+            "estimatedAngleMin": 167,
+            "estimatedAngleMax": 167,
+            "measurement": {
+              "label": "Flexión proyectada de rodilla",
+              "unit": "°",
+              "min": 167,
+              "max": 167
+            },
+            "observations": [],
+            "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+          }
+        }
+      },
+      {
+        "api": 35,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Regresión del remo en polea baja con cuadros reales sostenidos en WebView Android",
+          "Regresión de mediciones reflejadas con coordenadas reales en el APK protegido",
+          "Hack inclinado calibra con coordenadas reales en Android",
+          "Prensa rechaza rodilla mal localizada sin contaminar ángulos ni contar un ciclo perdido",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims",
+        "geometry": [
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 148.67780390367574,
+            "mirrored": 148.6778039036757,
+            "calibrated": true
+          },
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 155.3975139488731,
+            "mirrored": 155.3975139488731,
+            "calibrated": true
+          },
+          {
+            "source": "wger-158",
+            "profile": "hip-abductor",
+            "original": 58.85587546305494,
+            "mirrored": 58.85587546305494,
+            "calibrated": false
+          }
+        ],
+        "machineGeometry": {
+          "hackCalibrated": true,
+          "pressTracking": false,
+          "pressCue": null,
+          "pressReason": "No puedo medir la pierna con fiabilidad: cambia demasiado su proyección o el equipo la oculta. Reencuadra de perfil y mantén el teléfono fijo.",
+          "pressSummary": {
+            "version": 2,
+            "mode": "leg-press",
+            "exercise": "Prensa de piernas inclinada a 45°",
+            "equipment": "Máquina de prensa 45°",
+            "view": "lateral",
+            "side": "auto",
+            "calibrated": true,
+            "counted": true,
+            "hold": false,
+            "repetitions": 0,
+            "durationSeconds": 2,
+            "visibleSeconds": 2,
+            "validFrames": 24,
+            "totalFrames": 25,
+            "estimatedAngleMin": 167,
+            "estimatedAngleMax": 167,
+            "measurement": {
+              "label": "Flexión proyectada de rodilla",
+              "unit": "°",
+              "min": 167,
+              "max": 167
+            },
+            "observations": [],
+            "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+          }
+        }
+      }
+    ],
+    "apk": {
+      "type": "debug: solo pruebas",
+      "sha256": "86d2745d3b3b798b22749694a60e8cbf5f32256f1d9f7fb1af9b22c6d8af367c",
+      "bytes": 99907650
+    }
+  },
+  "localChecks": [
+    "npm test",
+    "npm run test:technique",
+    "npm run test:release"
+  ],
+  "humanVideoValidation": {
+    "generalPrecisionEstablished": false,
+    "evaluatedClips": 15,
+    "uniqueVideoFiles": 13,
+    "frames": 2172,
+    "pairedReport": "camara-maquinas-segmentos-2026-12-11.json",
+    "controlledStaticCalibrationReport": "camara-maquinas-preroll-2026-12-11.json",
+    "knownFailedFramingControl": "wger-137: 38 frames accepted for preparation despite cropped head; zero calibrated frames, repetitions or observations",
+    "headVerificationResearch": "camara-verificacion-rostro-investigacion-2026-12-11.json"
+  },
+  "limits": [
+    "Native camera is emulated; real coordinate replays are separate from live human execution",
+    "API 30 checks only the old WebView update notice",
+    "No physical-device testing, in accordance with user preference",
+    "The cropped-head control is not solved; the research face candidate is not shipped",
+    "Static pre-roll is a controlled test, not spontaneous human-video accuracy",
+    "No production signature or store distribution"
+  ]
+}

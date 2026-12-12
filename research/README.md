@@ -1,4 +1,4 @@
-# Evaluación de movimiento humano — 11 de diciembre de 2026
+# Evaluación de movimiento humano — 11 y 12 de diciembre de 2026
 
 Esta carpeta contiene herramientas de investigación. No se incluye en la aplicación. No es entrenamiento del modelo ni una validación clínica.
 
