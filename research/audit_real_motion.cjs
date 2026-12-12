@@ -32,10 +32,10 @@ async function run(){
       const scale=Math.min(1,640/video.videoWidth,640/video.videoHeight),bitmap=await createImageBitmap(video,{resizeWidth:Math.round(video.videoWidth*scale),resizeHeight:Math.round(video.videoHeight*scale)});
       const pose=await send({type:'frame',bitmap,timestamp:Math.round(time*1000)});if(pose.type==='error')throw Error(pose.message);
       const measured=RendoTechniqueEngine.measure(source.profile,pose.points,pose.width/pose.height,source.side||'auto'),output=tracker.process(pose);
-      frames.push({time:Number(time.toFixed(3)),poseCount:pose.poseCount,points:pose.points,width:pose.width,height:pose.height,latencyMs:pose.latencyMs,measured,output});
+      frames.push({time:Number(time.toFixed(3)),poseCount:pose.poseCount,points:pose.points,width:pose.width,height:pose.height,latencyMs:pose.latencyMs,measured,calibrated:tracker.summary().calibrated,output});
       if(frames.length%25===0)await realMotionProgress({id:source.id,frames:frames.length,time:Number(time.toFixed(2))});
      }
-     return {source:source.id,profile:source.profile,video:{width:video.videoWidth,height:video.videoHeight,duration},fps,summary:tracker.summary(),statistics:{frames:frames.length,onePerson:frames.filter(f=>f.poseCount===1).length,trackable:frames.filter(f=>f.output.tracking).length,calibratedFrames:frames.filter(f=>!['Posición inicial','Preparando seguimiento','Sin seguimiento'].includes(f.output.phase)).length,failures:Object.fromEntries([...new Set(frames.filter(f=>!f.output.tracking).map(f=>f.output.message))].map(reason=>[reason,frames.filter(f=>f.output.message===reason).length]))},frames};
+     return {source:source.id,profile:source.profile,video:{width:video.videoWidth,height:video.videoHeight,duration},fps,summary:tracker.summary(),statistics:{frames:frames.length,onePerson:frames.filter(f=>f.poseCount===1).length,trackable:frames.filter(f=>f.output.tracking).length,calibratedFrames:frames.filter(f=>f.calibrated).length,failures:Object.fromEntries([...new Set(frames.filter(f=>!f.output.tracking).map(f=>f.output.message))].map(reason=>[reason,frames.filter(f=>f.output.message===reason).length]))},frames};
     }finally{worker.terminate();video.removeAttribute('src');video.load();video.remove();}
    },source);
    Object.assign(result,fingerprints);

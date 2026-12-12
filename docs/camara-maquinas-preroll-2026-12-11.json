@@ -1,0 +1,220 @@
+{
+  "baselineCommit": "7ce73f1",
+  "method": "Twelve copies of the first recorded frame at 100 ms intervals for static calibration, then unchanged real detections. This is a controlled replay, not raw-camera accuracy.",
+  "clinicalValidation": false,
+  "clips": [
+    {
+      "id": "commons-press-segment",
+      "calibrationFrameSeconds": 52.05,
+      "baseline": {
+        "calibratedAfterStaticHold": true,
+        "qualityRejectedFrames": [],
+        "events": [],
+        "summary": {
+          "version": 2,
+          "mode": "leg-press",
+          "exercise": "Prensa de piernas inclinada a 45°",
+          "equipment": "Máquina de prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 10,
+          "visibleSeconds": 9,
+          "validFrames": 97,
+          "totalFrames": 105,
+          "estimatedAngleMin": 40,
+          "estimatedAngleMax": 167,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 40,
+            "max": 167
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "calibratedAfterStaticHold": true,
+        "qualityRejectedFrames": [
+          54.45,
+          54.55,
+          54.65,
+          57.35,
+          57.45
+        ],
+        "events": [],
+        "summary": {
+          "version": 2,
+          "mode": "leg-press",
+          "exercise": "Prensa de piernas inclinada a 45°",
+          "equipment": "Máquina de prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 10,
+          "visibleSeconds": 9,
+          "validFrames": 92,
+          "totalFrames": 105,
+          "estimatedAngleMin": 70,
+          "estimatedAngleMax": 167,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 70,
+            "max": 167
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-hack-segment",
+      "calibrationFrameSeconds": 16.05,
+      "baseline": {
+        "calibratedAfterStaticHold": false,
+        "qualityRejectedFrames": [],
+        "events": [],
+        "summary": {
+          "version": 2,
+          "mode": "hack-squat",
+          "exercise": "Sentadilla Hack en máquina",
+          "equipment": "Máquina Hack",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 13,
+          "visibleSeconds": 1,
+          "validFrames": 10,
+          "totalFrames": 132,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "calibratedAfterStaticHold": true,
+        "qualityRejectedFrames": [],
+        "events": [
+          {
+            "time": 20.15,
+            "repetitions": 1
+          },
+          {
+            "time": 26.65,
+            "repetitions": 2
+          }
+        ],
+        "summary": {
+          "version": 2,
+          "mode": "hack-squat",
+          "exercise": "Sentadilla Hack en máquina",
+          "equipment": "Máquina Hack",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 2,
+          "durationSeconds": 13,
+          "visibleSeconds": 13,
+          "validFrames": 131,
+          "totalFrames": 132,
+          "estimatedAngleMin": 62,
+          "estimatedAngleMax": 178,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 62,
+            "max": 178
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-calf-segment",
+      "calibrationFrameSeconds": 64.05,
+      "baseline": {
+        "calibratedAfterStaticHold": true,
+        "qualityRejectedFrames": [],
+        "events": [],
+        "summary": {
+          "version": 2,
+          "mode": "leg-press-calf-raise",
+          "exercise": "Elevación de Talones en Prensa 45°",
+          "equipment": "Prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 10,
+          "visibleSeconds": 9,
+          "validFrames": 96,
+          "totalFrames": 102,
+          "estimatedAngleMin": 115,
+          "estimatedAngleMax": 141,
+          "measurement": {
+            "label": "Ángulo rodilla–tobillo–pie",
+            "unit": "°",
+            "min": 115,
+            "max": 141
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "calibratedAfterStaticHold": true,
+        "qualityRejectedFrames": [],
+        "events": [],
+        "summary": {
+          "version": 2,
+          "mode": "leg-press-calf-raise",
+          "exercise": "Elevación de Talones en Prensa 45°",
+          "equipment": "Prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 10,
+          "visibleSeconds": 9,
+          "validFrames": 96,
+          "totalFrames": 102,
+          "estimatedAngleMin": 115,
+          "estimatedAngleMax": 141,
+          "measurement": {
+            "label": "Ángulo rodilla–tobillo–pie",
+            "unit": "°",
+            "min": 115,
+            "max": 141
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    }
+  ]
+}

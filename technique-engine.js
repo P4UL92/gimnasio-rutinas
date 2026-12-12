@@ -27,7 +27,7 @@
   const result={tilt,arm,kneeAngle,side:frontal?'both':selected.index?'right':'left',asymmetry:0,thighVertical:has([ids[3],ids[4]])?Math.abs(p[ids[4]].x-hip.x)/Math.max(.001,distance(p[ids[4]],hip)):null};
   let value=null;
   if(config.metric==='elbow')value=angle(sh,p[ids[1]],p[ids[2]]);
-  if(config.metric==='knee')value=kneeAngle;
+  if(config.metric==='knee'){value=kneeAngle;result.segmentRatios=[distance(hip,p[ids[4]])/torso,distance(p[ids[4]],p[ids[5]])/torso];}
   if(config.metric==='hip')value=angle(sh,hip,p[ids[4]]);
   if(config.metric==='shoulder')value=arm;
   if(config.bilateral&&['elbow','shoulder'].includes(config.metric)){
@@ -54,12 +54,13 @@
   if(value===null||!Number.isFinite(value))return {reason:'Los puntos se superponen o no permiten una medición fiable.'};
   return {...result,value,angle:config.unit==='°'&&config.metric!=='guide'?value:null};
  }
- function postureOK(config,m){if(config.metric==='guide')return true;const t=Math.abs(m.tilt);if(config.posture==='upright'&&t>45)return false;if(config.posture==='seated'&&(t>45||config.view==='lateral'&&m.thighVertical!==null&&m.thighVertical<.55))return false;if(config.posture==='horizontal'&&(t<55||t>125))return false;if(config.posture==='inclined'&&(t<15||t>85))return false;if(config.posture==='reclined'&&(t<10||t>90))return false;return true;}
+ function postureOK(config,m){if(config.metric==='guide')return true;const t=Math.abs(m.tilt);if(config.posture==='upright'&&t>45)return false;if(config.posture==='uprightOrInclined'&&t>85)return false;if(config.posture==='seated'&&(t>45||config.view==='lateral'&&m.thighVertical!==null&&m.thighVertical<.55))return false;if(config.posture==='horizontal'&&(t<55||t>125))return false;if(config.posture==='inclined'&&(t<15||t>85))return false;if(config.posture==='reclined'&&(t<10||t>90))return false;return true;}
  function createTracker(id,options={}){
   const config=MODES[id];if(!config)throw Error('Movimiento no compatible');
   const requestedSide=['left','right'].includes(options.side)?options.side:'auto';
   if(config.unilateral&&requestedSide==='auto')throw Error('Selecciona el lado de trabajo para este ejercicio unilateral.');
   let first=null,last=null,lastValid=null,previousValid=false,frames=0,validFrames=0,visibleMs=0,reps=0,phase='calibrate',neutralSince=null,neutralTilt=0,neutralValue=0,baseTilt=0,baseArm=0,baseArms=null,baseKnee=null,baseHead=0,baseValue=0,filtered=null,side=null,stage='rest',armed=false,cycleStart=null,atThreshold=null,cueId='',cueSince=null,activeCue='',lastFast=-Infinity,min=null,max=null;
+  let baseSegments=null;
   const observations={};const resetMotion=()=>{stage='rest';armed=false;cycleStart=null;atThreshold=null;};
   const resetCalibration=()=>{resetMotion();filtered=null;neutralSince=null;phase='calibrate';cueId='';activeCue='';cueSince=null;};
   function output(extra){return {reps,angle:config.unit==='°'&&filtered!==null&&config.metric!=='guide'?Math.round(filtered):null,value:filtered===null||config.metric==='guide'?null:Math.round(filtered),unit:config.unit,metricLabel:config.label,...extra};}
@@ -78,13 +79,17 @@
    if(gap>700||side&&side!==m.side)resetCalibration();side=m.side;
    if(phase==='calibrate'&&!postureOK(config,m))return invalid('Revisa la posición inicial y el ángulo de cámara indicados para «'+config.name+'».',t);
    if(phase==='calibrate'&&config.initialArm){const arms=m.arms||[m.arm];if(arms.some(a=>!Number.isFinite(a)||a<config.initialArm[0]||a>config.initialArm[1]))return invalid('La posición inicial del brazo no coincide con esta variante. '+config.start+' Revisa la referencia sin forzar la articulación.',t);}
+   // Strong foreshortening or landmark drift makes this projected knee angle
+   // unreliable even when the detector reports high confidence. Abstain rather
+   // than interpreting the changed skeleton as a technique correction.
+   if(phase==='track'&&config.segmentStability&&baseSegments&&m.segmentRatios?.some((value,i)=>value<baseSegments[i]*.6||value>baseSegments[i]*1.8))return invalid('No puedo medir la pierna con fiabilidad: cambia demasiado su proyección o el equipo la oculta. Reencuadra de perfil y mantén el teléfono fijo.',t);
    validFrames++;if(previousValid&&gap<=350)visibleMs+=gap;lastValid=t;previousValid=true;
    filtered=filtered===null?m.value:filtered*.55+m.value*.45;
    let {rest,peak}=thresholds(m);
    if(phase==='calibrate'){
     if(!config.adaptive&&!rest){neutralSince=null;return output({tracking:true,phase:'Posición inicial',message:config.start+' No fuerces el recorrido para alcanzar un número.',cue:null});}
     if(neutralSince===null||Math.abs(m.tilt-neutralTilt)>3||Math.abs(filtered-neutralValue)>(config.unit==='°'?8:10)){neutralSince=t;neutralTilt=m.tilt;neutralValue=filtered;}
-    baseTilt=m.tilt;baseArm=m.arm;baseArms=m.arms;baseKnee=m.kneeAngle;baseHead=m.headTilt;baseValue=filtered;
+    baseTilt=m.tilt;baseArm=m.arm;baseArms=m.arms;baseKnee=m.kneeAngle;baseHead=m.headTilt;baseValue=filtered;baseSegments=m.segmentRatios;
     if(t-neutralSince<700)return output({tracking:true,phase:'Preparando seguimiento',message:'Mantén un instante la posición inicial y el teléfono fijo.',cue:null});
     phase='track';resetMotion();({rest,peak}=thresholds(m));
    }

@@ -34,6 +34,17 @@ async function main(){
   for(const sample of geometry){assert.ok(Number.isFinite(sample.original)&&Number.isFinite(sample.mirrored));assert.ok(Math.abs(sample.original-sample.mirrored)<1e-7,'Reflejar no debe invertir la medición: '+sample.source);}
   report.geometry=geometry;
   record('Regresión de mediciones reflejadas con coordenadas reales en el APK protegido');
+  const machineGeometry=await page.evaluate(samples=>{
+   const hack=samples.find(s=>s.role==='hack-neutral-on-inclined-rail'),neutral=samples.find(s=>s.role==='press-neutral'),bad=samples.find(s=>s.role==='press-mislocalized-knee');
+   const h=RendoTechniqueEngine.createTracker(hack.profile),p=RendoTechniqueEngine.createTracker(neutral.profile);
+   for(let i=0;i<12;i++){h.process({...hack,timestamp:i*100});p.process({...neutral,timestamp:i*100});}
+   const rejected=p.process({...bad,timestamp:1200});
+   for(let i=13;i<25;i++)p.process({...neutral,timestamp:i*100});
+   return {hackCalibrated:h.summary().calibrated,pressTracking:rejected.tracking,pressCue:rejected.cue,pressReason:rejected.message,pressSummary:p.summary()};
+  },require('../research/machine-motion-landmarks.json').samples);
+  assert.equal(machineGeometry.hackCalibrated,true);record('Hack inclinado calibra con coordenadas reales en Android');
+  assert.equal(machineGeometry.pressTracking,false);assert.equal(machineGeometry.pressCue,null);assert.match(machineGeometry.pressReason,/proyección/);assert.equal(machineGeometry.pressSummary.repetitions,0);assert.equal(machineGeometry.pressSummary.observations.length,0);assert.ok(machineGeometry.pressSummary.estimatedAngleMin>150);
+  report.machineGeometry=machineGeometry;record('Prensa rechaza rodilla mal localizada sin contaminar ángulos ni contar un ciclo perdido');
   await page.locator('#technique-mode').selectOption('quad-extension');assert.match(await page.locator('#technique-guide').textContent(),/rodillas flexionadas/);await page.locator('#technique-consent').check();await page.locator('#technique-start').click();
   await device.tap({res:/.*:id\/permission_deny_button/},{timeout:90000});await page.getByText(/No se autorizó la cámara\./).waitFor({timeout:30000});record('Permiso nativo denegado sin bloquear el cierre ni el detector');
   run('shell','pm','grant',PKG,'android.permission.CAMERA');run('shell','cmd','connectivity','airplane-mode','enable');run('shell','svc','wifi','disable');run('shell','svc','data','disable');

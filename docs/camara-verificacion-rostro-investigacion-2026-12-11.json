@@ -1,0 +1,370 @@
+{
+  "production": false,
+  "model": "BlazeFace short range float16",
+  "threshold": 0.6,
+  "results": [
+    {
+      "id": "wger-137",
+      "time": 1.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.45189809799194336,
+        "y": 0.10947474837303162,
+        "visibility": 0.9990315437316895,
+        "presence": 0.9981762170791626
+      },
+      "matched": false
+    },
+    {
+      "id": "wger-137",
+      "time": 1.55,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.4705713391304016,
+        "y": 0.1986927092075348,
+        "visibility": 0.9837130308151245,
+        "presence": 0.981340765953064
+      },
+      "matched": false
+    },
+    {
+      "id": "wger-137",
+      "time": 2.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.5138753652572632,
+        "y": 0.15177834033966064,
+        "visibility": 0.9995538592338562,
+        "presence": 0.9997708201408386
+      },
+      "matched": false
+    },
+    {
+      "id": "wger-137",
+      "time": 3.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.5185806751251221,
+        "y": 0.26101839542388916,
+        "visibility": 0.9986711740493774,
+        "presence": 0.9983968138694763
+      },
+      "matched": false
+    },
+    {
+      "id": "wger-137",
+      "time": 4.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.5500264167785645,
+        "y": 0.2391883134841919,
+        "visibility": 0.9941934943199158,
+        "presence": 0.9921539425849915
+      },
+      "matched": false
+    },
+    {
+      "id": "wger-137",
+      "time": 5.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": null,
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 0.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.45808160305023193,
+        "y": 0.35958296060562134,
+        "visibility": 0.999975323677063,
+        "presence": 0.9999803304672241
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 2.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.37646737694740295,
+        "y": 0.3682621419429779,
+        "visibility": 0.9987358450889587,
+        "presence": 0.9983149766921997
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 4.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.4836741089820862,
+        "y": 0.36799368262290955,
+        "visibility": 0.9999254941940308,
+        "presence": 0.9999396800994873
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 6.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.3452429175376892,
+        "y": 0.37950772047042847,
+        "visibility": 0.9990542531013489,
+        "presence": 0.998309850692749
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 8.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.48478269577026367,
+        "y": 0.36295580863952637,
+        "visibility": 0.9999444484710693,
+        "presence": 0.999954104423523
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 10.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.3854968547821045,
+        "y": 0.37323683500289917,
+        "visibility": 0.9995715022087097,
+        "presence": 0.9984258413314819
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 12.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.39264053106307983,
+        "y": 0.36947134137153625,
+        "visibility": 0.9998117089271545,
+        "presence": 0.9995273351669312
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 14.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.43126651644706726,
+        "y": 0.3695756196975708,
+        "visibility": 0.9999518394470215,
+        "presence": 0.9999507665634155
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "time": 16.05,
+      "width": 360,
+      "height": 640,
+      "detections": [],
+      "poseNose": {
+        "x": 0.3652481734752655,
+        "y": 0.37798213958740234,
+        "visibility": 0.998698353767395,
+        "presence": 0.998384952545166
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 16.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.6109938025474548,
+        "y": 0.15027660131454468,
+        "visibility": 0.9998483657836914,
+        "presence": 0.9998924732208252
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 18.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.5908457636833191,
+        "y": 0.2310624122619629,
+        "visibility": 0.9999903440475464,
+        "presence": 0.9999942779541016
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 20.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.6200942993164062,
+        "y": 0.145284503698349,
+        "visibility": 0.9999040365219116,
+        "presence": 0.9999815225601196
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 22.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.5671079158782959,
+        "y": 0.28193774819374084,
+        "visibility": 0.999983549118042,
+        "presence": 0.9999942779541016
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 24.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.6401733160018921,
+        "y": 0.1599237322807312,
+        "visibility": 0.9998457431793213,
+        "presence": 0.9999151229858398
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-hack-segment",
+      "time": 26.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.6117490530014038,
+        "y": 0.22067886590957642,
+        "visibility": 0.9999920129776001,
+        "presence": 0.9999970197677612
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-press-segment",
+      "time": 52.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.307311087846756,
+        "y": 0.44866225123405457,
+        "visibility": 0.9998061060905457,
+        "presence": 0.9998677968978882
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-press-segment",
+      "time": 54.45,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.28619125485420227,
+        "y": 0.47755950689315796,
+        "visibility": 0.9999357461929321,
+        "presence": 0.9999953508377075
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-press-segment",
+      "time": 56.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.2871960401535034,
+        "y": 0.475028932094574,
+        "visibility": 0.9994000196456909,
+        "presence": 0.9993441700935364
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-press-segment",
+      "time": 58.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.28338533639907837,
+        "y": 0.47216540575027466,
+        "visibility": 0.9987578392028809,
+        "presence": 0.9996297359466553
+      },
+      "matched": false
+    },
+    {
+      "id": "commons-press-segment",
+      "time": 60.05,
+      "width": 640,
+      "height": 360,
+      "detections": [],
+      "poseNose": {
+        "x": 0.2989500164985657,
+        "y": 0.4739333987236023,
+        "visibility": 0.9996510744094849,
+        "presence": 0.9997426867485046
+      },
+      "matched": false
+    }
+  ],
+  "modelSource": "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
+  "modelSha256": "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f",
+  "method": "Research candidate: CPU Worker, full-body frames resized to maximum 640 px, image mode, confidence 0.6. Not a validated head-visibility classifier.",
+  "conclusion": "Candidate rejected for production in this configuration: no detections on either cropped-head negative or visible-head positive frames. No general performance conclusion beyond this setup."
+}

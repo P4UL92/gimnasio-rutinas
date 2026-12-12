@@ -1,0 +1,1373 @@
+{
+  "date": "2026-12-11",
+  "baselineCommit": "7ce73f1",
+  "method": "Identical real detected landmarks, raw clip timing, no static calibration pre-roll, no interpolated motion",
+  "clinicalValidation": false,
+  "correctnessLabels": "Non-expert visual inspection of coverage and geometric invariants; demonstration clips are not expert good/bad labels",
+  "sourceHashes": {
+    "baselineEngine": "83f9f32bfb42af08b9e881e248c71852abab2875ef95d08793c4f921dca933b5",
+    "baselineCatalog": "59d639920dd379fa5e8ea3f58fbf8cf927b3c1e34cba240cd6b37262ea8d0fc3",
+    "currentEngine": "d9ad3ef77e81754ed92888f6e15a69dd3d0c1ac402b6070e7fa43ed898717a84",
+    "currentCatalog": "6202cf8cb2b8d15602882adf059bc5bc2c9e035b6545bdb2abfefb6f6aa4e4af"
+  },
+  "videos": [
+    {
+      "id": "wger-104",
+      "profile": "wide-cable-pulldown",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/104/",
+      "sourceSha256": "d8b3c0d335ca59231425733271a2bda5cfbf8d90df0d315c40f390ef5b92d335",
+      "frames": 191,
+      "onePersonFrames": 180,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 29,
+        "measurableFrames": 66,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 114,
+          "Deja solo una persona en el encuadre.": 11,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos arriba y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 37
+        },
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 19,
+          "visibleSeconds": 2,
+          "validFrames": 29,
+          "totalFrames": 191,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 29,
+        "measurableFrames": 66,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 114,
+          "Deja solo una persona en el encuadre.": 11,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos arriba y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 37
+        },
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 19,
+          "visibleSeconds": 2,
+          "validFrames": 29,
+          "totalFrames": 191,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-105",
+      "profile": "seated-cable-row",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/105/",
+      "sourceSha256": "b557c9a6bc34177629d5732050940599b43ba5c21e70200273d5a993131f16b3",
+      "frames": 121,
+      "onePersonFrames": 121,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 52,
+        "measurableFrames": 82,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 39,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos al frente y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 30
+        },
+        "summary": {
+          "version": 2,
+          "mode": "seated-cable-row",
+          "exercise": "Remo sentado en polea baja",
+          "equipment": "Polea baja con triángulo y banco",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 12,
+          "visibleSeconds": 4,
+          "validFrames": 52,
+          "totalFrames": 121,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 52,
+        "measurableFrames": 82,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 39,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos al frente y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 30
+        },
+        "summary": {
+          "version": 2,
+          "mode": "seated-cable-row",
+          "exercise": "Remo sentado en polea baja",
+          "equipment": "Polea baja con triángulo y banco",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 12,
+          "visibleSeconds": 4,
+          "validFrames": 52,
+          "totalFrames": 121,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-125",
+      "profile": "machine-wide-back",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/125/",
+      "sourceSha256": "39067fd1a0a164bb9d81439f606983e85c0377a87211ee3cc995eb45860e3ad1",
+      "frames": 156,
+      "onePersonFrames": 156,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 12,
+        "measurableFrames": 53,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos al frente y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 41,
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 1,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 102
+        },
+        "summary": {
+          "version": 2,
+          "mode": "machine-wide-back",
+          "exercise": "Remo con agarre amplio en máquina",
+          "equipment": "Máquina de remo con apoyo pectoral",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 16,
+          "visibleSeconds": 1,
+          "validFrames": 12,
+          "totalFrames": 156,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 12,
+        "measurableFrames": 53,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos al frente y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 41,
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 1,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 102
+        },
+        "summary": {
+          "version": 2,
+          "mode": "machine-wide-back",
+          "exercise": "Remo con agarre amplio en máquina",
+          "equipment": "Máquina de remo con apoyo pectoral",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 16,
+          "visibleSeconds": 1,
+          "validFrames": 12,
+          "totalFrames": 156,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-136",
+      "profile": "tricep-pushdown",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/136/",
+      "sourceSha256": "64761d9f62fcf932a7cd94f80e32137b032cfb63a06b0351a0d9b4938bed355e",
+      "frames": 87,
+      "onePersonFrames": 0,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 0,
+        "measurableFrames": 0,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Deja solo una persona en el encuadre.": 87
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-pushdown",
+          "exercise": "Extensión de tríceps en polea con cuerda",
+          "equipment": "Polea alta con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 0,
+          "validFrames": 0,
+          "totalFrames": 87,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 0,
+        "measurableFrames": 0,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Deja solo una persona en el encuadre.": 87
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-pushdown",
+          "exercise": "Extensión de tríceps en polea con cuerda",
+          "equipment": "Polea alta con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 0,
+          "validFrames": 0,
+          "totalFrames": 87,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-139",
+      "profile": "tricep-overhead",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/139/",
+      "sourceSha256": "c28ee03cca286010aebe66c60d986ce3ffddb4aaf9263073d11bc5bd97e2121a",
+      "frames": 106,
+      "onePersonFrames": 56,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 1,
+        "measurableFrames": 13,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 25,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los codos flexionados y el brazo colocado según esta variante. Revisa la referencia sin forzar la articulación.": 6,
+          "Deja solo una persona en el encuadre.": 25,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 4,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Extensión de tríceps sobre la cabeza en polea».": 6,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 39
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-overhead",
+          "exercise": "Extensión de tríceps sobre la cabeza en polea",
+          "equipment": "Polea baja con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 11,
+          "visibleSeconds": 0,
+          "validFrames": 1,
+          "totalFrames": 106,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 1,
+        "measurableFrames": 13,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 25,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los codos flexionados y el brazo colocado según esta variante. Revisa la referencia sin forzar la articulación.": 6,
+          "Deja solo una persona en el encuadre.": 25,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 4,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Extensión de tríceps sobre la cabeza en polea».": 6,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 39
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-overhead",
+          "exercise": "Extensión de tríceps sobre la cabeza en polea",
+          "equipment": "Polea baja con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 11,
+          "visibleSeconds": 0,
+          "validFrames": 1,
+          "totalFrames": 106,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-158",
+      "profile": "hip-abductor",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/158/",
+      "sourceSha256": "2337efaedce4f5385ca85771fa6f7aea1be26efb44a5a6561b7523bbcac7b20b",
+      "frames": 262,
+      "onePersonFrames": 252,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 0,
+        "measurableFrames": 1,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Necesito ver ambos lados y los segmentos indicados; el equipo no debe taparlos.": 205,
+          "No veo una persona completa. Revisa la luz y el encuadre.": 5,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 26,
+          "Colócate de frente para este ejercicio; necesito distinguir ambos lados.": 20,
+          "Deja solo una persona en el encuadre.": 5,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Abducción de cadera en máquina».": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hip-abductor",
+          "exercise": "Abducción de cadera en máquina",
+          "equipment": "Máquina abductora",
+          "view": "frontal",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 26,
+          "visibleSeconds": 0,
+          "validFrames": 0,
+          "totalFrames": 262,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Separación proyectada de rodillas",
+            "unit": "% caderas",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 0,
+        "measurableFrames": 1,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Necesito ver ambos lados y los segmentos indicados; el equipo no debe taparlos.": 205,
+          "No veo una persona completa. Revisa la luz y el encuadre.": 5,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 26,
+          "Colócate de frente para este ejercicio; necesito distinguir ambos lados.": 20,
+          "Deja solo una persona en el encuadre.": 5,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Abducción de cadera en máquina».": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hip-abductor",
+          "exercise": "Abducción de cadera en máquina",
+          "equipment": "Máquina abductora",
+          "view": "frontal",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 26,
+          "visibleSeconds": 0,
+          "validFrames": 0,
+          "totalFrames": 262,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Separación proyectada de rodillas",
+            "unit": "% caderas",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-211",
+      "profile": "hamstring-curl",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/211/",
+      "sourceSha256": "591af60f2910444119b87f4c6795399735c2c2d29ce80efa169d4eeace245a93",
+      "frames": 150,
+      "onePersonFrames": 19,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 2,
+        "measurableFrames": 2,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 131,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 17
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hamstring-curl",
+          "exercise": "Curl femoral tumbado en máquina",
+          "equipment": "Máquina de curl femoral tumbado",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 15,
+          "visibleSeconds": 0,
+          "validFrames": 2,
+          "totalFrames": 150,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 2,
+        "measurableFrames": 2,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 131,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 17
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hamstring-curl",
+          "exercise": "Curl femoral tumbado en máquina",
+          "equipment": "Máquina de curl femoral tumbado",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 15,
+          "visibleSeconds": 0,
+          "validFrames": 2,
+          "totalFrames": 150,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-213",
+      "profile": "seated-hamstring-curl",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/213/",
+      "sourceSha256": "982f573754711ae6abc31a8f30afe56262ef534126fa88fc697f6c18060c9bf9",
+      "frames": 249,
+      "onePersonFrames": 249,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 191,
+        "measurableFrames": 191,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6,
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 2,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 50
+        },
+        "summary": {
+          "version": 2,
+          "mode": "seated-hamstring-curl",
+          "exercise": "Curl femoral sentado en máquina",
+          "equipment": "Máquina de curl femoral sentado",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 25,
+          "visibleSeconds": 17,
+          "validFrames": 191,
+          "totalFrames": 249,
+          "estimatedAngleMin": 111,
+          "estimatedAngleMax": 173,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 111,
+            "max": 173
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 191,
+        "measurableFrames": 191,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6,
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 2,
+          "Mantén la cabeza y los segmentos necesarios dentro del encuadre.": 50
+        },
+        "summary": {
+          "version": 2,
+          "mode": "seated-hamstring-curl",
+          "exercise": "Curl femoral sentado en máquina",
+          "equipment": "Máquina de curl femoral sentado",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 25,
+          "visibleSeconds": 17,
+          "validFrames": 191,
+          "totalFrames": 249,
+          "estimatedAngleMin": 111,
+          "estimatedAngleMax": 173,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 111,
+            "max": 173
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-lat-mistakes",
+      "profile": "wide-cable-pulldown",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Common_Lat_Pulldown_Mistakes.webm",
+      "sourceSha256": "0765784da54e2bf0ec32bc0def3014a729b009b54d39533b135dc64a312efcf5",
+      "frames": 109,
+      "onePersonFrames": 107,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 21,
+        "measurableFrames": 60,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 36,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos arriba y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 39,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 11,
+          "Deja solo una persona en el encuadre.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 11,
+          "visibleSeconds": 2,
+          "validFrames": 21,
+          "totalFrames": 109,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 21,
+        "measurableFrames": 60,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 36,
+          "La posición inicial del brazo no coincide con esta variante. Empieza con los brazos arriba y los codos cómodamente extendidos. Revisa la referencia sin forzar la articulación.": 39,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 11,
+          "Deja solo una persona en el encuadre.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 11,
+          "visibleSeconds": 2,
+          "validFrames": 21,
+          "totalFrames": 109,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "profile": "wide-cable-pulldown",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Lat_pulldown_exercise_demonstration.webm",
+      "sourceSha256": "f6200b7691acc6e99b1b0ddee7783fea56da3a6e155c5b3020cdda958cd49e34",
+      "frames": 183,
+      "onePersonFrames": 183,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 183,
+        "measurableFrames": 183,
+        "mirrorDiscrepancies": 0,
+        "failures": {},
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 5,
+          "durationSeconds": 18,
+          "visibleSeconds": 18,
+          "validFrames": 183,
+          "totalFrames": 183,
+          "estimatedAngleMin": 12,
+          "estimatedAngleMax": 174,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": 12,
+            "max": 174
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 183,
+        "measurableFrames": 183,
+        "mirrorDiscrepancies": 0,
+        "failures": {},
+        "summary": {
+          "version": 2,
+          "mode": "wide-cable-pulldown",
+          "exercise": "Jalón al pecho con agarre amplio",
+          "equipment": "Polea alta con barra larga",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 5,
+          "durationSeconds": 18,
+          "visibleSeconds": 18,
+          "validFrames": 183,
+          "totalFrames": 183,
+          "estimatedAngleMin": 12,
+          "estimatedAngleMax": 174,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": 12,
+            "max": 174
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-leg-extension",
+      "profile": "quad-extension",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Leg_extension_exercise_demonstration.webm",
+      "sourceSha256": "97edb3e0f4570de775ab98f82e3f053f40474ecc4d2a47da66d62ec5c9d0bc9d",
+      "frames": 185,
+      "onePersonFrames": 185,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 93,
+        "measurableFrames": 93,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 90,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "quad-extension",
+          "exercise": "Extensión de cuádriceps en máquina",
+          "equipment": "Máquina de extensión de piernas",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 18,
+          "visibleSeconds": 7,
+          "validFrames": 93,
+          "totalFrames": 185,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 93,
+        "measurableFrames": 93,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Colócate de perfil para esta medición. No se mide desde una vista frontal.": 90,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "quad-extension",
+          "exercise": "Extensión de cuádriceps en máquina",
+          "equipment": "Máquina de extensión de piernas",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 18,
+          "visibleSeconds": 7,
+          "validFrames": 93,
+          "totalFrames": 185,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-press-segment",
+      "profile": "leg-press",
+      "parentSource": "commons-leg-press",
+      "segment": {
+        "start": 52,
+        "end": 61.3
+      },
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hip_Sled_-_How_to_perform_a_45_degree_leg_press.webm",
+      "sourceSha256": "1ef61bce54412f6417d3f0dbc0e21c060ff25de5385c2649fe56de653b71db63",
+      "frames": 93,
+      "onePersonFrames": 91,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 85,
+        "measurableFrames": 85,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6,
+          "No veo una persona completa. Revisa la luz y el encuadre.": 1,
+          "Deja solo una persona en el encuadre.": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "leg-press",
+          "exercise": "Prensa de piernas inclinada a 45°",
+          "equipment": "Máquina de prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 8,
+          "validFrames": 85,
+          "totalFrames": 93,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 85,
+        "measurableFrames": 85,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6,
+          "No veo una persona completa. Revisa la luz y el encuadre.": 1,
+          "Deja solo una persona en el encuadre.": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "leg-press",
+          "exercise": "Prensa de piernas inclinada a 45°",
+          "equipment": "Máquina de prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 8,
+          "validFrames": 85,
+          "totalFrames": 93,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-hack-segment",
+      "profile": "hack-squat",
+      "parentSource": "commons-leg-press",
+      "segment": {
+        "start": 16,
+        "end": 28
+      },
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hip_Sled_-_How_to_perform_a_45_degree_leg_press.webm",
+      "sourceSha256": "1ef61bce54412f6417d3f0dbc0e21c060ff25de5385c2649fe56de653b71db63",
+      "frames": 120,
+      "onePersonFrames": 120,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 10,
+        "measurableFrames": 119,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Sentadilla Hack en máquina».": 109,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hack-squat",
+          "exercise": "Sentadilla Hack en máquina",
+          "equipment": "Máquina Hack",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 12,
+          "visibleSeconds": 1,
+          "validFrames": 10,
+          "totalFrames": 120,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 119,
+        "measurableFrames": 119,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 1
+        },
+        "summary": {
+          "version": 2,
+          "mode": "hack-squat",
+          "exercise": "Sentadilla Hack en máquina",
+          "equipment": "Máquina Hack",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 2,
+          "durationSeconds": 12,
+          "visibleSeconds": 12,
+          "validFrames": 119,
+          "totalFrames": 120,
+          "estimatedAngleMin": 62,
+          "estimatedAngleMax": 178,
+          "measurement": {
+            "label": "Flexión proyectada de rodilla",
+            "unit": "°",
+            "min": 62,
+            "max": 178
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "commons-calf-segment",
+      "profile": "leg-press-calf-raise",
+      "parentSource": "commons-leg-press",
+      "segment": {
+        "start": 64,
+        "end": 73
+      },
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hip_Sled_-_How_to_perform_a_45_degree_leg_press.webm",
+      "sourceSha256": "1ef61bce54412f6417d3f0dbc0e21c060ff25de5385c2649fe56de653b71db63",
+      "frames": 90,
+      "onePersonFrames": 90,
+      "framingControl": null,
+      "baseline": {
+        "trackedFrames": 84,
+        "measurableFrames": 84,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6
+        },
+        "summary": {
+          "version": 2,
+          "mode": "leg-press-calf-raise",
+          "exercise": "Elevación de Talones en Prensa 45°",
+          "equipment": "Prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 8,
+          "validFrames": 84,
+          "totalFrames": 90,
+          "estimatedAngleMin": 127,
+          "estimatedAngleMax": 138,
+          "measurement": {
+            "label": "Ángulo rodilla–tobillo–pie",
+            "unit": "°",
+            "min": 127,
+            "max": 138
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 84,
+        "measurableFrames": 84,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 6
+        },
+        "summary": {
+          "version": 2,
+          "mode": "leg-press-calf-raise",
+          "exercise": "Elevación de Talones en Prensa 45°",
+          "equipment": "Prensa 45°",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": true,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 9,
+          "visibleSeconds": 8,
+          "validFrames": 84,
+          "totalFrames": 90,
+          "estimatedAngleMin": 127,
+          "estimatedAngleMax": 138,
+          "measurement": {
+            "label": "Ángulo rodilla–tobillo–pie",
+            "unit": "°",
+            "min": 127,
+            "max": 138
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    },
+    {
+      "id": "wger-137",
+      "profile": "tricep-pushdown",
+      "parentSource": null,
+      "segment": null,
+      "sourcePage": "https://wger.de/api/v2/video/137/",
+      "sourceSha256": "92e7214af772fbe8dc47a25c5bbb34d45d7b5921d772b060c4a008397dffd498",
+      "frames": 70,
+      "onePersonFrames": 41,
+      "framingControl": {
+        "expectedTracking": false,
+        "trackingExpectationMet": false,
+        "noCalibratedAutomaticAdvice": true
+      },
+      "baseline": {
+        "trackedFrames": 38,
+        "measurableFrames": 39,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 9,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Extensión de tríceps en polea con cuerda».": 1,
+          "Deja solo una persona en el encuadre.": 20,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-pushdown",
+          "exercise": "Extensión de tríceps en polea con cuerda",
+          "equipment": "Polea alta con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 7,
+          "visibleSeconds": 4,
+          "validFrames": 38,
+          "totalFrames": 70,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      },
+      "corrected": {
+        "trackedFrames": 38,
+        "measurableFrames": 39,
+        "mirrorDiscrepancies": 0,
+        "failures": {
+          "No veo una persona completa. Revisa la luz y el encuadre.": 9,
+          "Revisa la posición inicial y el ángulo de cámara indicados para «Extensión de tríceps en polea con cuerda».": 1,
+          "Deja solo una persona en el encuadre.": 20,
+          "No se ven completos los segmentos del lado de trabajo. Reencuadra sin que la máquina los oculte.": 2
+        },
+        "summary": {
+          "version": 2,
+          "mode": "tricep-pushdown",
+          "exercise": "Extensión de tríceps en polea con cuerda",
+          "equipment": "Polea alta con cuerda",
+          "view": "lateral",
+          "side": "auto",
+          "calibrated": false,
+          "counted": true,
+          "hold": false,
+          "repetitions": 0,
+          "durationSeconds": 7,
+          "visibleSeconds": 4,
+          "validFrames": 38,
+          "totalFrames": 70,
+          "estimatedAngleMin": null,
+          "estimatedAngleMax": null,
+          "measurement": {
+            "label": "Flexión proyectada del codo",
+            "unit": "°",
+            "min": null,
+            "max": null
+          },
+          "observations": [],
+          "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+        }
+      }
+    }
+  ],
+  "detectorHashes": {
+    "worker": "d5e8190ea5855a1366dc6fcd6eee6988c178415b3946cf834f093e3fd0ef905a",
+    "model": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+  },
+  "visualAnnotations": {
+    "review": "Non-expert, post-hoc visual comparison of the real footage; not blinded and not a clinical quality label",
+    "annotations": [
+      {
+        "source": "commons-lat-pulldown",
+        "visibleCompletedCycles": 5,
+        "approximateReturnWindowsSeconds": [
+          [
+            3,
+            4
+          ],
+          [
+            6.5,
+            7.5
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            13.5,
+            14.5
+          ],
+          [
+            17,
+            18.3
+          ]
+        ],
+        "scope": "Five visible pull-and-return cycles in a fixed-camera clip. Agreement on this single clip does not establish general count accuracy or correction precision.",
+        "observableErrorLabels": null
+      },
+      {
+        "source": "wger-105",
+        "framesSeconds": [
+          2.55,
+          4.95
+        ],
+        "scope": "Low-grip row with comfortably extended elbow and upper arm below horizontal. Eligibility regression only; no assertion that every aspect of the execution is correct.",
+        "observableErrorLabels": null
+      },
+      {
+        "source": "commons-hack-segment",
+        "visibleCompletedCycles": 3,
+        "partialCycleAtEnd": true,
+        "approximateReturnWindowsSeconds": [
+          [
+            19.8,
+            20.5
+          ],
+          [
+            23.2,
+            24.1
+          ],
+          [
+            26.2,
+            27
+          ]
+        ],
+        "scope": "Non-expert post-hoc count: three visible cycles. Corrected detector counts two; the cycle interrupted by lost landmarks at 23.75 s is not reconstructed.",
+        "observableErrorLabels": null
+      },
+      {
+        "source": "commons-press-segment",
+        "visibleCompletedCycles": 3,
+        "approximateReturnWindowsSeconds": [
+          [
+            55.3,
+            56.1
+          ],
+          [
+            58.3,
+            58.9
+          ],
+          [
+            60.8,
+            61.3
+          ]
+        ],
+        "scope": "Raw clip does not calibrate reliably. At 54.45 s the high-confidence knee landmark is visibly misplaced under the title overlay; controlled static pre-roll is evaluated separately.",
+        "observableErrorLabels": null
+      },
+      {
+        "source": "commons-calf-segment",
+        "visibleCompletedCycles": null,
+        "scope": "Calf raises on the same press, not knee presses. Foot projection and platform prevent a reliable visual cycle reference in this sample.",
+        "observableErrorLabels": null
+      },
+      {
+        "source": "wger-137",
+        "reviewTiming": "Visual framing inspected before inference with frozen production rule changes",
+        "visibleCompletedCycles": null,
+        "scope": "Head outside frame throughout and another person behind the working user. Negative framing control only; expect abstention and no invented technique correction.",
+        "observableErrorLabels": null
+      }
+    ]
+  },
+  "pendingSources": [],
+  "totals": {
+    "evaluatedClips": 15,
+    "uniqueVideoFiles": 13,
+    "frames": 2172,
+    "mirrorDiscrepanciesBefore": 0,
+    "mirrorDiscrepanciesAfter": 0
+  },
+  "conclusion": "This sample can expose geometric or eligibility bugs. Abstention and zero observations do not establish correction precision, recall or clinical safety. Natural demonstration footage often lacks the required stable initial hold. No accuracy percentage is claimed."
+}

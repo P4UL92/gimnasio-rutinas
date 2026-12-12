@@ -13,6 +13,24 @@ node research/compare_real_motion.cjs
 node tools/test_technique_real_motion.cjs
 ```
 
+Para la ampliación por segmentos, conservando separado el informe anterior:
+
+```powershell
+$env:RENDO_MOTION_BASELINE='7ce73f1'
+node research/compare_real_motion.cjs
+node research/compare_machine_preroll.cjs
+```
+
+La ampliación añade tres segmentos del mismo video de FitnessScape: prensa de 52 a 61,3 s, Hack de 16 a 28 s y gemelos en prensa de 64 a 73 s, además de otra toma de pushdown (wger 137). Son **15 clips de 13 archivos de video**, con 2.172 cuadros, no 15 participantes ni fuentes independientes. El [informe por segmentos](../docs/camara-maquinas-segmentos-2026-12-11.json) usa tiempos originales sin interpolación. La [prueba con calibración estática](../docs/camara-maquinas-preroll-2026-12-11.json) repite el primer cuadro doce veces antes de reproducir las detecciones reales: sus resultados se presentan aparte y no se atribuyen al clip sin preparación.
+
+La máquina Hack tenía una puerta de postura propia de una sentadilla de pie, que rechazaba la inclinación fija del respaldo. Se permite postura vertical o inclinada, manteniendo un límite para rechazar cuerpo horizontal. El seguimiento aceptado pasa de 10 a 119 de 120 cuadros y se cuentan dos de los tres ciclos visibles; uno se pierde al faltar articulaciones a los 23,75 s. No se completa artificialmente ese ciclo.
+
+En prensa, el título superpuesto coincide con una rodilla mal localizada a los 54,45 s, aunque MediaPipe informa confianza alta. Las variantes de prensa y Hack ahora suspenden la medición cuando la longitud proyectada de un segmento de pierna, normalizada por el torso, cae bajo el 60 % o supera el 180 % de su referencia calibrada. Es una heurística de calidad 2D ante acortamiento en perspectiva o deriva de puntos, **no un diagnóstico de mala técnica**. En la prueba de calibración estática se descartan cinco cuadros y el mínimo filtrado deja de caer a 40°; esto no valida como exactos los demás ángulos. El clip original de prensa sigue sin lograr calibración estable y no cuenta los tres ciclos visuales. No se reducen umbrales de flexión para maquillar esa falta de cobertura.
+
+Las [coordenadas de regresión de máquinas](machine-motion-landmarks.json) proceden del video CC BY 3.0 de FitnessScape, con atribución por muestra. Las pruebas verifican postura inicial de Hack, rechazo de puntos incorrectos con alta confianza y recuperación sin conteos ni correcciones ficticios, también con imagen reflejada. Se mantiene el resultado de cinco ciclos del jalón con cámara fija. No se modifican las ilustraciones de la app.
+
+**Limitación nueva y sin resolver:** wger 137 es un control de encuadre con cabeza recortada y otra persona. El sistema no calibra, cuenta ni emite alertas, pero admite 38 de sus 70 cuadros para preparación: infiere puntos faciales con confianza alta sobre una región sin rostro. La expectativa de rechazar todos los cuadros no se cumple y aparece como fallo de ese control en el informe. Los puntos de cabeza no prueban que haya una cabeza visible. Una prueba independiente de BlazeFace short range sobre 26 cuadros completos tampoco conservó las tomas positivas de perfil; por eso ese candidato **no se integra** en la app. Su resultado y configuración están en [el informe de investigación](../docs/camara-verificacion-rostro-investigacion-2026-12-11.json). No se presenta esta muestra como validación general del encuadre ni de la precisión de alertas.
+
 El comparador requiere el commit de referencia `6bf7c63` en el historial Git. La descarga falla si el servidor rechaza el acceso o cambia el checksum; no intenta eludir controles. El detector de producción analiza diez cuadros por segundo, reducidos a un máximo de 640 píxeles, en el mismo Worker usado por la app. Se guardan coordenadas, confianza, detecciones y salidas de las reglas. El comparador ejecuta las reglas anteriores y corregidas sobre exactamente las mismas detecciones. La cámara no se mueve mediante interpolación y no se inventan puntos ocultos.
 
 ## Inspección y etiquetas
@@ -33,7 +51,7 @@ La revisión visual es una comprobación geométrica realizada durante el desarr
 | Commons, extensión de piernas | Cámara fija oblicua; el requisito lateral puede impedir medir. |
 | Commons, errores de jalón | Cortes y anotaciones sobre escápulas/muñecas. Esas capacidades no están implementadas: las marcas del autor no son detecciones del sistema. La página de Commons indica revisión de licencia pendiente. |
 
-El video de prensa de FitnessScape se descargó, pero se excluye del análisis: combina hack squat, prensa y gemelos. Analizarlo entero como un único ejercicio daría una referencia falsa.
+El video completo de FitnessScape permanece excluido como una sola muestra: combina hack squat, prensa y gemelos. Solo se incorporan sus tres segmentos anotados, descritos arriba.
 
 También se investigó un conjunto de Mendeley con etiquetas good/bad; su API respondió HTTP 403 al intentar obtener los controles y **no se usó ni se atribuyen resultados a ese conjunto**.
 

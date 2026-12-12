@@ -25,4 +25,25 @@ for(const id of ['cable-hip-abduction','cable-hip-adduction']){
  const p=engine.MODES[id];if(!p)continue;const points=pose(p,15);points[24].visibility=.1;
  assert.ok(engine.measure(id,points,1,'left').reason,'Hip direction needs both visible hips');
 }
-console.log('PASS: recorded low-pulley neutral frames, real landmark mirror invariance and body-relative separation/direction. No clinical accuracy claim.');
+const machines=require('../research/machine-motion-landmarks.json').samples;
+for(const reflected of [false,true]){
+ const frame=(sample,time)=>({...sample,points:reflected?mirror(sample.points):sample.points,timestamp:time});
+ const hack=machines.find(s=>s.role==='hack-neutral-on-inclined-rail'),h=engine.createTracker(hack.profile);
+ for(let i=0;i<12;i++)h.process(frame(hack,i*100));
+ assert.equal(h.summary().calibrated,true,'Hack accepts an inclined machine rail, including mirrored input');
+ const neutral=machines.find(s=>s.role==='press-neutral'),bad=machines.find(s=>s.role==='press-mislocalized-knee'),p=engine.createTracker(neutral.profile);
+ for(let i=0;i<12;i++)p.process(frame(neutral,i*100));
+ assert.equal(p.summary().calibrated,true);
+ const rejected=p.process(frame(bad,1200));assert.equal(rejected.tracking,false);assert.equal(rejected.cue,null);assert.match(rejected.message,/proyección/);
+ assert.equal(p.summary().repetitions,0);assert.ok(p.summary().estimatedAngleMin>150,'A mislocalized high-confidence knee does not contaminate the range');
+ for(let i=13;i<25;i++)p.process(frame(neutral,i*100));
+ assert.equal(p.summary().repetitions,0,'Recovering the neutral pose does not complete a lost cycle');
+ assert.equal(p.summary().observations.length,0,'Tracking failure is not a technique correction');
+}
+const horizontalHack=engine.createTracker('hack-squat');
+for(let i=0;i<12;i++){
+ const points=pose(engine.MODES['hack-squat'],175).map(p=>({...p,x:1-p.y,y:p.x}));
+ horizontalHack.process({timestamp:i*100,poseCount:1,width:480,height:480,points});
+}
+assert.equal(horizontalHack.summary().calibrated,false,'Hack gate still rejects a horizontal body');
+console.log('PASS: recorded low-pulley and inclined Hack neutral frames, mirror invariance, machine knee quality rejection and recovery without false counts/corrections. No clinical accuracy claim.');
