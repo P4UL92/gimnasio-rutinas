@@ -16,6 +16,12 @@ En la grabación frontal de encogimientos se obtienen 83 verificaciones entre lo
 
 Las investigaciones anteriores descartaron usar un detector facial como puerta global del seguimiento corporal: ese criterio eliminaba tomas válidas de perfil. El cambio actual limita su uso a las mediciones frontales que realmente necesitan cabeza. No convierte la revisión orientativa en una certificación biomecánica.
 
+## Validación Android final
+
+El [informe nativo](android-camara-cabeza-2026-12-12.json) registra el APK protegido de `85a48aa`: 52 comprobaciones generales por versión en Android 13, 14, 15, 16 y 17, y trece controles de cámara por versión en Android 13 y 15, todos satisfactorios. Incluyen la comprobación con imagen frontal seguida de cabeza recortada, sin conexión, además de geometría de perfil, detener, Atrás y segundo plano. Android 11 comprueba únicamente el aviso para WebView antiguo. Gemma también superó inferencia real sin conexión, cancelación y liberación del motor en una prueba separada del mismo núcleo de cámara.
+
+Se conservan los fallos de la primera ejecución: Android 14 y Gemma quedaron bloqueados por un ANR de Pixel Launcher; Android 15 perdió la conexión ADB durante el último control y su causa no quedó establecida. La ejecución final con el APK registrado pasó todos los casos. No se atribuye ese éxito a un cambio de umbrales ni se ocultan los intentos anteriores. El archivo local `artifacts/native-apk/app-debug.apk` corresponde exactamente al APK probado, SHA-256 `40f901b3c8f7f193eb1c5e8d268f7c4bdc8934e23cb8ae43e79864d42b224689`, de uso de pruebas y sin firma de producción.
+
 ## Reproducción
 
 ```powershell

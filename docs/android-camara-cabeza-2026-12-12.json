@@ -1,0 +1,621 @@
+{
+  "application": "Rendo Fit",
+  "dateLocal": "2026-12-12",
+  "applicationSourceCommit": "85a48aa763d62965208eecf3c87e0d7b063b82bc",
+  "coreCameraChangesCommit": "8b54159acce259423357ad0067005fc08bb0da56",
+  "nativeValidation": {
+    "passed": true,
+    "workflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48941232351",
+    "buildWorkflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48941232258",
+    "jobs": [
+      {
+        "id": 150526439790,
+        "name": "Build one protected APK",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927119,
+        "name": "Android API 34",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927125,
+        "name": "Android API 36",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927131,
+        "name": "Android API 33",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927132,
+        "name": "Android API 35",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927137,
+        "name": "Android API 37",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 150526927230,
+        "name": "Android API 30",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "generalReports": [
+      {
+        "api": 30,
+        "android": "11",
+        "passed": true,
+        "scope": "unsupported_webview_notice",
+        "cases": 1,
+        "webview": "Mozilla/5.0 (Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 33,
+        "android": "13",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.123 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 34,
+        "android": "14",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 35,
+        "android": "15",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 36,
+        "android": "16",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+        "pageSizeBytes": 4096,
+        "javascriptErrors": []
+      },
+      {
+        "api": 37,
+        "android": "17",
+        "passed": true,
+        "scope": "full_native_flows",
+        "cases": 52,
+        "webview": "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP41.260831.015; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/149.0.7827.5 Mobile Safari/537.36",
+        "pageSizeBytes": 16384,
+        "javascriptErrors": []
+      }
+    ],
+    "cameraReports": [
+      {
+        "api": 33,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Regresión del remo en polea baja con cuadros reales sostenidos en WebView Android",
+          "Regresión de mediciones reflejadas con coordenadas reales en el APK protegido",
+          "Hack inclinado calibra con coordenadas reales en Android",
+          "Prensa rechaza rodilla mal localizada sin contaminar ángulos ni contar un ciclo perdido",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Los ejercicios corporales de perfil no producen ni usan puntos faciales inferidos",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente",
+          "Verificador de cabeza inicia sin red y se detiene sin aceptar cabeza no verificada",
+          "Control estático frontal y recortado en el APK protegido: cabeza actual verificada y descarte inmediato al recortar"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims",
+        "geometry": [
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 148.67780390367574,
+            "mirrored": 148.6778039036757,
+            "calibrated": true
+          },
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 155.3975139488731,
+            "mirrored": 155.3975139488731,
+            "calibrated": true
+          },
+          {
+            "source": "wger-158",
+            "profile": "hip-abductor",
+            "original": 58.85587546305494,
+            "mirrored": 58.85587546305494,
+            "calibrated": false
+          }
+        ],
+        "machineGeometry": {
+          "hackCalibrated": true,
+          "pressTracking": false,
+          "pressCue": null,
+          "pressReason": "No puedo medir la pierna con fiabilidad: cambia demasiado su proyección o el equipo la oculta. Reencuadra de perfil y mantén el teléfono fijo.",
+          "pressSummary": {
+            "version": 2,
+            "mode": "leg-press",
+            "exercise": "Prensa de piernas inclinada a 45°",
+            "equipment": "Máquina de prensa 45°",
+            "view": "lateral",
+            "side": "auto",
+            "calibrated": true,
+            "counted": true,
+            "hold": false,
+            "repetitions": 0,
+            "durationSeconds": 2,
+            "visibleSeconds": 2,
+            "validFrames": 24,
+            "totalFrames": 25,
+            "estimatedAngleMin": 167,
+            "estimatedAngleMax": 167,
+            "measurement": {
+              "label": "Flexión proyectada de rodilla",
+              "unit": "°",
+              "min": 167,
+              "max": 167
+            },
+            "observations": [],
+            "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+          }
+        },
+        "headImageControls": [
+          {
+            "cropped": false,
+            "poseCount": 1,
+            "headVerified": true,
+            "headAnalysis": "required",
+            "headPoints": [
+              {
+                "x": 0.498983266958935,
+                "y": 0.22160116546527556,
+                "visibility": 0.91963130235672,
+                "presence": 0.91963130235672
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0.6095936871592763,
+                "y": 0.20172261763159277,
+                "visibility": 0.91963130235672,
+                "presence": 0.91963130235672
+              },
+              {
+                "x": 0.37595916697115206,
+                "y": 0.20202659324127578,
+                "visibility": 0.91963130235672,
+                "presence": 0.91963130235672
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              }
+            ]
+          },
+          {
+            "cropped": true,
+            "poseCount": 1,
+            "headVerified": false,
+            "headAnalysis": "required",
+            "headPoints": [
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "api": 35,
+        "passed": true,
+        "cases": [
+          "Catálogo completo de 82 ejercicios y 11 calentamientos en Android",
+          "Regresión del remo en polea baja con cuadros reales sostenidos en WebView Android",
+          "Regresión de mediciones reflejadas con coordenadas reales en el APK protegido",
+          "Hack inclinado calibra con coordenadas reales en Android",
+          "Prensa rechaza rodilla mal localizada sin contaminar ángulos ni contar un ciclo perdido",
+          "Permiso nativo denegado sin bloquear el cierre ni el detector",
+          "Cámara y detector local en WebView Android sin conexión, sin audio ni repeticiones ficticias",
+          "Los ejercicios corporales de perfil no producen ni usan puntos faciales inferidos",
+          "Detener libera cámara y worker",
+          "Atrás Android cierra la pantalla y apaga la cámara",
+          "Segundo plano apaga la cámara y regresar no la reinicia automáticamente",
+          "Verificador de cabeza inicia sin red y se detiene sin aceptar cabeza no verificada",
+          "Control estático frontal y recortado en el APK protegido: cabeza actual verificada y descarte inmediato al recortar"
+        ],
+        "errors": [],
+        "input": "Android emulated camera; no human exercise accuracy claims",
+        "geometry": [
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 148.67780390367574,
+            "mirrored": 148.6778039036757,
+            "calibrated": true
+          },
+          {
+            "source": "wger-105",
+            "profile": "seated-cable-row",
+            "original": 155.3975139488731,
+            "mirrored": 155.3975139488731,
+            "calibrated": true
+          },
+          {
+            "source": "wger-158",
+            "profile": "hip-abductor",
+            "original": 58.85587546305494,
+            "mirrored": 58.85587546305494,
+            "calibrated": false
+          }
+        ],
+        "machineGeometry": {
+          "hackCalibrated": true,
+          "pressTracking": false,
+          "pressCue": null,
+          "pressReason": "No puedo medir la pierna con fiabilidad: cambia demasiado su proyección o el equipo la oculta. Reencuadra de perfil y mantén el teléfono fijo.",
+          "pressSummary": {
+            "version": 2,
+            "mode": "leg-press",
+            "exercise": "Prensa de piernas inclinada a 45°",
+            "equipment": "Máquina de prensa 45°",
+            "view": "lateral",
+            "side": "auto",
+            "calibrated": true,
+            "counted": true,
+            "hold": false,
+            "repetitions": 0,
+            "durationSeconds": 2,
+            "visibleSeconds": 2,
+            "validFrames": 24,
+            "totalFrames": 25,
+            "estimatedAngleMin": 167,
+            "estimatedAngleMax": 167,
+            "measurement": {
+              "label": "Flexión proyectada de rodilla",
+              "unit": "°",
+              "min": 167,
+              "max": 167
+            },
+            "observations": [],
+            "scope": "Estimación 2D del movimiento visible; no evalúa carga, dolor, activación muscular, curvatura de columna, tensión de cables, anclajes, topes ni ajuste de la máquina. Las repeticiones son estimadas; los umbrales no son objetivos de profundidad ni amplitud que debas forzar."
+          }
+        },
+        "headImageControls": [
+          {
+            "cropped": false,
+            "poseCount": 1,
+            "headVerified": true,
+            "headAnalysis": "required",
+            "headPoints": [
+              {
+                "x": 0.4987436557920654,
+                "y": 0.22358332196627967,
+                "visibility": 0.9229292273521423,
+                "presence": 0.9229292273521423
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0.6084921221149033,
+                "y": 0.19986302661458444,
+                "visibility": 0.9229292273521423,
+                "presence": 0.9229292273521423
+              },
+              {
+                "x": 0.3779077896819595,
+                "y": 0.19758939861388486,
+                "visibility": 0.9229292273521423,
+                "presence": 0.9229292273521423
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              }
+            ]
+          },
+          {
+            "cropped": true,
+            "poseCount": 1,
+            "headVerified": false,
+            "headAnalysis": "required",
+            "headPoints": [
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              },
+              {
+                "x": 0,
+                "y": 0,
+                "visibility": 0,
+                "presence": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "apk": {
+      "type": "debug: solo pruebas",
+      "sha256": "40f901b3c8f7f193eb1c5e8d268f7c4bdc8934e23cb8ae43e79864d42b224689",
+      "bytes": 100240294
+    }
+  },
+  "gemmaRegression": {
+    "passed": true,
+    "applicationSourceCommit": "8b54159acce259423357ad0067005fc08bb0da56",
+    "workflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48940331580",
+    "cases": [
+      "El registro abre el entrenador integrado",
+      "Privacidad accesible y cierre con Atrás en Android",
+      "Descarga HTTPS real pausada con conservación del archivo parcial",
+      "Descarga HTTPS reanudada desde los bytes conservados",
+      "Modelo real transferido por streaming al almacenamiento privado de la app",
+      "Verificación SHA-256 y carga real de Gemma 4 E2B con LiteRT-LM",
+      "Respuesta real de Gemma sin red usando el perfil del usuario",
+      "Cancelación real de una respuesta en curso sin bloquear el entrenador",
+      "Nueva consulta real sin conexión después de cancelar",
+      "El motor libera memoria al volver al entrenamiento"
+    ],
+    "errors": []
+  },
+  "localChecks": [
+    "npm test",
+    "npm run test:technique",
+    "npm run test:release",
+    "node research/validate_head_framing.cjs"
+  ],
+  "protectedWebChecks": {
+    "offline": true,
+    "frontalAndCroppedHeadControls": true,
+    "coherentUpdate": true,
+    "runtimeErrors": []
+  },
+  "realVideoReport": "camara-cabeza-recortada-2026-12-12.json",
+  "earlierAttempt": {
+    "workflow": "https://github.com/P4UL92/gimnasio-rutinas/actions/runs/48940331560",
+    "api34": "Pixel Launcher ANR, independently confirmed by screenshot and activity diagnostics",
+    "api35": "ADB device offline during final static-image control; earlier twelve camera cases passed. Root cause not established. Final run passed all thirteen.",
+    "gemma": "First attempt blocked by Pixel Launcher ANR; second attempt passed actual offline inference and cancellation."
+  },
+  "limits": [
+    "No physical-device testing, according to user preference",
+    "API 30 validates only the old-WebView update notice",
+    "Body profiles deliberately discard head coordinates; visible body segments may still be analyzed with the head cropped",
+    "Head-dependent modes require a current independent frontal detection and recalibrate on verification loss",
+    "Image/video and emulator controls do not establish general biomechanical accuracy",
+    "Debug APK, without a production signature; privacy owner/contact remain pending"
+  ]
+}
