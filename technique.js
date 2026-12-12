@@ -32,16 +32,16 @@
   $('technique-explain').disabled=working||!canExplain(snapshot);
   $('technique-explain').hidden=!snapshot;
   $('technique-guide').textContent=mode?mode.equipment+' · '+mode.guide:'Selecciona el ejercicio exacto. Una variante desconocida no recibe las reglas de otro ejercicio por semejanza de nombre.';
-  $('technique-capability').textContent=mode?(mode.count===false?'Observación parcial, sin conteo automático. ':'Conteo estimado del movimiento visible. ')+mode.limits:'';
+  $('technique-capability').textContent=mode?(mode.count===false?'Observación parcial, sin conteo automático. ':'Conteo estimado del movimiento visible. ')+mode.limits+(mode.metric==='shrug'||mode.cues.includes('head')?' La medición de cabeza requiere verificación visual del rostro de frente.':' Se analizan los segmentos corporales de este ejercicio; no se estiman puntos de cabeza.'):'';
   $('technique-reps-label').textContent=mode?.count===false?'Tiempo con seguimiento':'Repeticiones estimadas';$('technique-metric-label').textContent=mode?.metric==='guide'?'Medición no disponible':mode?.label||'Ángulo proyectado';
   const reference=$('technique-reference'),img=$('technique-reference-image');reference.hidden=!mode||mode.category==='practice';if(mode&&mode.category!=='practice'){const gender=app.getState().userProfile?.gender==='female'?'female':'male';const src=mode.category==='warmup'?window.GYM_VISUALS.getWarmupStepVisual({visualType:mode.exerciseId},null,gender)?.imgUrl:window.GYM_VISUALS.getExerciseSpriteInfo({name:mode.name,spriteType:mode.exerciseId},gender)?.spriteUrl;if(src&&img.getAttribute('src')!==src){img.src=src;img.alt='Tres fases de referencia: '+mode.name;}}
  }
- function draw(points){
+ function draw(points,headVerified=false){
   if(!ctx&&points?.length)ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);if(!points?.length)return;
   const color=getComputedStyle(document.documentElement).getPropertyValue('--accent-emerald').trim()||'#82bb72';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;
   const visible=p=>p&&p.visibility>=.65&&p.presence>=.6&&Number.isFinite(p.x)&&Number.isFinite(p.y);
   for(const [a,b] of edges)if(visible(points[a])&&visible(points[b])){ctx.beginPath();ctx.moveTo(points[a].x*canvas.width,points[a].y*canvas.height);ctx.lineTo(points[b].x*canvas.width,points[b].y*canvas.height);ctx.stroke();}
-  for(const p of points)if(visible(p)){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,4,0,2*Math.PI);ctx.fill();}
+  for(const [i,p]of points.entries())if((i>=11||headVerified)&&visible(p)){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,4,0,2*Math.PI);ctx.fill();}
  }
  function summaryView(){
   const box=$('technique-summary');box.replaceChildren();box.hidden=!snapshot;if(!snapshot)return;
@@ -71,7 +71,7 @@
     const timeout=setTimeout(()=>reject(Error('El detector tardó demasiado en iniciar.')),60000);initReject=error=>{clearTimeout(timeout);reject(error);};
     activeWorker.onerror=()=>{clearTimeout(timeout);reject(Error('No se pudo iniciar el análisis local. Actualiza Android System WebView.'));};
     activeWorker.onmessage=event=>{if(token!==epoch)return;const result=event.data;if(result.type==='ready'){clearTimeout(timeout);initReject=null;resolve();}else if(result.type==='error'){clearTimeout(timeout);reject(Error(result.message));}};
-    activeWorker.postMessage({type:'init'});
+    activeWorker.postMessage({type:'init',verifyHead:selectedMode().metric==='shrug'||selectedMode().cues.includes('head')});
    });if(token!==epoch)return;
    status('Autoriza la cámara para comenzar. No se solicita micrófono.');
    const camera=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:$('technique-facing').value},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
@@ -88,7 +88,7 @@
     if(token!==epoch||!running)return;inFlight=false;const result=event.data;if(result.type==='error'){stop(result.message);return;}if(result.type!=='pose')return;
     lastResultAt=performance.now();frames++;
     if(canvas.width!==result.width||canvas.height!==result.height){canvas.width=result.width;canvas.height=result.height;dialog.querySelector('.technique-stage').style.aspectRatio=`${result.width}/${result.height}`;}
-    draw(result.poseCount===1?result.points:[]);const observation=tracker.process(result);
+    draw(result.poseCount===1?result.points:[],(selectedMode().metric==='shrug'||selectedMode().cues.includes('head'))&&result.headVerified===true);const observation=tracker.process(result);
     $('technique-reps').textContent=selectedMode().count===false?tracker.summary().visibleSeconds+' s':String(observation.reps);$('technique-angle').textContent=observation.value===null?'—':observation.value+' '+observation.unit;$('technique-phase').textContent=observation.phase;status(observation.message);
     if(frames%10===0)$('technique-performance').textContent=`Seguimiento: ${(frames*1000/(performance.now()-startedAt)).toFixed(1)} imágenes/s · Solo en este dispositivo`;
    };

@@ -1,0 +1,181 @@
+{
+  "dateLocal": "2026-12-12",
+  "baselineCommit": "d794c94",
+  "passed": true,
+  "scope": "Unverified head coordinates and head-dependent corrections; body-profile geometry parity. No claim of general biomechanical accuracy.",
+  "sourceHashes": {
+    "engine": "4df15fb07b03a91a3820059c7dfba8914705c45bf6c27049045a5721c513cb58",
+    "catalog": "6202cf8cb2b8d15602882adf059bc5bc2c9e035b6545bdb2abfefb6f6aa4e4af",
+    "worker": "d3445544172ea638c6c3b9d2286efa87f3ff5dd90cd585a3066872098a53af33",
+    "framing": "87e462f5d3a614b43c30d20210e530e8d7333ea30a3336fe4cb2945a9fdc7154"
+  },
+  "bodyGeometry": [
+    {
+      "id": "wger-104",
+      "frames": 191,
+      "comparableMeasurements": 66,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-105",
+      "frames": 121,
+      "comparableMeasurements": 82,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-125",
+      "frames": 156,
+      "comparableMeasurements": 53,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-136",
+      "frames": 87,
+      "comparableMeasurements": 0,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-139",
+      "frames": 106,
+      "comparableMeasurements": 13,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-158",
+      "frames": 262,
+      "comparableMeasurements": 1,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-211",
+      "frames": 150,
+      "comparableMeasurements": 2,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-213",
+      "frames": 249,
+      "comparableMeasurements": 191,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "commons-lat-mistakes",
+      "frames": 109,
+      "comparableMeasurements": 60,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "commons-lat-pulldown",
+      "frames": 183,
+      "comparableMeasurements": 183,
+      "maxDifference": 0,
+      "beforeRepetitions": 5,
+      "afterRepetitions": 5
+    },
+    {
+      "id": "commons-leg-extension",
+      "frames": 185,
+      "comparableMeasurements": 93,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "commons-press-segment",
+      "frames": 93,
+      "comparableMeasurements": 85,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "commons-hack-segment",
+      "frames": 120,
+      "comparableMeasurements": 119,
+      "maxDifference": 0,
+      "beforeRepetitions": 2,
+      "afterRepetitions": 2
+    },
+    {
+      "id": "commons-calf-segment",
+      "frames": 90,
+      "comparableMeasurements": 84,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    },
+    {
+      "id": "wger-137",
+      "frames": 70,
+      "comparableMeasurements": 39,
+      "maxDifference": 0,
+      "beforeRepetitions": 0,
+      "afterRepetitions": 0
+    }
+  ],
+  "realWorker": [
+    {
+      "id": "commons-lat-pulldown",
+      "frames": 183,
+      "headFramesEmitted": 0,
+      "repetitions": 5,
+      "observations": []
+    },
+    {
+      "id": "commons-hack-segment",
+      "frames": 120,
+      "headFramesEmitted": 0,
+      "repetitions": 2,
+      "observations": []
+    },
+    {
+      "id": "wger-137",
+      "frames": 70,
+      "headFramesEmitted": 0,
+      "repetitions": 0,
+      "observations": []
+    }
+  ],
+  "croppedBodyBefore": {
+    "rawHeadOutputFrames": 41,
+    "description": "Prior worker sent these unverified facial coordinates before the UI tracking checks."
+  },
+  "croppedHeadRequiredControl": {
+    "frames": 70,
+    "headFramesEmitted": 0,
+    "verifiedHeads": 0,
+    "headObservations": 0,
+    "description": "Same cropped pushdown footage with verifier forced on as a head-safety control, not labeled as a shrug execution."
+  },
+  "frontalControl": {
+    "id": "wger-129",
+    "frames": 93,
+    "singlePersonFrames": 83,
+    "verifiedHeadFrames": 83,
+    "description": "Positive presence control only; not expert execution-quality labels."
+  },
+  "limits": [
+    "Body profiles deliberately do not estimate or draw head coordinates",
+    "Head-dependent modes require a current independent frontal detection and recalibrate on verification loss",
+    "Head inference is still probabilistic; no global technique-accuracy percentage or clinical certification",
+    "Videos and image controls remain research data outside the app"
+  ]
+}

@@ -7,7 +7,7 @@
  function angle(a,b,c){const x=a.x-b.x,y=a.y-b.y,u=c.x-b.x,v=c.y-b.y,den=Math.hypot(x,y)*Math.hypot(u,v);return !Number.isFinite(den)||den<1e-7?null:Math.acos(Math.max(-1,Math.min(1,(x*u+y*v)/den)))*180/Math.PI;}
  function measure(id,points,aspect,requestedSide='auto'){
   const config=MODES[id];if(!config)return {reason:'Ejercicio sin perfil de análisis. No se usa una regla de otro ejercicio.'};
-  if(!Array.isArray(points)||points.length!==33||!visible(points[0])||!Number.isFinite(aspect)||aspect<=0)return {reason:'Mantén la cabeza y los segmentos necesarios dentro del encuadre.'};
+  if(!Array.isArray(points)||points.length!==33||!Number.isFinite(aspect)||aspect<=0)return {reason:'Mantén los segmentos necesarios dentro del encuadre.'};
   const p=points.map(v=>point(v,aspect)),has=ids=>ids.every(i=>visible(points[i]));
   const sides=[[11,13,15,23,25,27,29,31,7],[12,14,16,24,26,28,30,32,8]];
   const extra=config.metric==='knee'?[0,3,4,5]:config.metric==='hip'?[0,3,4]:config.metric==='ankle'?[0,3,4,5,6,7]:config.metric==='plank'?[0,1,3,5]:config.metric==='hipSide'?[0,3,4,5]:[0,1,2,3];
@@ -58,6 +58,7 @@
  function createTracker(id,options={}){
   const config=MODES[id];if(!config)throw Error('Movimiento no compatible');
   const requestedSide=['left','right'].includes(options.side)?options.side:'auto';
+  const headRequired=config.metric==='shrug'||config.cues.includes('head');
   if(config.unilateral&&requestedSide==='auto')throw Error('Selecciona el lado de trabajo para este ejercicio unilateral.');
   let first=null,last=null,lastValid=null,previousValid=false,frames=0,validFrames=0,visibleMs=0,reps=0,phase='calibrate',neutralSince=null,neutralTilt=0,neutralValue=0,baseTilt=0,baseArm=0,baseArms=null,baseKnee=null,baseHead=0,baseValue=0,filtered=null,side=null,stage='rest',armed=false,cycleStart=null,atThreshold=null,cueId='',cueSince=null,activeCue='',lastFast=-Infinity,min=null,max=null;
   let baseSegments=null;
@@ -74,7 +75,8 @@
   function process(frame){
    const t=frame.timestamp;if(!Number.isFinite(t)||last!==null&&t<=last)return invalid('Esperando una imagen nueva.',last??0);
    if(first===null)first=t;const gap=last===null?0:t-last;last=t;frames++;
-   if(frame.poseCount!==1)return invalid(frame.poseCount>1?'Deja solo una persona en el encuadre.':'No veo una persona completa. Revisa la luz y el encuadre.',t);
+   if(frame.poseCount!==1){if(headRequired)resetCalibration();return invalid(frame.poseCount>1?'Deja solo una persona en el encuadre.':'No veo una persona completa. Revisa la luz y el encuadre.',t);}
+   if(headRequired&&frame.headVerified!==true){resetCalibration();return invalid('No puedo verificar la cabeza en esta imagen. Para este ejercicio colócate de frente y deja el rostro completo dentro del encuadre.',t);}
    const m=measure(id,frame.points,frame.width/frame.height,requestedSide);if(m.reason)return invalid(m.reason,t);
    if(gap>700||side&&side!==m.side)resetCalibration();side=m.side;
    if(phase==='calibrate'&&!postureOK(config,m))return invalid('Revisa la posición inicial y el ángulo de cámara indicados para «'+config.name+'».',t);

@@ -5,7 +5,8 @@ const {chromium}=require('playwright');const {createServer}=require('../tools/se
 const root=path.resolve(__dirname,'..'),dir=path.join(root,'.git/native-validation/real-motion');
 const manifestPath=path.join(root,'research/real-motion-sources.json');
 async function run(){
- const fingerprints=Object.fromEntries(['engine','catalog'].map(name=>[name+'Sha256',crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'technique-'+name+'.js'))).digest('hex')]));
+ const suffix=process.env.RENDO_TRACE_SUFFIX||'';if(!/^[a-zA-Z0-9-]*$/.test(suffix))throw Error('Invalid trace suffix');
+ const fingerprints=Object.fromEntries(['engine','catalog','worker','framing'].map(name=>[name+'Sha256',crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'technique-'+name+'.js'))).digest('hex')]));
  const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));const selected=process.argv.slice(2);const sources=manifest.sources.filter(s=>!s.excludedFromEvaluation&&(!selected.length||selected.includes(s.id)));
  if(!sources.length)throw Error('No hay videos locales de las fuentes declaradas.');
  for(const s of sources){if(!s.sha256)throw Error('Falta checksum: '+s.id);const hash=crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,s.file))).digest('hex');if(hash!==s.sha256)throw Error('Video alterado: '+s.id);}
@@ -25,21 +26,21 @@ async function run(){
     const send=message=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Detector agotó tiempo')),60000);pending={resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}};worker.postMessage(message,message.bitmap?[message.bitmap]:[]);});
     const profile=RendoTechniqueEngine.MODES[source.profile],tracker=RendoTechniqueEngine.createTracker(source.profile,{side:source.side||'auto'}),frames=[];
     try{
-     const init=await send({type:'init'});if(init.type!=='ready')throw Error(init.message);await realMotionProgress({id:source.id,stage:'detector-ready'});
+     const init=await send({type:'init',verifyHead:source.forceHeadVerification||profile.metric==='shrug'||profile.cues.includes('head')});if(init.type!=='ready')throw Error(init.message);await realMotionProgress({id:source.id,stage:'detector-ready'});
      const duration=video.duration,start=source.start||0,end=Math.min(source.end||duration,duration),fps=source.fps||10;
      for(let time=start+.05;time<end-.02;time+=1/fps){
       await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Seek timeout')),10000);video.onseeked=()=>{clearTimeout(timer);resolve();};video.currentTime=time;});
       const scale=Math.min(1,640/video.videoWidth,640/video.videoHeight),bitmap=await createImageBitmap(video,{resizeWidth:Math.round(video.videoWidth*scale),resizeHeight:Math.round(video.videoHeight*scale)});
       const pose=await send({type:'frame',bitmap,timestamp:Math.round(time*1000)});if(pose.type==='error')throw Error(pose.message);
       const measured=RendoTechniqueEngine.measure(source.profile,pose.points,pose.width/pose.height,source.side||'auto'),output=tracker.process(pose);
-      frames.push({time:Number(time.toFixed(3)),poseCount:pose.poseCount,points:pose.points,width:pose.width,height:pose.height,latencyMs:pose.latencyMs,measured,calibrated:tracker.summary().calibrated,output});
+      frames.push({time:Number(time.toFixed(3)),poseCount:pose.poseCount,points:pose.points,width:pose.width,height:pose.height,latencyMs:pose.latencyMs,headVerified:pose.headVerified,headAnalysis:pose.headAnalysis,measured,calibrated:tracker.summary().calibrated,output});
       if(frames.length%25===0)await realMotionProgress({id:source.id,frames:frames.length,time:Number(time.toFixed(2))});
      }
      return {source:source.id,profile:source.profile,video:{width:video.videoWidth,height:video.videoHeight,duration},fps,summary:tracker.summary(),statistics:{frames:frames.length,onePerson:frames.filter(f=>f.poseCount===1).length,trackable:frames.filter(f=>f.output.tracking).length,calibratedFrames:frames.filter(f=>f.calibrated).length,failures:Object.fromEntries([...new Set(frames.filter(f=>!f.output.tracking).map(f=>f.output.message))].map(reason=>[reason,frames.filter(f=>f.output.message===reason).length]))},frames};
     }finally{worker.terminate();video.removeAttribute('src');video.load();video.remove();}
-   },source);
+   },{...source,forceHeadVerification:process.env.RENDO_FORCE_HEAD==='1'});
    Object.assign(result,fingerprints);
-   fs.writeFileSync(path.join(dir,source.id+'-trace.json'),JSON.stringify(result));console.log(JSON.stringify({id:source.id,reps:result.summary.repetitions,observations:result.summary.observations,statistics:result.statistics}));
+   fs.writeFileSync(path.join(dir,source.id+suffix+'-trace.json'),JSON.stringify(result));console.log(JSON.stringify({id:source.id,reps:result.summary.repetitions,observations:result.summary.observations,statistics:result.statistics,headVerifiedFrames:result.frames.filter(f=>f.headVerified).length}));
   }
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }

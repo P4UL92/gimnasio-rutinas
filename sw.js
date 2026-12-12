@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rendo-fit-v44';
+const CACHE_NAME = 'rendo-fit-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -12,11 +12,14 @@ const ASSETS = [
   './technique-engine.js',
   './technique-catalog.js',
   './technique-worker.js',
+  './technique-framing.js',
   './technique.js',
   './assets/pose/vision.js',
   './assets/pose/vision_wasm_module_internal.js',
+  './assets/pose/vision_face_wasm_module_internal.js',
   './assets/pose/vision_wasm_module_internal.wasm',
   './assets/pose/pose_landmarker_lite.task',
+  './assets/pose/blaze_face_short_range.tflite',
   './assets/licenses/mediapipe-LICENSE.txt',
   './assets/licenses/mediapipe-NOTICE.txt',
   './assets/licenses/pose-notice.txt',

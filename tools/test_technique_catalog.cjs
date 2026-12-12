@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const engine=require('../technique-engine.js'),visual=require('../visual-engine.js'),{pose,range}=require('./technique_fixtures.cjs');
+const framing=require('../technique-framing.js');
 const profiles=engine.MODES,training=Object.values(profiles).filter(p=>p.category==='training'),warmups=Object.values(profiles).filter(p=>p.category==='warmup');
 assert.equal(training.length,82);assert.equal(warmups.length,11);
 for(const id of Object.keys(visual.EXERCISE_SPRITE_CATALOG))assert.ok(profiles[id],id+' tiene perfil explícito');
@@ -12,7 +13,7 @@ for(const id of ['pulley-narrow-back','machine-wide-back','face-pull','romanian-
 for(const id of ['romanian-deadlift','cable-pull-through','cable-crunch-abs'])assert.ok(!profiles[id].cues.includes('torso'),id+' no penaliza la flexión deliberada del torso');
 assert.equal(profiles['rear-delt-shrugs'].family,'reverseFly','El nombre histórico de sprite no lo convierte en encogimiento');
 const report=[];
-function stream(profile){const tracker=engine.createTracker(profile.id,{side:profile.unilateral?'left':'auto'});let time=0;return {tracker,feed:(value,n=1,edit)=>{let result;for(let i=0;i<n;i++){const points=pose(profile,value);edit?.(points);result=tracker.process({timestamp:time+=100,width:480,height:480,poseCount:1,points});}return result;},blank:()=>tracker.process({timestamp:time+=1000,width:480,height:480,poseCount:0,points:[]})};}
+function stream(profile){const tracker=engine.createTracker(profile.id,{side:profile.unilateral?'left':'auto'});let time=0;return {tracker,feed:(value,n=1,edit)=>{let result;for(let i=0;i<n;i++){const raw=pose(profile,value);edit?.(raw);const headVerified=profile.metric==='shrug'||profile.cues.includes('head'),points=headVerified?raw:framing.bodyOnly(raw);result=tracker.process({timestamp:time+=100,width:480,height:480,poseCount:1,points,headVerified});}return result;},blank:()=>tracker.process({timestamp:time+=1000,width:480,height:480,poseCount:0,points:[]})};}
 for(const profile of [...training,...warmups]){
  assert.ok(profile.guide&&profile.setup&&profile.limits&&profile.metric);
  for(const cue of profile.cues)assert.ok(engine.CUES[cue]);

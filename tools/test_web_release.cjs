@@ -116,16 +116,19 @@ async function browserCheck(output, manifest) {
       const worker=new Worker(new URL('./technique-worker.js',location.href),{type:'module'});
       const timeout=setTimeout(()=>{worker.terminate();reject(Error('Detector offline agotó el tiempo'));},60000);
       worker.onerror=e=>{clearTimeout(timeout);worker.terminate();reject(Error(e.message));};
-      worker.onmessage=async e=>{if(e.data.type==='ready'){const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const bitmap=await createImageBitmap(canvas);worker.postMessage({type:'frame',bitmap,timestamp:100},[bitmap]);}else{clearTimeout(timeout);worker.terminate();if(e.data.type==='error')reject(Error(e.data.message));else resolve({type:e.data.type,count:e.data.poseCount});}};
-      worker.postMessage({type:'init'});
+      worker.onmessage=async e=>{if(e.data.type==='ready'){const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const bitmap=await createImageBitmap(canvas);worker.postMessage({type:'frame',bitmap,timestamp:100},[bitmap]);}else{clearTimeout(timeout);worker.terminate();if(e.data.type==='error')reject(Error(e.data.message));else resolve({type:e.data.type,count:e.data.poseCount,headVerified:e.data.headVerified,headAnalysis:e.data.headAnalysis});}};
+      worker.postMessage({type:'init',verifyHead:true});
     }));
-    assert.deepEqual(pose,{type:'pose',count:0});
+    assert.deepEqual(pose,{type:'pose',count:0,headVerified:false,headAnalysis:'required'});
+    const {portraitControl,headWorkerControl,assertHeadControl}=require('./technique_head_control.cjs');
+    const portrait=await portraitControl();
+    const heads=await page.evaluate(headWorkerControl,'data:image/jpeg;base64,'+portrait.bytes.toString('base64'));assertHeadControl(heads);
     const catalog=await page.evaluate(()=>({count:Object.values(RendoTechniqueEngine.MODES).filter(p=>p.category==='training').length,extension:RendoTechniqueEngine.MODES['quad-extension'].up,curl:RendoTechniqueEngine.MODES['seated-hamstring-curl'].up,unknown:RendoTechniqueEngine.resolveExercise({name:'Curl inventado XYZ',spriteType:'auto'})}));
     assert.deepEqual(catalog,{count:82,extension:true,curl:false,unknown:null});
     await page.evaluate(()=>{GymApp.switchAppScreen('coach');RendoTechnique.open();});await page.locator('#technique-mode').selectOption('quad-extension');assert.match(await page.locator('#technique-guide').textContent(),/rodillas flexionadas/);await page.locator('#technique-close').click();await page.locator('#technique-dialog').waitFor({state:'hidden'});
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
-    return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, registered: true, seriesPersisted: true, runtimeErrors: errors };
+    return { bootMs, themes: 8, media, offline: true, poseWorkerOffline:true, headWorkerOffline:true, frontalAndCroppedHeadControls:true, registered: true, seriesPersisted: true, runtimeErrors: errors };
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

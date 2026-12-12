@@ -255,7 +255,23 @@
       "sha256": "92e7214af772fbe8dc47a25c5bbb34d45d7b5921d772b060c4a008397dffd498",
       "qualityLabel": null,
       "reviewType": "Framing negative control, annotated before inference; head cropped and another person present",
-      "expectedTracking": false
+      "historicalExpectedTracking": false,
+      "currentHeadExpectation": "No unverified head coordinates or head corrections; body-only segment analysis may continue without requiring a frontal face."
+    },
+    {
+      "id": "wger-129",
+      "profile": "dumbbell-shrug",
+      "title": "Shrugs, Dumbbells: frontal video",
+      "url": "https://wger.de/media/exercise-video/572/06aa0297-4619-45d5-bc25-90cce4979d1a.mp4",
+      "sourcePage": "https://wger.de/api/v2/video/129/",
+      "author": "Goulart",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "wger-129.mp4",
+      "sha256": "62860080387f48fbf88890463c77f98bbade702e25387e200decfccc09491d19",
+      "bytes": 5674499,
+      "qualityLabel": null,
+      "reviewType": "Non-expert frontal exercise framing control; background people visible"
     }
   ]
 }

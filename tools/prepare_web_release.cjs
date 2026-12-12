@@ -45,7 +45,7 @@ function enumerateAssets(root, directory = 'assets') {
     const relative = `${directory}/${entry.name}`;
     if (entry.isSymbolicLink()) throw new Error(`No se distribuirá un enlace: ${relative}`);
     if (entry.isDirectory()) files.push(...enumerateAssets(root, relative));
-    else if (entry.isFile() && (ASSET_EXTENSIONS.has(path.extname(entry.name).toLowerCase()) || /^assets\/licenses\/[a-zA-Z0-9.-]+\.txt$/.test(relative) || /^assets\/pose\/(vision\.js|vision_wasm_module_internal\.(js|wasm)|pose_landmarker_lite\.task)$/.test(relative))) files.push(relative);
+    else if (entry.isFile() && (ASSET_EXTENSIONS.has(path.extname(entry.name).toLowerCase()) || /^assets\/licenses\/[a-zA-Z0-9.-]+\.txt$/.test(relative) || /^assets\/pose\/(vision\.js|vision_wasm_module_internal\.(js|wasm)|vision_face_wasm_module_internal\.js|pose_landmarker_lite\.task|blaze_face_short_range\.tflite)$/.test(relative))) files.push(relative);
     else throw new Error(`Tipo de archivo inesperado en assets/: ${relative}`);
   }
   return files;
